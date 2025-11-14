@@ -1,0 +1,122 @@
+{% extends 'base/issuer_base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card card-success">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-check-circle-fill"></i> ¡Pago Exitoso!
+                    </h3>
+                </div>
+                
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+                    </div>
+                    
+                    <h3 class="mb-3">¡Tu pago ha sido procesado exitosamente!</h3>
+                    <p class="text-muted mb-4">Gracias por tu pago. Tu transacción se ha completado correctamente.</p>
+                    
+                    <div class="alert alert-success">
+                        <h5><i class="bi bi-info-circle"></i> ¿Qué sigue?</h5>
+                        <ul class="list-unstyled mb-0 text-start">
+                            {% if payment.includes_activation_fee %}
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success"></i>
+                                <strong>Tu cuenta de emisor ha sido activada</strong> - Ya puedes emitir certificados
+                            </li>
+                            {% endif %}
+                            {% if payment.certificates_count > 0 %}
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success"></i>
+                                <strong>{{ payment.certificates_count }} certificado(s) activado(s)</strong> - Los destinatarios recibirán sus certificados por email
+                            </li>
+                            {% endif %}
+                            <li>
+                                <i class="bi bi-check-circle text-success"></i>
+                                Recibirás un comprobante de pago en tu correo electrónico
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Detalles del pago -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Detalles de la Transacción</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="text-end"><strong>ID de Pago:</strong></td>
+                                    <td class="text-start">#{{ payment.id }}</td>
+                                </tr>
+                                {% if payment.order_id %}
+                                <tr>
+                                    <td class="text-end"><strong>ID de Orden:</strong></td>
+                                    <td class="text-start">{{ payment.order_id }}</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td class="text-end"><strong>Monto Total:</strong></td>
+                                    <td class="text-start"><strong class="text-success">${{ payment.total }} MXN</strong></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-end"><strong>Fecha:</strong></td>
+                                    <td class="text-start">{{ payment.paid_date|default:payment.created_date|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-end"><strong>Estado:</strong></td>
+                                    <td class="text-start"><span class="badge bg-success">{{ payment.status.name }}</span></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Items pagados -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Items Pagados</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Descripción</th>
+                                        <th class="text-center">Cantidad</th>
+                                        <th class="text-end">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in payment.cart_snapshot.items %}
+                                    <tr>
+                                        <td>{{ item.description }}</td>
+                                        <td class="text-center">{{ item.quantity }}</td>
+                                        <td class="text-end">${{ item.subtotal }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Botones de acción -->
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'payment_detail' payment.id %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-file-earmark-text"></i> Ver Detalles Completos
+                        </a>
+                        <a href="{% url 'issuer_dashboard' %}" class="btn btn-success">
+                            <i class="bi bi-speedometer"></i> Ir al Dashboard
+                        </a>
+                        <a href="{% url 'payment_history' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-clock-history"></i> Ver Historial de Pagos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

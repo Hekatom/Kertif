@@ -1,0 +1,170 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block title %}{{ page.title }} - Kertif{% endblock %}
+
+{% block meta_description %}
+{% if page.meta_description %}
+<meta name="description" content="{{ page.meta_description }}">
+{% endif %}
+{% endblock %}
+
+{% block meta_keywords %}
+{% if page.meta_keywords %}
+<meta name="keywords" content="{{ page.meta_keywords }}">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Inicio</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ page.title }}</li>
+                </ol>
+            </nav>
+
+            <!-- Card principal -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="h3 mb-0">{{ page.title }}</h1>
+                </div>
+                <div class="card-body">
+                    <!-- Fecha de actualización -->
+                    <div class="text-muted mb-4">
+                        <small>
+                            <i class="bi bi-calendar-event"></i> 
+                            Última actualización: {{ page.last_updated|date:"d/m/Y" }}
+                        </small>
+                    </div>
+
+                    <!-- Contenido de la página -->
+                    <div class="static-page-content">
+                        {{ page.content|safe }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enlaces a otras páginas -->
+            <div class="mt-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">Más información</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{% url 'static_pages:faq' %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-question-circle"></i> Preguntas Frecuentes
+                            </a>
+                            <a href="{% url 'static_pages:policies' %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-shield-check"></i> Políticas
+                            </a>
+                            <a href="{% url 'static_pages:terms' %}" class="btn btn-sm btn-outline-info">
+                                <i class="bi bi-file-text"></i> Términos y Condiciones
+                            </a>
+                            <a href="{% url 'static_pages:privacy' %}" class="btn btn-sm btn-outline-warning">
+                                <i class="bi bi-lock"></i> Aviso de Privacidad
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Estilos para contenido rico */
+    .static-page-content {
+        font-size: 1.05rem;
+        line-height: 1.8;
+    }
+    
+    .static-page-content h1,
+    .static-page-content h2,
+    .static-page-content h3,
+    .static-page-content h4 {
+        margin-top: 1.5rem;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+    
+    .static-page-content h1 { font-size: 2rem; }
+    .static-page-content h2 { font-size: 1.75rem; }
+    .static-page-content h3 { font-size: 1.5rem; }
+    .static-page-content h4 { font-size: 1.25rem; }
+    
+    .static-page-content p {
+        margin-bottom: 1rem;
+        text-align: justify;
+    }
+    
+    .static-page-content ul,
+    .static-page-content ol {
+        margin-bottom: 1rem;
+        padding-left: 2rem;
+    }
+    
+    .static-page-content li {
+        margin-bottom: 0.5rem;
+    }
+    
+    .static-page-content a {
+        color: #0d6efd;
+        text-decoration: none;
+    }
+    
+    .static-page-content a:hover {
+        text-decoration: underline;
+    }
+    
+    .static-page-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 0.5rem;
+        margin: 1rem 0;
+    }
+    
+    .static-page-content table {
+        width: 100%;
+        margin-bottom: 1rem;
+        border-collapse: collapse;
+    }
+    
+    .static-page-content table th,
+    .static-page-content table td {
+        padding: 0.75rem;
+        border: 1px solid #dee2e6;
+    }
+    
+    .static-page-content table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+    
+    .static-page-content blockquote {
+        border-left: 4px solid #0d6efd;
+        padding-left: 1rem;
+        margin: 1rem 0;
+        font-style: italic;
+        color: #6c757d;
+    }
+    
+    .static-page-content code {
+        background-color: #f8f9fa;
+        padding: 0.2rem 0.4rem;
+        border-radius: 0.25rem;
+        font-family: monospace;
+    }
+    
+    .static-page-content pre {
+        background-color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        overflow-x: auto;
+    }
+</style>
+{% endblock %}

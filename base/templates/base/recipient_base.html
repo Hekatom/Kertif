@@ -1,0 +1,363 @@
+{% load static %}
+
+<!doctype html>
+<html lang="es">
+  <!--begin::Head-->
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Kertif | {{page_title}}</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'base/img/favicon.png' %}">
+    <!--begin::Accessibility Meta Tags-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <!-- <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#007bff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" /> -->
+    <!--end::Accessibility Meta Tags-->
+    <!--begin::Primary Meta Tags-->
+    <meta name="title" content="Kertif | {{page_title}}" />
+    <meta name="author" content="Kertif" />
+    <meta
+      name="description"
+      content="Kertif. La plataforma de certificación digital accesible y segura para todos."
+    />
+    <meta
+      name="keywords"
+      content="certificados, linkedin, certificado"
+    />
+    <!--end::Primary Meta Tags-->
+    <!--begin::Accessibility Features-->
+    <!-- Skip links will be dynamically added by accessibility.js -->
+    <meta name="supported-color-schemes" content="light dark" />
+    <link rel="preload" href="{% static 'base/css/adminlte.css' %}" as="style" />
+    <!--end::Accessibility Features-->
+    <!--begin::Fonts-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css"
+      integrity="sha256-tXJfXfp6Ewt1ilPzLDtQnJV4hclT9XuaZUKyUvmyr+Q="
+      crossorigin="anonymous"
+      media="print"
+      onload="this.media='all'"
+    />
+    <!--end::Fonts-->
+    <!--begin::Third Party Plugin(OverlayScrollbars)-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css"
+      crossorigin="anonymous"
+    />
+    <!--end::Third Party Plugin(OverlayScrollbars)-->
+    <!--begin::Third Party Plugin(Bootstrap Icons)-->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+      crossorigin="anonymous"
+    />
+    <!--end::Third Party Plugin(Bootstrap Icons)-->
+    <!--begin::Required Plugin(AdminLTE)-->
+    <link rel="stylesheet" href="{% static 'base/css/adminlte.css' %}" />
+    <!--end::Required Plugin(AdminLTE)-->
+    <!-- Custom CSS para imágenes de perfil -->
+  <style>
+    /* Imagen en navbar */
+    .user-menu .user-image {
+      width: 28px !important;
+      height: 28px !important;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    
+    /* Imagen en dropdown header */
+    .user-header img.rounded-circle {
+      width: 90px !important;
+      height: 90px !important;
+      object-fit: cover;
+      border: 3px solid rgba(255,255,255,0.2);
+    }
+  </style>
+  <!-- end Custom CSS -->
+
+    <!-- apexcharts -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/apexcharts@3.37.1/dist/apexcharts.css"
+      integrity="sha256-4MX+61mt9NVvvuPjUWdUdyfZfxSB1/Rf9WtqRHgG5S0="
+      crossorigin="anonymous"
+    />
+    <!-- jsvectormap -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/css/jsvectormap.min.css"
+      integrity="sha256-+uGLJmmTKOqBr+2E6KDYs/NRsHxSkONXFHUL0fy2O/4="
+      crossorigin="anonymous"
+    />
+    <!-- coreui -->
+     <link 
+      rel="stylesheet" 
+      href="https://cdn.jsdelivr.net/npm/@coreui/coreui@5.4.3/dist/css/coreui.min.css" 
+      integrity="sha384-oMIIhJL1T5s+PxJr6+Qb0pO1IRFB6OGMM+J57UBT3UQKxSVsb++MkXpu9cLqaJxu" 
+      crossorigin="anonymous">
+  
+
+   <!-- Multiselect -->
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-4-theme@1.5.2/dist/select2-bootstrap4.min.css" rel="stylesheet" />
+
+  <!-- Cropper -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet"/>
+
+    </head>
+  <!--end::Head-->
+
+
+  <!--begin::Body-->
+  <body class="layout-fixed sidebar-expand-md sidebar-open bg-body-tertiary" a-bs-theme="dark">
+    <!--begin::App Wrapper-->
+    <div class="app-wrapper">
+      <!--begin::Header-->
+      <nav class="app-header navbar navbar-expand bg-dark navbar-dark border-bottom">
+        <!--begin::Container-->
+        <div class="container-fluid">
+
+          <!--begin::Start Navbar Links-->
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                <i class="bi bi-list"></i>
+              </a>
+            </li>
+          </ul>
+          <!--end::Start Navbar Links-->
+
+          <!--begin::End Navbar Links-->
+          <ul class="navbar-nav ms-auto">
+
+            <!--begin::Navbar Switch Dashboard-->
+            
+            <li class="nav-item"><a href="{% url "issuer_dashboard" %}" type="button" class="btn btn-outline-warning btn-sm">
+              <span> Cambiar a Modo Emisor </span>
+            </a></li>
+              
+            <!--end::Navbar Switch Dashboard-->
+            
+          
+            <!--begin::User Menu Dropdown-->
+            <li class="nav-item dropdown user-menu">
+              <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                {% if recipient and recipient.profile_picture %}
+                    <img src="{{ recipient.profile_picture.url }}" class="user-image" alt="{{ recipient.name }}">
+                  {% else %}
+                    <img src="{% static 'base/img/user_default.png' %}" class="user-image" alt="Default User Image">
+                  {% endif %}
+                <span class="d-none d-md-inline">{{ recipient.name }}</span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                <!--begin::User Image-->
+                <li class="user-header text-bg-dark">
+                  <a href="{% url 'recipient_profile' %}" class="text-decoration-none text-white">
+                    {% if recipient and recipient.profile_picture %}
+                      <img src="{{ recipient.profile_picture.url }}" class="rounded-circle" alt="{{ recipient.name }}">
+                    {% else %}
+                      <img src="{% static 'base/img/user_default.png' %}" class="rounded-circle" alt="Default User Image">
+                    {% endif %}
+                    
+                    <h4>
+                      {{ recipient.name }} {{ recipient.last_name }}
+                    </h4>
+                    <p>
+                      <small>Miembro desde {{ recipient.creation_date|date:"F Y" }}</small>
+                    </p>
+                  </a>
+                </li>
+                <!--end::User Image-->
+                <!--begin::Menu Body-->
+                {% comment %} <li class="user-body text-bg-dark">
+                  <!--begin::Row-->
+                  <div class="row">
+                    <div class="col-4 text-center"><a href="#">Followers</a></div>
+                    <div class="col-4 text-center"><a href="#">Sales</a></div>
+                    <div class="col-4 text-center"><a href="#">Friends</a></div>
+                  </div> 
+                  <!--end::Row-->
+                </li> {% endcomment %}
+                <!--end::Menu Body-->
+                <!--begin::Menu Footer-->
+                <li class="user-footer">
+                  <a href="{% url 'recipient_profile' %}" class="btn btn-outline-primary btn-flat">Perfil</a>
+                  <form method="post" action="{% url 'instant_logout' %}" class="d-inline float-end">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-flat">Cerrar sesión</button>
+                  </form>
+                </li>
+                <!--end::Menu Footer-->
+              </ul>
+            </li>
+            <!--end::User Menu Dropdown-->
+          </ul>
+          <!--end::End Navbar Links-->
+        </div>
+        <!--end::Container-->
+      </nav>
+      <!--end::Header-->
+      <!--begin::Sidebar-->
+      <aside class="app-sidebar bg-dark shadow" data-bs-theme="dark">
+        <!--begin::Sidebar Brand-->
+        <div class="sidebar-brand">
+          <!--begin::Brand Link-->
+          <a href="{%url 'home'%}" class="brand-link">
+            <!--begin::Brand Image-->
+            <img
+              src="{% static 'base/img/logo_dark.png' %}"
+              alt="Kertif Logo"
+              class="brand-image opacity-80 shadow"
+            />
+            <!--end::Brand Image-->
+            <!--begin::Brand Text-->
+            <!-- <span class="brand-text fw-light">AdminLTE 4</span> -->
+            <!--end::Brand Text-->
+          </a>
+          <!--end::Brand Link-->
+        </div>
+        <!--end::Sidebar Brand-->
+        <!--begin::Sidebar Wrapper-->
+        <div class="sidebar-wrapper">
+          <nav class="mt-2">
+            <!--begin::Sidebar Menu-->
+            <ul
+              class="nav sidebar-menu flex-column"
+              data-lte-toggle="treeview"
+              role="navigation"
+              aria-label="Main navigation"
+              data-accordion="false"
+              id="navigation"
+            >
+              {% comment %} <li class="nav-item menu-open">
+                <a href="#" class="nav-link active">
+                  <i class="nav-icon bi bi-speedometer"></i>
+                  <p>
+                    Tablero
+                  </p>
+                </a>
+              </li> {% endcomment %}
+
+              <li class="nav-item menu-open">
+                <a href="{% url "recipient_certificate_list" %}" class="nav-link active">
+                  <i class="nav-icon bi bi-person-badge-fill"></i>
+                  <p>
+                    Mis certificados
+                  </p>
+                </a>
+              </li>
+
+              {% comment %} <li class="nav-item menu-open">
+                <a href="#" class="nav-link active">
+                  <i class="nav-icon bi bi-buildings"></i>
+                  <p>
+                    Emisores relacionados
+                  </p>
+                </a>
+              </li> {% endcomment %}
+              
+              
+            </ul>
+            <!--end::Sidebar Menu-->
+          </nav>
+        </div>
+        <!--end::Sidebar Wrapper-->
+      </aside>
+      <!--end::Sidebar-->
+      <!--begin::App Main-->
+      <main class="app-main">
+
+        <!--begin::App Content Header-->
+        <div class="app-content-header">
+          <h3 class="mb-0">{{page_title}}</h3>
+        </div>
+        <!--end::App Content Header-->
+
+        <!--begin::App Content-->
+        <div class="app-content">
+
+          <!-- Mensajes de Django -->
+          {% if messages %}
+            <div class="container-fluid">
+              {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                  {% if 'safe' in message.tags %}
+                    {{ message|safe }}
+                  {% else %}
+                    {{ message }}
+                  {% endif %}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+          <!-- Fin mensajes -->
+
+          
+          {% block content %}
+
+
+           {% endblock content%}
+        </div>
+        <!--end::App Content-->
+      </main>
+      <!--end::App Main-->
+      <!--begin::Footer-->
+      <footer class="app-footer">
+        <!--begin::To the end-->
+        <div class="float-end d-none d-sm-inline">
+          <i class="bi bi-person-badge-fill"></i>
+          Certificaciones siempre accesibles
+        </div>
+        <!--end::To the end-->
+        <!--begin::Copyright-->
+        <strong>
+          Copyright &copy; 2025&nbsp;
+          <a href="{% url 'home' %}" class="text-decoration-none">Kertif</a>.
+        </strong>
+        <p>
+        Todos los derechos reservados
+        </p>
+        <!--end::Copyright-->
+      </footer>
+      <!--end::Footer-->
+    </div>
+    <!--end::App Wrapper-->
+    <!--begin::Script-->
+    <!--begin::Third Party Plugin(OverlayScrollbars)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Third Party Plugin(OverlayScrollbars)--><!--begin::Required Plugin(popperjs for Bootstrap 5)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Required Plugin(popperjs for Bootstrap 5)--><!--begin::Required Plugin(Bootstrap 5)-->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <!--end::Required Plugin(Bootstrap 5)--><!--begin::Required Plugin(AdminLTE)-->
+    <script src="{% static 'base/js/adminlte.js' %}"></script>
+    <!--end::Required Plugin(AdminLTE)--><!--begin::OverlayScrollbars Configure-->
+    <script src="https://cdn.jsdelivr.net/npm/@coreui/coreui@5.4.3/dist/js/coreui.bundle.min.js" integrity="sha384-SWhFOmxmv1pfTLKVBW7q8uossvuaWNeQFdmaWi6xdldiUjyqG9F6V2R2BOC8gkxx" crossorigin="anonymous"></script>
+    
+
+  </body>
+  <!--end::Body-->
+</html>
+
+<!--Multiselect -->
+<script src="{% static 'base/js/jquery.min.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<!-- Cropper -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    
+
+{% block extra_js %}
+{% endblock extra_js %}

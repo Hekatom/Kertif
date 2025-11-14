@@ -1,0 +1,7 @@
+name,slug,description
+Aprobado,approved,Pago aprobado y confirmado
+Cancelado,cancelled,Pago cancelado
+Pendiente,pending,Pago pendiente de confirmación
+Procesando,processing,Pago en proceso
+Rechazado,rejected,Pago rechazado
+Reembolsado,refunded,Pago reembolsado

@@ -1,0 +1,374 @@
+{% extends "base/issuer_base.html" %}
+{% load static %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+<style>
+.image-preview-container {
+  width: 60px;
+  height: 60px;
+  overflow: hidden;
+  border: 2px solid #dee2e6;
+  border-radius: 4px;
+  display: inline-block;
+}
+.image-preview-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cropper-modal {
+  background-color: rgba(0, 0, 0, 0.8);
+}
+.file-name-display {
+  font-size: 0.875rem;
+  color: #6c757d;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2><i class="bi bi-file-earmark-spreadsheet"></i> Emisión en Volumen</h2>
+  <a href="{% url 'issuer_certificate_create' %}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Volver
+  </a>
+</div>
+
+<!-- Info Alerts -->
+<div class="alert alert-info">
+  <i class="bi bi-info-circle"></i>
+  <strong>Costo:</strong> ${{ CERTIFICATE_EMISSION_FEE }} MXN por certificado
+</div>
+
+{% if not show_review %}
+<!-- Step 1: Upload File -->
+<div class="card card-primary card-outline mb-4">
+  <div class="card-header bg-primary text-white">
+    <h4 class="mb-0"><i class="bi bi-cloud-upload"></i> Paso 1: Sube tu archivo</h4>
+  </div>
+  
+  <div class="card-body">
+    <!-- Download Template Section -->
+    <div class="alert alert-warning mb-4">
+      <div class="d-flex align-items-center">
+        <i class="bi bi-download display-6 me-3"></i>
+        <div class="flex-grow-1">
+          <h5 class="mb-2">Descarga la plantilla</h5>
+          <p class="mb-2">
+            Descarga nuestra plantilla de Excel para asegurarte de que los datos estén en el formato correcto.
+            <strong>Las columnas deben estar tituladas exactamente igual.</strong>
+            {% if selected_course %}
+            <br><span class="badge bg-success">La plantilla incluye la descripción del curso seleccionado</span>
+            {% endif %}
+          </p>
+          <a href="{% url 'download_bulk_template' %}{% if selected_course %}?course_id={{ selected_course.id }}{% endif %}" class="btn btn-success">
+            <i class="bi bi-file-earmark-excel"></i> Descargar Plantilla Excel
+          </a>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Required Columns Info -->
+    <div class="card mb-4 border-info">
+      <div class="card-header bg-info text-white">
+        <h6 class="mb-0"><i class="bi bi-list-check"></i> Columnas Requeridas</h6>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <ul class="list-unstyled mb-0">
+              <li><i class="bi bi-check-circle-fill text-danger"></i> <strong>recipient_email</strong> (obligatorio)</li>
+              <li><i class="bi bi-check-circle-fill text-danger"></i> <strong>recipient_first_name</strong> (obligatorio)</li>
+              <li><i class="bi bi-check-circle-fill text-danger"></i> <strong>recipient_last_name</strong> (obligatorio)</li>
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <ul class="list-unstyled mb-0">
+              <li><i class="bi bi-check-circle-fill text-danger"></i> <strong>country_code</strong> (código ISO: MX, AR, US, etc.)</li>
+              <li><i class="bi bi-check-circle-fill text-danger"></i> <strong>phone_number</strong> (obligatorio)</li>
+            </ul>
+          </div>
+        </div>
+        <hr>
+        <p class="text-muted mb-0">
+          <i class="bi bi-info-circle"></i> 
+          Columnas opcionales: government_id, issue_date, expiration_date, description, notes
+        </p>
+      </div>
+    </div>
+    
+    <!-- Upload Form -->
+    <form method="post" enctype="multipart/form-data" id="bulkUploadForm">
+      {% csrf_token %}
+      
+      {% if not selected_course %}
+      <div class="mb-4">
+        <label for="course" class="form-label">Curso *</label>
+        <select class="form-select select2-course" id="course" name="course" required>
+          <option value="">Selecciona un curso</option>
+          {% for course in user_courses %}
+            <option value="{{ course.id }}">
+              {{ course.name }} - {{ course.duration }} {{ course.duration_units.unit_abbreviation }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      {% else %}
+      <input type="hidden" name="course" value="{{ selected_course.id }}">
+      <div class="alert alert-success mb-4">
+        <i class="bi bi-check-circle-fill"></i>
+        <strong>Curso seleccionado:</strong> {{ selected_course.name }}
+      </div>
+      {% endif %}
+      
+      <div class="mb-4">
+        <label for="bulk_file" class="form-label">Archivo CSV o Excel *</label>
+        <input 
+          type="file" 
+          class="form-control" 
+          id="bulk_file" 
+          name="bulk_file"
+          accept=".csv,.xlsx,.xls"
+          required
+        />
+        <div class="form-text">
+          Formatos aceptados: .csv, .xlsx, .xls
+        </div>
+      </div>
+      
+      <button type="submit" class="btn btn-primary btn-lg">
+        <i class="bi bi-arrow-right-circle"></i> Procesar Archivo
+      </button>
+    </form>
+  </div>
+</div>
+
+{% else %}
+<!-- Step 2: Review and Add Images/Diplomas -->
+<div class="card card-success card-outline mb-4">
+  <div class="card-header bg-success text-white">
+    <h4 class="mb-0"><i class="bi bi-eye"></i> Paso 2: Revisa y agrega archivos (opcional)</h4>
+  </div>
+  
+  <div class="card-body">
+    <div class="alert alert-info">
+      <i class="bi bi-info-circle"></i>
+      Se emitirán <strong>{{ recipients_data|length }}</strong> certificados para el curso: 
+      <strong>{{ course.name }}</strong>
+    </div>
+    
+    <form method="post" enctype="multipart/form-data" id="bulkConfirmForm">
+      {% csrf_token %}
+      <input type="hidden" name="confirm_bulk" value="1">
+      
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover table-sm">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 50px;">#</th>
+              <th>Email</th>
+              <th>Nombre</th>
+              <th>Apellidos</th>
+              <th>Teléfono</th>
+              <th style="width: 200px;">Imagen Personalizada</th>
+              <th style="width: 200px;">Diploma</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for recipient in recipients_data %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>{{ recipient.recipient_email }}</td>
+              <td>{{ recipient.recipient_first_name }}</td>
+              <td>{{ recipient.recipient_last_name }}</td>
+              <td>{{ recipient.phone_number }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <input 
+                    type="file" 
+                    class="form-control form-control-sm image-upload" 
+                    name="custom_image_{{ forloop.counter0 }}"
+                    id="image_{{ forloop.counter0 }}"
+                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                    data-row="{{ forloop.counter0 }}"
+                    onchange="handleImageUpload(this)"
+                  />
+                  <div id="preview_{{ forloop.counter0 }}" class="image-preview-container" style="display: none;">
+                    <img src="" alt="Preview">
+                  </div>
+                </div>
+              </td>
+              <td>
+                <input 
+                  type="file" 
+                  class="form-control form-control-sm diploma-upload" 
+                  name="diploma_file_{{ forloop.counter0 }}"
+                  id="diploma_{{ forloop.counter0 }}"
+                  accept="image/jpeg,image/jpg,image/png,image/webp,.pdf,.doc,.docx"
+                  data-row="{{ forloop.counter0 }}"
+                  onchange="handleDiplomaUpload(this)"
+                />
+                <div id="diploma_name_{{ forloop.counter0 }}" class="file-name-display mt-1" style="display: none;"></div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="d-flex justify-content-between mt-4">
+        <a href="{% url 'issuer_certificate_create_bulk' %}" class="btn btn-secondary">
+          <i class="bi bi-arrow-left"></i> Cancelar
+        </a>
+        <button type="submit" class="btn btn-success btn-lg">
+          <i class="bi bi-cart-plus"></i> Agregar {{ recipients_data|length }} Certificados al Carrito
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<!-- Cropper Modal -->
+<div class="modal fade" id="cropperModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Recortar Imagen (1:1)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="img-container">
+          <img id="cropperImage" src="" alt="Imagen para recortar" style="max-width: 100%;">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="cropButton">
+          <i class="bi bi-check-circle"></i> Aplicar Recorte
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+<script>
+jQuery(document).ready(function() {
+  jQuery('.select2-course').select2({
+    allowClear: true,
+    width: '100%',
+    placeholder: 'Selecciona un curso'
+  });
+});
+
+let currentCropper = null;
+let currentInputElement = null;
+let currentRowIndex = null;
+
+function handleImageUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  
+  // Validar tamaño (max 2MB para imágenes)
+  if (file.size > 2 * 1024 * 1024) {
+    alert('La imagen no puede superar los 2 MB.');
+    input.value = '';
+    return;
+  }
+  
+  currentInputElement = input;
+  currentRowIndex = input.dataset.row;
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const cropperImage = document.getElementById('cropperImage');
+    cropperImage.src = e.target.result;
+    
+    const cropperModal = new bootstrap.Modal(document.getElementById('cropperModal'));
+    cropperModal.show();
+    
+    // Inicializar Cropper
+    if (currentCropper) {
+      currentCropper.destroy();
+    }
+    
+    currentCropper = new Cropper(cropperImage, {
+      aspectRatio: 1,
+      viewMode: 2,
+      autoCropArea: 1,
+      responsive: true,
+      background: false,
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+document.getElementById('cropButton').addEventListener('click', function() {
+  if (!currentCropper) return;
+  
+  const canvas = currentCropper.getCroppedCanvas({
+    width: 500,
+    height: 500,
+  });
+  
+  canvas.toBlob(function(blob) {
+    // Crear nuevo File object con la imagen recortada
+    const croppedFile = new File([blob], 'cropped_image.jpg', { type: 'image/jpeg' });
+    
+    // Crear DataTransfer para actualizar el input
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(croppedFile);
+    currentInputElement.files = dataTransfer.files;
+    
+    // Mostrar preview
+    const previewContainer = document.getElementById('preview_' + currentRowIndex);
+    const previewImg = previewContainer.querySelector('img');
+    previewImg.src = canvas.toDataURL('image/jpeg');
+    previewContainer.style.display = 'inline-block';
+    
+    // Cerrar modal
+    const cropperModal = bootstrap.Modal.getInstance(document.getElementById('cropperModal'));
+    cropperModal.hide();
+    
+    // Limpiar
+    currentCropper.destroy();
+    currentCropper = null;
+  }, 'image/jpeg', 0.9);
+});
+
+// Limpiar cropper al cerrar modal
+document.getElementById('cropperModal').addEventListener('hidden.bs.modal', function() {
+  if (currentCropper) {
+    currentCropper.destroy();
+    currentCropper = null;
+  }
+});
+
+function handleDiplomaUpload(input) {
+  const file = input.files[0];
+  const rowIndex = input.dataset.row;
+  const nameDisplay = document.getElementById('diploma_name_' + rowIndex);
+  
+  if (!file) {
+    nameDisplay.style.display = 'none';
+    return;
+  }
+  
+  // Validar tamaño (max 4MB)
+  if (file.size > 4 * 1024 * 1024) {
+    alert('El diploma no puede superar los 4 MB.');
+    input.value = '';
+    nameDisplay.style.display = 'none';
+    return;
+  }
+  
+  // Mostrar nombre del archivo
+  nameDisplay.textContent = '📄 ' + file.name;
+  nameDisplay.style.display = 'block';
+}
+</script>
+{% endblock extra_js %}

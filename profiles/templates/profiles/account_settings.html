@@ -1,0 +1,237 @@
+{% extends "base/issuer_base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-gear"></i> Configuración de Cuenta
+                    </h4>
+                </div>
+                
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <!-- Sección de información general -->
+                    <div class="mb-5">
+                        <h5 class="mb-3"><i class="bi bi-person-circle"></i> Información de Cuenta</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <strong>Usuario:</strong> {{ user.username }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Email:</strong> {{ user.email }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Fecha de registro:</strong> {{ issuer.creation_date|date:"d/m/Y" }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Estado de cuenta:</strong> 
+                                {% if issuer.is_active %}
+                                    <span class="badge bg-success">Activa</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Inactiva</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Sección de zona peligrosa -->
+                    <div class="mt-4">
+                        <h5 class="text-danger mb-3">
+                            <i class="bi bi-exclamation-triangle-fill"></i> Zona Peligrosa
+                        </h5>
+                        
+                        <div class="alert alert-danger">
+                            <h6 class="alert-heading">Desactivar Cuenta</h6>
+                            <p class="mb-2">
+                                Si desactivas tu cuenta:
+                            </p>
+                            <ul class="mb-2">
+                                <li>Tu cuenta de emisor será marcada como <strong>inactiva</strong></li>
+                                <li>Se eliminará tu información de contacto (teléfono, país, idiomas)</li>
+                                <li>Se eliminarán tus enlaces web y LinkedIn</li>
+                                <li>Tu perfil quedará marcado como <strong>incompleto</strong></li>
+                                <li><strong>Los certificados que has emitido seguirán siendo válidos</strong> y se mantendrá tu nombre e imagen de perfil para su correcta visualización</li>
+                            </ul>
+                            <p class="mb-0">
+                                <strong>Importante:</strong> Si decides reactivar tu cuenta en el futuro, 
+                                deberás pagar nuevamente la tarifa de activación.
+                            </p>
+                        </div>
+                        
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deactivateModal">
+                            <i class="bi bi-x-circle"></i> Desactivar Mi Cuenta
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card-footer">
+                    <a href="{% url 'issuer_dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Volver al Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmación de Desactivación -->
+<div class="modal fade" id="deactivateModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="deactivateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deactivateModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill"></i> Confirmar Desactivación de Cuenta
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <h6 class="alert-heading">
+                        <i class="bi bi-info-circle-fill"></i> Información Importante
+                    </h6>
+                    <p class="mb-0">
+                        Esta acción desactivará tu cuenta pero NO eliminará permanentemente tu información.
+                    </p>
+                </div>
+                
+                <h6 class="mt-4 mb-3">¿Qué información se conservará?</h6>
+                <ul class="text-success">
+                    <li><strong>Nombre</strong> (necesario para los certificados emitidos)</li>
+                    <li><strong>Email</strong> (necesario para identificación)</li>
+                    <li><strong>Foto de perfil</strong> (necesaria para los certificados)</li>
+                    <li><strong>Certificados emitidos y recibidos</strong> (permanecen válidos)</li>
+                    <li><strong>Cursos creados</strong> (permanecen en el sistema)</li>
+                </ul>
+                
+                <h6 class="mt-4 mb-3">¿Qué información se eliminará?</h6>
+                <ul class="text-danger">
+                    <li>Sitio web</li>
+                    <li>Perfil de LinkedIn</li>
+                    <li>Número de teléfono</li>
+                    <li>País de residencia</li>
+                    <li>Idiomas</li>
+                </ul>
+                
+                <h6 class="mt-4 mb-3">Condiciones de Reactivación</h6>
+                <div class="alert alert-info">
+                    <p class="mb-0">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        Si decides volver en el futuro, deberás:
+                    </p>
+                    <ol class="mt-2 mb-0">
+                        <li>Completar nuevamente tu perfil</li>
+                        <li><strong>Pagar de nuevo la tarifa de activación</strong></li>
+                        <li>Esperar la aprobación (si aplicable)</li>
+                    </ol>
+                </div>
+                
+                <div class="mt-4">
+                    <label for="deactivationReason" class="form-label">
+                        <strong>¿Por qué deseas desactivar tu cuenta? (Opcional)</strong>
+                    </label>
+                    <textarea class="form-control" id="deactivationReason" rows="3" 
+                              placeholder="Tus comentarios nos ayudan a mejorar..."></textarea>
+                </div>
+                
+                <div class="form-check mt-4 p-3 bg-light rounded">
+                    <input class="form-check-input" type="checkbox" id="confirmDeactivation">
+                    <label class="form-check-label" for="confirmDeactivation">
+                        <strong>He leído y entiendo las consecuencias de desactivar mi cuenta.</strong>
+                        Confirmo que si decido volver, tendré que pagar nuevamente la tarifa de activación.
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x"></i> Cancelar
+                </button>
+                <button type="button" class="btn btn-danger" id="confirmDeactivateBtn" disabled>
+                    <i class="bi bi-check-circle"></i> Sí, Desactivar Mi Cuenta
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const confirmCheckbox = document.getElementById('confirmDeactivation');
+    const confirmBtn = document.getElementById('confirmDeactivateBtn');
+    const reasonTextarea = document.getElementById('deactivationReason');
+    
+    // Habilitar botón solo si se marca el checkbox
+    confirmCheckbox.addEventListener('change', function() {
+        confirmBtn.disabled = !this.checked;
+    });
+    
+    // Manejar confirmación
+    confirmBtn.addEventListener('click', function() {
+        if (!confirmCheckbox.checked) {
+            alert('Debes confirmar que has leído y aceptado las condiciones.');
+            return;
+        }
+        
+        // Deshabilitar botón y mostrar loading
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Procesando...';
+        
+        const reason = reasonTextarea.value.trim() || 'No especificado';
+        
+        // Enviar solicitud
+        fetch('{% url "deactivate_account" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                reason: reason,
+                confirmation: true
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Cerrar modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('deactivateModal'));
+                modal.hide();
+                
+                // Mostrar mensaje de éxito
+                alert(data.message);
+                
+                // Redirigir al login después de 2 segundos
+                setTimeout(function() {
+                    window.location.href = '{% url "account_logout" %}';
+                }, 2000);
+            } else {
+                alert('Error: ' + data.message);
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = '<i class="bi bi-check-circle"></i> Sí, Desactivar Mi Cuenta';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ocurrió un error al procesar tu solicitud. Por favor intenta de nuevo.');
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = '<i class="bi bi-check-circle"></i> Sí, Desactivar Mi Cuenta';
+        });
+    });
+});
+</script>
+{% endblock extra_js %}

@@ -1,0 +1,348 @@
+{% extends "base/issuer_base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
+  <a href="{% url 'issuer_course_list' %}" class="btn btn-outline-secondary mb-2 mb-md-0">
+    <i class="bi bi-arrow-left me-1"></i> Volver a la lista de cursos
+  </a>
+  <a href="{% url 'issuer_certificate_create_from_course' course.id %}" class="btn btn-success btn-lg shadow-sm">
+    <i class="bi bi-award me-2"></i> Emitir certificados
+  </a>
+</div>
+<!-- Course Header Card -->
+<div class="card mb-4">
+  <div class="card-header bg-dark text-white">
+    <div class="d-flex justify-content-between align-items-center">
+      <h4 class="mb-0">
+        <i class="bi bi-book-half"></i> {{ course.name }}
+      </h4>
+      <a href="{% url 'issuer_course_edit' course.id %}" class="btn btn-warning">
+      {% comment %} <a href="#" class="btn btn-warning"> {% endcomment %}
+        <i class="bi bi-pencil"></i> Editar Curso
+      </a>
+    </div>
+  </div>
+  
+  <div class="card-body">
+    <div class="row">
+      <!-- Course Image -->
+      <div class="col-md-3 text-center mb-3">
+        {% if course.image %}
+          <img src="{{ course.image.url }}" alt="{{ course.name }}" class="img-fluid rounded shadow" style="max-height: 200px;">
+        {% else %}
+          <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 200px;">
+            <i class="bi bi-image text-muted" style="font-size: 4rem;"></i>
+          </div>
+        {% endif %}
+      </div>
+      
+      <!-- Course Details -->
+      <div class="col-md-9">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <h6 class="text-muted mb-1">Tipo de Curso</h6>
+            <p class="mb-0">
+              <span class="badge bg-info text-dark">
+                {{ course.course_type.name|default:"No especificado" }}
+              </span>
+            </p>
+          </div>
+          
+          <div class="col-md-6 mb-3">
+            <h6 class="text-muted mb-1">Duración</h6>
+            <p class="mb-0">
+              <i class="bi bi-clock"></i> 
+              {{ course.duration }} {{ course.duration_units.unit_abbreviation|default:"unidades" }}
+            </p>
+          </div>
+          
+          <div class="col-md-6 mb-3">
+            <h6 class="text-muted mb-1">Fecha de Creación</h6>
+            <p class="mb-0">
+              <i class="bi bi-calendar-check"></i> 
+              {{ course.creation_date|date:"d/m/Y" }}
+            </p>
+          </div>
+          
+          <div class="col-md-6 mb-3">
+            <h6 class="text-muted mb-1">Certificados Emitidos</h6>
+            <p class="mb-0">
+              <span class="badge bg-primary rounded-pill" style="font-size: 1rem;">
+                {{ total_certificates }}
+              </span>
+            </p>
+          </div>
+          
+          <div class="col-md-12 mb-3">
+            <h6 class="text-muted mb-1">Idiomas del Curso</h6>
+            <p class="mb-0">
+              {% for lang_rel in course_languages %}
+                <span class="badge bg-secondary me-1">
+                  {{ lang_rel.language.name }} ({{ lang_rel.language.name_iso_639_1 }})
+                </span>
+              {% empty %}
+                <span class="text-muted">No especificado</span>
+              {% endfor %}
+            </p>
+          </div>
+          
+          <!-- Official Validity -->
+          {% if course.official_validity %}
+            <div class="col-md-12 mb-3">
+              <h6 class="text-muted mb-1">
+                <i class="bi bi-patch-check-fill text-success"></i> Validez Oficial
+              </h6>
+              
+              {% if course.official_validity_number %}
+                <p class="mb-2">
+                  <strong>Número de Validez:</strong> {{ course.official_validity_number }}
+                </p>
+              {% endif %}
+              
+              {% if validity_institutions %}
+                <p class="mb-2"><strong>Instituciones:</strong></p>
+                <div class="d-flex flex-wrap gap-2">
+                  {% for rel in validity_institutions %}
+                    <div class="border rounded p-2 text-center" style="min-width: 120px;">
+                      {% if rel.official_validity_institution.image %}
+                        <img src="{{ rel.official_validity_institution.image.url }}" 
+                             alt="{{ rel.official_validity_institution.display_name }}" 
+                             class="img-fluid mb-1" 
+                             style="max-height: 40px;">
+                      {% endif %}
+                      <small class="d-block">{{ rel.official_validity_institution.display_name }}</small>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              
+              {% if course.official_validity_institution_override_name %}
+                <p class="mb-2 mt-2">
+                  <strong>Otra Institución:</strong> {{ course.official_validity_institution_override_name }}
+                </p>
+                {% if course.official_validity_institution_override_image %}
+                  <img src="{{ course.official_validity_institution_override_image.url }}" 
+                       alt="{{ course.official_validity_institution_override_name }}" 
+                       class="img-fluid rounded" 
+                       style="max-height: 60px;">
+                {% endif %}
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Certificates Table -->
+<div class="card mb-4">
+  <div class="card-header">
+    <div class="row">
+      <div class="col-12 col-md-6">
+        <h5 class="mb-0">
+          <i class="bi bi-award"></i> Certificados Emitidos
+        </h5>
+      </div>
+      <div class="col-12 col-md-6 mt-2 mt-md-0">
+        <div class="input-group">
+          <input
+            type="text"
+            class="form-control"
+            id="searchInput"
+            placeholder="Buscar por ID, receptor, email..."
+            aria-describedby="search-addon"
+            value="{{ search_query }}"
+          />
+          <span
+            class="input-group-text justify-content-center"
+            id="search-addon"
+            style="min-width: 45px;"
+          >
+            <i class="bi bi-search"></i>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Info -->
+  <div class="card-body pb-0">
+    <p class="text-muted">
+      {% if total_certificates > 0 %}
+        Mostrando {{ start_index }}-{{ end_index }} de {{ total_certificates }} certificado{{ total_certificates|pluralize }}
+      {% else %}
+        No se encontraron certificados
+      {% endif %}
+    </p>
+  </div>
+
+  <!-- Table -->
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-bordered mb-0" role="table">
+        <thead class="table-light">
+          <tr>
+            <th style="width: 100px" scope="col">ID</th>
+            <th scope="col">Receptor</th>
+            <th style="width: 150px" scope="col">Email</th>
+            <th style="width: 130px" scope="col">Fecha de Emisión</th>
+            <th style="width: 80px" class="text-center" scope="col">Estado</th>
+            <th style="width: 100px" class="text-center" scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for certificate in certificates %}
+            <tr class="align-middle">
+              <td><strong>#{{ certificate.id }}</strong></td>
+              <td>
+                {% if certificate.recipient %}
+                  {{ certificate.recipient.get_full_name|default:certificate.recipient.username }}
+                {% else %}
+                  <span class="text-muted">No vinculado</span>
+                {% endif %}
+              </td>
+              <td>
+                <small>{{ certificate.recipient_email }}</small>
+              </td>
+              <td>
+                {% if certificate.issue_date %}
+                  {{ certificate.issue_date|date:"d/m/Y" }}
+                {% else %}
+                  <span class="text-muted">Sin fecha</span>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                {% if certificate.status %}
+                  {% if certificate.status.name == "Activo" or certificate.status.name == "Active" %}
+                    <i class="bi bi-circle-fill text-success" title="Activo"></i>
+                  {% elif certificate.status.name == "Revocado" or certificate.status.name == "Revoked" %}
+                    <i class="bi bi-circle-fill text-danger" title="Revocado"></i>
+                  {% elif certificate.status.name == "Pendiente" or certificate.status.name == "Pending" %}
+                    <i class="bi bi-circle-fill text-warning" title="Pendiente"></i>
+                  {% else %}
+                    <i class="bi bi-circle-fill text-secondary" title="{{ certificate.status.name }}"></i>
+                  {% endif %}
+                {% else %}
+                  <i class="bi bi-circle-fill text-secondary" title="Sin estado"></i>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                <div class="btn-group btn-group-sm">
+                  <button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-three-dots-vertical"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                      <a class="dropdown-item" href="#">
+                        <i class="bi bi-eye"></i> Ver
+                      </a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#">
+                        <i class="bi bi-pencil"></i> Editar
+                      </a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#">
+                        <i class="bi bi-share"></i> Compartir
+                      </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                      <a class="dropdown-item text-danger" href="#">
+                        <i class="bi bi-person-x"></i> Desvincular de receptor
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="text-center py-4 text-muted">
+                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                <p class="mt-2">No hay certificados emitidos para este curso</p>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  {% if certificates.has_other_pages %}
+    <div class="card-footer">
+      <nav aria-label="Navegación de certificados">
+        <ul class="pagination pagination-sm mb-0 justify-content-center">
+          {% if certificates.has_previous %}
+            <li class="page-item">
+              <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}">
+                <i class="bi bi-chevron-double-left"></i>
+              </a>
+            </li>
+            <li class="page-item">
+              <a class="page-link" href="?page={{ certificates.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">
+                <i class="bi bi-chevron-left"></i>
+              </a>
+            </li>
+          {% endif %}
+
+          {% for num in certificates.paginator.page_range %}
+            {% if certificates.number == num %}
+              <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+            {% elif num > certificates.number|add:'-3' and num < certificates.number|add:'3' %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}">
+                  {{ num }}
+                </a>
+              </li>
+            {% endif %}
+          {% endfor %}
+
+          {% if certificates.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ certificates.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">
+                <i class="bi bi-chevron-right"></i>
+              </a>
+            </li>
+            <li class="page-item">
+              <a class="page-link" href="?page={{ certificates.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}">
+                <i class="bi bi-chevron-double-right"></i>
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+// Dynamic search with debounce
+let searchTimeout;
+document.getElementById('searchInput').addEventListener('input', function() {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(function() {
+    const searchQuery = document.getElementById('searchInput').value;
+    const currentUrl = new URL(window.location.href);
+    
+    if (searchQuery) {
+      currentUrl.searchParams.set('search', searchQuery);
+    } else {
+      currentUrl.searchParams.delete('search');
+    }
+    
+    // Reset to page 1 when searching
+    currentUrl.searchParams.delete('page');
+    
+    window.location.href = currentUrl.toString();
+  }, 500); // Wait 500ms after user stops typing
+});
+</script>
+{% endblock extra_js %}

@@ -1,0 +1,15 @@
+{% extends 'base/issuer_base.html' %}
+
+{% block extra_js %}
+<script>
+  console.log('Public Key disponible:', "{{ MERCADOPAGO_PUBLIC_KEY }}");
+  console.log('MercadoPago instance:', window.mercadopago);
+  
+  // Prueba rápida
+  if (window.mercadopago) {
+    console.log('✅ MercadoPago está listo para usarse');
+  } else {
+    console.error('❌ MercadoPago no está disponible');
+  }
+</script>
+{% endblock %}

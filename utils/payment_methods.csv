@@ -1,0 +1,2 @@
+name,slug,is_active,description
+Mercadopago,mercadopago,True,Pago mediante MercadoPago

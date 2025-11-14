@@ -1,0 +1,5 @@
+name,slug,description
+Aprobada,approved,Verificación aprobada
+Pendiente,pending,Verificación en proceso de revisión
+Rechazada,rejected,Verificación rechazada
+Sin Verificación,no-verification,Emisor sin verificación

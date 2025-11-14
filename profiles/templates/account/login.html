@@ -1,0 +1,159 @@
+{% extends "account/base_auth.html" %}
+{% load static %}
+{% load socialaccount %}
+
+{% block title %}Iniciar Sesión{% endblock %}
+
+{% block extra_css %}
+<style>
+.btn-linkedin {
+    background-color: #0077b5;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 5px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s;
+}
+
+.btn-linkedin:hover {
+    background-color: #006399;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+</style>
+{% endblock extra_css %}
+
+
+
+{% block content %}
+<div class="login-box">
+    <div class="login-logo">
+        <a href="{% url 'home' %}">
+            <img src="{% static 'base/img/logo.png' %}" alt="Kertif Logo" style="max-width: 200px;" />
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="card-body login-card-body">
+            <p class="login-box-msg">Inicia sesión para comenzar</p>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger alert-dismissible fade show">
+                    {{ form.non_field_errors }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endif %}
+            
+            <!-- Social Login Buttons (PRIMERO) -->
+            <div class="social-auth-links text-center mb-3 d-grid gap-2">
+                <p class="mb-2"><strong>Inicia sesión con:</strong></p>
+                
+                <!-- Google -->
+                <form method="post" action="{% provider_login_url 'google' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-google me-2"></i> Google
+                    </button>
+                </form>
+                
+                <!-- LinkedIn -->
+                <form method="post" action="{% provider_login_url 'linkedin' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-linkedin me-2"></i> LinkedIn
+                    </button>
+                </form>
+            </div>
+            
+            {% comment %} <div class="text-center my-3">
+                <span class="text-muted">— O con tu correo —</span>
+            </div>
+            
+            <!-- Email/Password Form -->
+            <form method="post" action="{% url 'account_login' %}">
+                {% csrf_token %}
+                
+                <div class="input-group mb-3">
+                    <input
+                        type="email"
+                        name="login"
+                        class="form-control {% if form.login.errors %}is-invalid{% endif %}"
+                        placeholder="Correo electrónico"
+                        value="{{ form.login.value|default:'' }}"
+                        required
+                    />
+                    <div class="input-group-text">
+                        <span class="bi bi-envelope"></span>
+                    </div>
+                    {% if form.login.errors %}
+                        <div class="invalid-feedback d-block">{{ form.login.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="input-group mb-3">
+                    <input
+                        type="password"
+                        name="password"
+                        class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                        placeholder="Contraseña"
+                        required
+                    />
+                    <div class="input-group-text">
+                        <span class="bi bi-lock-fill"></span>
+                    </div>
+                    {% if form.password.errors %}
+                        <div class="invalid-feedback d-block">{{ form.password.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="row">
+                    <div class="col-8">
+                        <div class="form-check">
+                            <input 
+                                class="form-check-input" 
+                                type="checkbox" 
+                                name="remember"
+                                id="remember" 
+                                checked 
+                            />
+                            <label class="form-check-label" for="remember">
+                                Recordarme
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Entrar</button>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if redirect_field_value %}
+                    <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+                {% endif %}
+            </form>
+            
+            <hr class="my-3">
+            
+            <p class="mb-1">
+                <a href="{% url 'account_reset_password' %}">Olvidé mi contraseña</a>
+            </p>
+            <p class="mb-0">
+                <a href="{% url 'account_signup' %}">Registrarse</a>
+            </p> {% endcomment %}
+        </div>
+    </div>
+</div>
+{% endblock %}

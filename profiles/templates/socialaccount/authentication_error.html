@@ -1,0 +1,69 @@
+{% extends "account/base_auth.html" %}
+{% load static %}
+
+{% block title %}Error de Autenticación{% endblock %}
+
+{% block content %}
+<div class="login-box">
+    <div class="login-logo">
+        <a href="{% url 'home' %}">
+            <img src="{% static 'base/img/logo.png' %}" alt="Kertif Logo" style="max-width: 200px;" />
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="card-body login-card-body">
+            <div class="text-center mb-4">
+                <i class="bi bi-exclamation-circle text-danger" style="font-size: 4rem;"></i>
+            </div>
+            
+            <h4 class="text-center mb-3 text-danger">Error de Autenticación</h4>
+            
+            <div class="alert alert-danger">
+                <p class="mb-0">
+                    <strong>No se pudo completar el inicio de sesión con la red social.</strong>
+                </p>
+            </div>
+            
+            {% if provider %}
+            <div class="mb-3">
+                <p class="text-muted">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Hubo un problema al conectar con <strong>{{ provider.name }}</strong>.
+                </p>
+            </div>
+            {% endif %}
+            
+            <div class="possible-causes mb-4">
+                <p class="mb-2"><strong>Posibles causas:</strong></p>
+                <ul class="text-muted small">
+                    <li>Cancelaste el proceso de autorización</li>
+                    <li>Las credenciales de la aplicación no son válidas</li>
+                    <li>Hubo un problema de conexión</li>
+                    <li>El proveedor rechazó la solicitud</li>
+                </ul>
+            </div>
+            
+            <div class="d-grid gap-2">
+                <a href="{% url 'account_login' %}" class="btn btn-primary">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Volver a Intentar
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-house me-2"></i>
+                    Ir al Inicio
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .possible-causes {
+        background-color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        border-left: 4px solid #dc3545;
+    }
+</style>
+{% endblock %}

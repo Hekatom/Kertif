@@ -1,0 +1,417 @@
+{% load static %}
+<!doctype html>
+<html lang="es" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Kertif - Plataforma de certificación digital para instituciones educativas. Emite certificados verificables y compatibles con LinkedIn." />
+    <meta name="author" content="Patrick Fernandez Barcena" />
+    <title>Kertif - Certificación Digital Profesional</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'base/img/favicon.png' %}">
+    <link rel="stylesheet" href="{% static 'base/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'base/css/index.css' %}">
+    <style>
+      .hero-section {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(0, 0, 0, 0.7) 0%, rgba(2, 37, 74, 0.73) 100%);
+        z-index: 1;
+      }
+      .hero-section .container {
+        position: relative;
+        z-index: 2;
+      }
+      .hero-logo {
+        max-width: 280px;
+        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+      }
+      .action-card {
+        transition: all 0.3s ease;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      }
+      .feature-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 2rem;
+      }
+      .icon-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+      .icon-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+      .icon-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+      .icon-warning { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+      .icon-danger { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+      .icon-secondary { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
+      
+      .stats-section {
+        background: linear-gradient(135deg,  rgba(4, 45, 89, 0.73) 0%,  rgba(2, 17, 33, 0.73) 100%);
+        padding: 4rem 0;
+      }
+      .stat-number {
+        font-size: 3rem;
+        font-weight: bold;
+        color: #ffc107;
+      }
+      .benefit-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 2rem;
+        height: 100%;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+      }
+      .benefit-card:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-5px);
+      }
+      .blog-cta {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        padding: 3rem 2rem;
+        margin: 3rem 0;
+        color: white;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body lang="es" data-bs-theme="dark">
+    <main>
+      <!-- HERO SECTION -->
+      <section class="hero-section text-center text-white"
+               style="background: url('{% static 'base/img/certificated.jpg' %}') center center / cover no-repeat;">
+        <div class="container">
+          <div class="row justify-content-center">
+            <div class="col-lg-10">
+              <!-- LOGO -->
+              <img src="{% static 'base/img/logo_dark.png'%}" alt="Kertif Logo" class="hero-logo mb-4" />
+              
+              <!-- TITLE AND TEXT -->
+              <h1 class="display-4 fw-bold mb-4">Certificación Digital Profesional</h1>
+              <p class="lead fs-4 mb-5">
+                La plataforma que conecta instituciones educativas con profesionales. 
+                Emite certificados verificables, seguros y compatibles con LinkedIn.
+              </p>
+              
+              <!-- CALL TO ACTION CARDS -->
+              <div class="row g-4 justify-content-center mb-4">
+                <div class="col-md-5">
+                  <a href="{% url 'issuer_dashboard' %}" 
+                     class="text-decoration-none d-block action-card">
+                    <div class="bg-warning bg-gradient text-white p-4">
+                      <i class="bi bi-building fs-1 mb-3 d-block"></i>
+                      <h3 class="fw-bold mb-2">Para Instituciones</h3>
+                      <p class="mb-3">Digitaliza tus certificaciones y ofrece un servicio premium a tus estudiantes</p>
+                      <span class="btn btn-light btn-lg">
+                        <i class="bi bi-speedometer me-2"></i>Acceder al Panel
+                      </span>
+                    </div>
+                  </a>
+                </div>
+                
+                <div class="col-md-5">
+                  <a href="{% url 'recipient_certificate_list' %}" 
+                     class="text-decoration-none d-block action-card">
+                    <div class="bg-success bg-gradient text-white p-4">
+                      <i class="bi bi-person-badge fs-1 mb-3 d-block"></i>
+                      <h3 class="fw-bold mb-2">Para Profesionales</h3>
+                      <p class="mb-3">Gestiona y comparte tus certificados digitales de forma profesional</p>
+                      <span class="btn btn-light btn-lg">
+                        <i class="bi bi-collection me-2"></i>Ver Mis Certificados
+                      </span>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS SECTION -->
+      <section class="stats-section text-white text-center">
+        <div class="container">
+          <div class="row">
+            <div class="col-md-4 mb-4 mb-md-0">
+              <div class="stat-number">100%</div>
+              <h4>Verificables</h4>
+              <p>Todos los certificados pueden ser verificados en línea</p>
+            </div>
+            <div class="col-md-4 mb-4 mb-md-0">
+              <div class="stat-number"><i class="bi bi-linkedin"></i></div>
+              <h4>Compatible con LinkedIn</h4>
+              <p>Integración directa con perfiles profesionales</p>
+            </div>
+            <div class="col-md-4">
+              <div class="stat-number"><i class="bi bi-shield-check"></i></div>
+              <h4>Seguro y Confiable</h4>
+              <p>Tecnología blockchain para máxima seguridad</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOG CTA SECTION - NUEVO -->
+      <section class="py-5">
+        <div class="container">
+          <div class="blog-cta">
+            <i class="bi bi-journal-text display-1 mb-3 d-block"></i>
+            <h2 class="display-6 fw-bold mb-3">Visita Nuestro Blog</h2>
+            <p class="lead mb-4">
+              Descubre artículos, tutoriales y las últimas noticias sobre certificación digital
+            </p>
+            <a href="{% url 'blog_home' %}" class="btn btn-light btn-lg px-5">
+              <i class="bi bi-book me-2"></i>Explorar el Blog
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURES SECTION -->
+      <section class="py-5">
+        <div class="container">
+          <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">¿Por qué elegir Kertif?</h2>
+            <p class="lead text-muted">Una solución completa para certificación digital</p>
+          </div>
+          
+          <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+              <div class="text-center">
+                <div class="feature-icon icon-primary">
+                  <i class="bi bi-lightning-charge-fill text-white"></i>
+                </div>
+                <h3 class="h4 mb-3">Emisión Rápida</h3>
+                <p class="text-muted">
+                  Genera certificados en segundos. Carga listas masivas o emite certificados individuales con solo unos clics.
+                </p>
+              </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+              <div class="text-center">
+                <div class="feature-icon icon-success">
+                  <i class="bi bi-patch-check-fill text-white"></i>
+                </div>
+                <h3 class="h4 mb-3">Verificación Instantánea</h3>
+                <p class="text-muted">
+                  Cada certificado incluye un código único y enlace de verificación. Autenticidad garantizada en tiempo real.
+                </p>
+              </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+              <div class="text-center">
+                <div class="feature-icon icon-info">
+                  <i class="bi bi-linkedin text-white"></i>
+                </div>
+                <h3 class="h4 mb-3">Integración LinkedIn</h3>
+                <p class="text-muted">
+                  Los profesionales pueden agregar sus certificados directamente a su perfil de LinkedIn con un solo clic.
+                </p>
+              </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+              <div class="text-center">
+                <div class="feature-icon icon-warning">
+                  <i class="bi bi-briefcase-fill text-white"></i>
+                </div>
+                <h3 class="h4 mb-3">Presentación Profesional</h3>
+                <p class="text-muted">
+                  Emite certificados con formato claro y estandarizado, asegurando una imagen profesional en cada documento.
+                </p>
+              </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+              <div class="text-center">
+                <div class="feature-icon icon-danger">
+                  <i class="bi bi-graph-up-arrow text-white"></i>
+                </div>
+                <h3 class="h4 mb-3">Analytics</h3>
+                <p class="text-muted">
+                  Monitorea certificados emitidos, cursos populares y estadísticas de verificación en tiempo real.
+                </p>
+              </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+              <div class="text-center">
+                <div class="feature-icon icon-secondary">
+                  <i class="bi bi-currency-dollar text-white"></i>
+                </div>
+                <h3 class="h4 mb-3">Monetiza tus Cursos</h3>
+                <p class="text-muted">
+                  Cobra por certificados como un servicio premium. Tarifa fija por certificado emitido, sin complicaciones.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS SECTION -->
+      <section class="py-5 bg-body-secondary">
+        <div class="container">
+          <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">¿Cómo funciona?</h2>
+            <p class="lead text-muted">Tres simples pasos para comenzar</p>
+          </div>
+          
+          <div class="row align-items-center mb-5">
+            <div class="col-md-6 mb-4 mb-md-0">
+              <div class="d-flex align-items-start">
+                <div class="bg-warning text-white rounded-circle p-3 me-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                  <span class="fs-3 fw-bold">1</span>
+                </div>
+                <div>
+                  <h3 class="h4 mb-2">Regístrate como Institución</h3>
+                  <p class="text-muted">Crea tu cuenta, configura el perfil de tu institución y personaliza tus plantillas de certificados.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="bg-warning bg-opacity-10 p-4 rounded-3 text-center">
+                <i class="bi bi-building-add fs-1 text-warning"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="row align-items-center mb-5 flex-md-row-reverse">
+            <div class="col-md-6 mb-4 mb-md-0">
+              <div class="d-flex align-items-start">
+                <div class="bg-primary text-white rounded-circle p-3 me-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                  <span class="fs-3 fw-bold">2</span>
+                </div>
+                <div>
+                  <h3 class="h4 mb-2">Crea Cursos y Emite Certificados</h3>
+                  <p class="text-muted">Registra tus cursos, agrega estudiantes y emite certificados digitales de forma masiva o individual.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="bg-primary bg-opacity-10 p-4 rounded-3 text-center">
+                <i class="bi bi-file-earmark-plus fs-1 text-primary"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="row align-items-center">
+            <div class="col-md-6 mb-4 mb-md-0">
+              <div class="d-flex align-items-start">
+                <div class="bg-success text-white rounded-circle p-3 me-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                  <span class="fs-3 fw-bold">3</span>
+                </div>
+                <div>
+                  <h3 class="h4 mb-2">Estudiantes Reciben y Comparten</h3>
+                  <p class="text-muted">Los estudiantes acceden a sus certificados, los descargan y los agregan a LinkedIn con un solo clic.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="bg-success bg-opacity-10 p-4 rounded-3 text-center">
+                <i class="bi bi-share fs-1 text-success"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BENEFITS SECTION -->
+      <section class="py-5">
+        <div class="container">
+          <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Beneficios para tu institución</h2>
+            <p class="lead text-muted">Moderniza tu proceso de certificación</p>
+          </div>
+          
+          <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+              <div class="benefit-card">
+                <i class="bi bi-coin fs-1 text-warning d-block mb-3"></i>
+                <h4 class="mb-3">Ingresos Adicionales</h4>
+                <p class="text-muted mb-0">Cobra por certificados como servicio premium y genera ingresos recurrentes.</p>
+              </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+              <div class="benefit-card">
+                <i class="bi bi-star-fill fs-1 text-warning d-block mb-3"></i>
+                <h4 class="mb-3">Más Prestigio</h4>
+                <p class="text-muted mb-0">Ofrece certificados digitales profesionales que elevan el valor de tus cursos.</p>
+              </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+              <div class="benefit-card">
+                <i class="bi bi-clock-history fs-1 text-info d-block mb-3"></i>
+                <h4 class="mb-3">Ahorra Tiempo</h4>
+                <p class="text-muted mb-0">Automatiza la emisión de certificados y olvídate de procesos manuales.</p>
+              </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+              <div class="benefit-card">
+                <i class="bi bi-tree fs-1 text-success d-block mb-3"></i>
+                <h4 class="mb-3">Eco-Friendly</h4>
+                <p class="text-muted mb-0">Elimina el papel y contribuye al cuidado del medio ambiente.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA SECTION -->
+      <section class="py-5 bg-gradient text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="container text-center">
+          <h2 class="display-5 fw-bold mb-4">¿Listo para digitalizar tus certificados?</h2>
+          <p class="lead mb-4">Únete a las instituciones que ya confían en Kertif</p>
+          <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="{% url 'issuer_dashboard' %}" class="btn btn-light btn-lg px-5">
+              <i class="bi bi-building me-2"></i>Comienza como Institución
+            </a>
+            <a href="{% url 'recipient_certificate_list' %}" class="btn btn-outline-light btn-lg px-5">
+              <i class="bi bi-person-badge me-2"></i>Acceder como Estudiante
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="py-4 bg-dark text-white-50">
+      <div class="container text-center">
+        <p class="mb-2">
+          <strong class="text-white">Kertif</strong> - Certificación Digital Profesional
+        </p>
+        <p class="mb-2">
+          <i class="bi bi-envelope me-2"></i>
+          <a href="mailto:contacto@kertif.com" class="text-white-50 text-decoration-none">contacto@kertif.com</a>
+        </p>
+        <p class="mb-0">&copy; 2025 Kertif. Todos los derechos reservados.</p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

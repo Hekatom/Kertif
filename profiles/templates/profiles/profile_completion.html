@@ -1,0 +1,779 @@
+{% extends "account/base_auth.html" %}
+{% load static %}
+{% block title %}Completar Perfil{% endblock %}
+{% block body_class %}register-page{% endblock %}
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet" />
+<style>
+  .register-box { 
+    width: auto !important;
+    max-width: 800px;
+    margin: 2rem auto;
+  }
+  .profile-section { 
+    display: none; 
+  }
+  .profile-section.active { 
+    display: block; 
+  }
+  .profile-badge {
+    display: inline-block;
+    padding: 0.5rem 1.5rem;
+    background: #198754;
+    color: white;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+  }
+  .profile-badge.issuer {
+    background: #0d6efd;
+  }
+  
+  .select2-container {
+    z-index: 1050;
+  }
+  .select2-container--open {
+    z-index: 1060;
+  }
+  .select2-dropdown {
+    z-index: 1060;
+  }
+  
+  .form-control, .form-select {
+    position: relative;
+    z-index: 1;
+  }
+  
+  .button-group {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #dee2e6;
+  }
+  
+  .step-indicator {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  
+  .step-indicator .step {
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    line-height: 30px;
+    border-radius: 50%;
+    background: #e9ecef;
+    color: #6c757d;
+    margin: 0 0.5rem;
+    font-weight: bold;
+  }
+  
+  .step-indicator .step.active {
+    background: #0d6efd;
+    color: white;
+  }
+  
+  .step-indicator .step.completed {
+    background: #198754;
+    color: white;
+  }
+  
+  .checkbox-field-group {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 0.375rem;
+    margin-bottom: 1rem;
+  }
+  .checkbox-field-group .form-check {
+    margin-bottom: 0.5rem;
+  }
+  .field-inputs {
+    margin-top: 0.5rem;
+    padding-left: 1.5rem;
+  }
+  
+  .image-cropper-container {
+    max-width: 100%;
+    max-height: 400px;
+    margin: 1rem 0;
+  }
+  
+  #cropperImage {
+    max-width: 100%;
+    display: block;
+  }
+  
+  .image-preview {
+    display: none;
+    margin-top: 1rem;
+    text-align: center;
+  }
+  
+  .image-preview img {
+    max-width: 150px;
+    max-height: 150px;
+    border-radius: 0.375rem;
+    border: 2px solid #dee2e6;
+  }
+  
+  .image-preview.show {
+    display: block;
+  }
+  
+  .crop-info {
+    background: #e7f3ff;
+    border-left: 4px solid #0d6efd;
+    padding: 0.75rem;
+    margin-top: 0.5rem;
+    border-radius: 0.25rem;
+  }
+  
+  .crop-warning {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 0.75rem;
+    margin-top: 0.5rem;
+    border-radius: 0.25rem;
+    color: #856404;
+  }
+</style>
+{% endblock %}
+{% block content %}
+<div class="register-box">
+  <div class="register-logo">
+    <img src="{% static 'base/img/logo.png' %}" alt="Kertif Logo" style="max-width: 200px;" />
+  </div>
+  
+  <div class="card shadow">
+    <div class="card-body p-4">
+      <h3 class="text-center mb-2">Completa tu perfil</h3>
+      <p class="text-center text-muted mb-4">Solo te tomará un minuto configurar ambos perfiles</p>
+      
+      <div class="step-indicator">
+        <span class="step active" id="indicator-1">1</span>
+        <span class="step" id="indicator-2">2</span>
+      </div>
+      
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+      
+      <form method="post" enctype="multipart/form-data" id="profileForm">
+        {% csrf_token %}
+        <input type="hidden" name="same_data" value="no" id="same_data_input">
+        <input type="hidden" name="recipient_profile_picture_cropped" id="recipient_profile_picture_cropped">
+        <input type="hidden" name="profile_picture_cropped" id="profile_picture_cropped">
+        
+        <!-- Step 1: Datos del RECEPTOR -->
+        <div class="profile-section active" id="step1">
+          <div class="text-center mb-4">
+            <span class="profile-badge">Paso 1: Perfil de Receptor</span>
+          </div>
+          <div class="alert alert-info">
+            <small>
+              <i class="bi bi-info-circle"></i>
+              <strong>Perfil de Receptor:</strong> Aquí recibirás los certificados que otras instituciones te emitan.
+            </small>
+          </div>
+          
+          <div class="mb-3">
+            <label for="recipient_first_name" class="form-label">Nombre(s) *</label>
+            <input type="text" class="form-control" id="recipient_first_name" name="recipient_first_name" 
+                   placeholder="Ej: Juan Carlos" required />
+          </div>
+          <div class="mb-3">
+            <label for="recipient_last_name" class="form-label">Apellido(s) *</label>
+            <input type="text" class="form-control" id="recipient_last_name" name="recipient_last_name" 
+                   placeholder="Ej: Pérez González" required />
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6 mb-1">
+              <label for="recipient_country_code" class="form-label">País *</label>
+              <select class="form-select select2-country" id="recipient_country_code" name="recipient_country_code" required>
+                <option value="">Selecciona un país</option>
+                {% for country in countries %}
+                  <option value="{{ country.id }}" data-phone-code="{{ country.phone_code }}">
+                    {{ country.name }}{% if country.english_name and country.english_name != country.name %} ({{ country.english_name }}){% endif %} {{ country.phone_code }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="recipient_phone_number" class="form-label">Número de teléfono *</label>
+              <input type="text" class="form-control" id="recipient_phone_number" name="recipient_phone_number" 
+                     placeholder="5512345678" required />
+              <div class="form-text">Solo números, sin espacios</div>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <label for="recipient_languages" class="form-label">Idiomas que hablas *</label>
+            <select 
+              class="form-control select2-multi" 
+              name="recipient_languages"
+              id="recipient_languages"
+              data-placeholder="Selecciona uno o más idiomas"
+              multiple
+              required>
+              {% for language in languages %}
+              <option value="{{ language.id }}">
+                {{ language.name }}{% if language.english_name and language.english_name != language.name %} ({{ language.english_name }}){% endif %} - {{ language.name_iso_639_1 }}
+              </option>
+              {% endfor %}
+            </select>
+            <div class="form-text">Selecciona todos los idiomas que hablas</div>
+          </div>
+          
+          <div class="mb-3">
+            <label for="recipient_profile_picture_input" class="form-label">Foto de perfil</label>
+            <input type="file" class="form-control" id="recipient_profile_picture_input" accept="image/*" />
+            <div class="crop-warning">
+              <small>
+                <i class="bi bi-exclamation-triangle"></i>
+                <strong>¡Importante!</strong> Si seleccionas una imagen, DEBES recortarla. 
+                La imagen se comprimirá automáticamente al formato cuadrado (1:1) de 500x500px.
+              </small>
+            </div>
+            <div class="image-preview" id="recipient_preview">
+              <p class="text-muted mb-2"><small>✓ Imagen recortada y lista:</small></p>
+              <img id="recipient_preview_img" src="" alt="Vista previa" />
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="recipient_website" class="form-label">Sitio web personal</label>
+              <input type="url" class="form-control" id="recipient_website" name="recipient_website" 
+                     placeholder="https://ejemplo.com" />
+            </div>
+            
+            <div class="col-md-6 mb-3">
+              <label for="recipient_linkedin_link" class="form-label">Perfil de LinkedIn</label>
+              <input type="url" class="form-control" id="recipient_linkedin_link" name="recipient_linkedin_link" 
+                     placeholder="https://linkedin.com/in/tu-perfil" />
+            </div>
+          </div>
+          
+          <div class="button-group text-end">
+            <button type="button" class="btn btn-primary" onclick="validateAndNextStep()">
+              Continuar al Perfil de Emisor <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+        
+        <!-- Step 2: Datos del EMISOR -->
+        <div class="profile-section" id="step2">
+          <div class="text-center mb-4">
+            <span class="profile-badge issuer">Paso 2: Perfil de Emisor</span>
+          </div>
+          <div class="alert alert-info">
+            <small>
+              <i class="bi bi-info-circle"></i>
+              <strong>Perfil de Emisor:</strong> Con este perfil podrás crear cursos y emitir certificados a tus estudiantes.
+            </small>
+          </div>
+          <p class="text-muted mb-3">
+            <i class="bi bi-check-circle"></i> 
+            Marca las casillas para usar la misma información del perfil de Receptor
+          </p>
+          
+          <div class="checkbox-field-group">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="name_same" onchange="toggleIssuerField('name')">
+              <label class="form-check-label" for="name_same">
+                <strong>Nombre:</strong> Usar el mismo nombre del perfil de Receptor
+              </label>
+            </div>
+            <div class="field-inputs" id="name_inputs">
+              <label for="name" class="form-label">Nombre completo o de la organización *</label>
+              <input type="text" class="form-control" id="name" name="name" 
+                     placeholder="Ej: Juan Pérez o Academia XYZ" />
+              <div class="form-text">Este nombre aparecerá en los certificados que emitas</div>
+            </div>
+          </div>
+          
+          <div class="checkbox-field-group">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="phone_same" checked onchange="toggleIssuerField('phone')">
+              <label class="form-check-label" for="phone_same">
+                <strong>Teléfono:</strong> Usar el mismo teléfono
+              </label>
+            </div>
+            <div class="field-inputs" id="phone_inputs" style="display: none;">
+              <div class="row">
+                <div class="col-md-6 mb-1">
+                  <label for="country_code" class="form-label">País *</label>
+                  <select class="form-select select2-country" id="country_code" name="country_code">
+                    <option value="">Selecciona un país</option>
+                    {% for country in countries %}
+                      <option value="{{ country.id }}" data-phone-code="{{ country.phone_code }}">
+                        {{ country.name }}{% if country.english_name and country.english_name != country.name %} ({{ country.english_name }}){% endif %} {{ country.phone_code }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label for="phone_number" class="form-label">Número de teléfono *</label>
+                  <input type="text" class="form-control" id="phone_number" name="phone_number" 
+                         placeholder="5512345678" />
+                  <div class="form-text">Solo números, sin espacios</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="checkbox-field-group">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="languages_same" checked onchange="toggleIssuerField('languages')">
+              <label class="form-check-label" for="languages_same">
+                <strong>Idiomas:</strong> Usar los mismos idiomas
+              </label>
+            </div>
+            <div class="field-inputs" id="languages_inputs" style="display: none;">
+              <label for="languages" class="form-label">Idiomas *</label>
+              <select 
+                class="form-control select2-multi" 
+                name="languages"
+                id="languages"
+                data-placeholder="Selecciona uno o más idiomas"
+                multiple>
+                {% for language in languages %}
+                <option value="{{ language.id }}">
+                  {{ language.name }}{% if language.english_name and language.english_name != language.name %} ({{ language.english_name }}){% endif %} - {{ language.name_iso_639_1 }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          
+          <div class="checkbox-field-group">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="picture_same" onchange="toggleIssuerField('picture')">
+              <label class="form-check-label" for="picture_same">
+                <strong>Foto:</strong> Usar la misma foto de perfil
+              </label>
+            </div>
+            <div class="field-inputs" id="picture_inputs">
+              <label for="profile_picture_input" class="form-label">Foto de perfil</label>
+              <input type="file" class="form-control" id="profile_picture_input" accept="image/*" />
+              <div class="crop-warning">
+                <small>
+                  <i class="bi bi-exclamation-triangle"></i>
+                  <strong>¡Importante!</strong> Si seleccionas una imagen, DEBES recortarla. 
+                  La imagen se comprimirá automáticamente al formato cuadrado (1:1) de 500x500px.
+                </small>
+              </div>
+              <div class="image-preview" id="issuer_preview">
+                <p class="text-muted mb-2"><small>✓ Imagen recortada y lista:</small></p>
+                <img id="issuer_preview_img" src="" alt="Vista previa" />
+              </div>
+            </div>
+          </div>
+          
+          <div class="checkbox-field-group">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="website_same" onchange="toggleIssuerField('website')">
+              <label class="form-check-label" for="website_same">
+                <strong>Sitio web:</strong> Usar el mismo sitio web
+              </label>
+            </div>
+            <div class="field-inputs" id="website_inputs">
+              <label for="website" class="form-label">Sitio web</label>
+              <input type="url" class="form-control" id="website" name="website" 
+                     placeholder="https://ejemplo.com" />
+            </div>
+          </div>
+          
+          <div class="checkbox-field-group">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="linkedin_same" onchange="toggleIssuerField('linkedin')">
+              <label class="form-check-label" for="linkedin_same">
+                <strong>LinkedIn:</strong> Usar el mismo perfil
+              </label>
+            </div>
+            <div class="field-inputs" id="linkedin_inputs">
+              <label for="linkedin_link" class="form-label">Perfil de LinkedIn</label>
+              <input type="url" class="form-control" id="linkedin_link" name="linkedin_link" 
+                     placeholder="https://linkedin.com/in/tu-perfil" />
+            </div>
+          </div>
+          
+          <div class="button-group d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary" onclick="prevStep()">
+              <i class="bi bi-arrow-left"></i> Atrás
+            </button>
+            <button type="submit" class="btn btn-success" id="submitBtn">
+              <i class="bi bi-check-circle"></i> Completar perfil
+            </button>
+          </div>
+        </div>
+        
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal OBLIGATORIO para recortar imagen -->
+<div class="modal fade" id="cropperModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="cropperModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="cropperModalLabel">
+          <i class="bi bi-crop"></i> Recortar imagen de perfil (OBLIGATORIO)
+        </h5>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-warning">
+          <i class="bi bi-exclamation-triangle"></i>
+          <strong>Debes recortar la imagen antes de continuar.</strong> 
+          Ajusta el área de recorte para obtener una imagen cuadrada de 500x500px. 
+          La imagen se comprimirá automáticamente.
+        </div>
+        <div class="image-cropper-container">
+          <img id="cropperImage" src="" alt="Imagen a recortar">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-lg w-100" id="cropButton">
+          <i class="bi bi-check-circle"></i> Recortar y Comprimir Imagen
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'base/js/jquery.min.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+<script>
+let cropper = null;
+let currentCropTarget = null;
+let recipientImageSelected = false;
+let issuerImageSelected = false;
+
+jQuery(document).ready(function() {
+  // Initialize Select2
+  jQuery('.select2-multi').select2({
+    allowClear: true,
+    width: '100%',
+    placeholder: function() {
+      return jQuery(this).data('placeholder') || 'Selecciona una opción';
+    },
+    dropdownAutoWidth: true
+  });
+  
+  jQuery('.select2-country').select2({
+    width: '100%',
+    placeholder: 'Selecciona un país',
+    dropdownAutoWidth: true
+  });
+  
+  // Image cropper for recipient - OBLIGATORIO
+  jQuery('#recipient_profile_picture_input').on('change', function(e) {
+    handleImageSelection(e, 'recipient');
+  });
+  
+  // Image cropper for issuer - OBLIGATORIO
+  jQuery('#profile_picture_input').on('change', function(e) {
+    handleImageSelection(e, 'issuer');
+  });
+  
+  // Crop button handler
+  jQuery('#cropButton').on('click', function() {
+    applyCrop();
+  });
+  
+  // Clean up cropper when modal is hidden
+  jQuery('#cropperModal').on('hidden.bs.modal', function() {
+    if (cropper) {
+      cropper.destroy();
+      cropper = null;
+    }
+  });
+});
+
+function handleImageSelection(e, target) {
+  const file = e.target.files[0];
+  
+  if (!file) return;
+  
+  if (!file.type.match('image.*')) {
+    alert('Por favor selecciona un archivo de imagen válido.');
+    e.target.value = '';
+    return;
+  }
+  
+  currentCropTarget = target;
+  
+  // Marcar que se seleccionó imagen
+  if (target === 'recipient') {
+    recipientImageSelected = true;
+  } else {
+    issuerImageSelected = true;
+  }
+  
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    const imageUrl = event.target.result;
+    
+    // Set image in cropper modal
+    jQuery('#cropperImage').attr('src', imageUrl);
+    
+    // Show modal (NO SE PUEDE CERRAR hasta recortar)
+    const modal = new bootstrap.Modal(document.getElementById('cropperModal'), {
+      backdrop: 'static',
+      keyboard: false
+    });
+    modal.show();
+    
+    // Initialize cropper after modal is shown
+    jQuery('#cropperModal').on('shown.bs.modal', function() {
+      if (cropper) {
+        cropper.destroy();
+      }
+      
+      cropper = new Cropper(document.getElementById('cropperImage'), {
+        aspectRatio: 1,
+        viewMode: 2,
+        responsive: true,
+        autoCropArea: 1,
+        minCropBoxWidth: 100,
+        minCropBoxHeight: 100
+      });
+    });
+  };
+  
+  reader.readAsDataURL(file);
+}
+
+function applyCrop() {
+  if (!cropper || !currentCropTarget) return;
+  
+  // Get cropped canvas - SIEMPRE 500x500px
+  const canvas = cropper.getCroppedCanvas({
+    width: 500,
+    height: 500,
+    imageSmoothingEnabled: true,
+    imageSmoothingQuality: 'high',
+  });
+  
+  // Convert to blob con compresión
+  canvas.toBlob(function(blob) {
+    const reader = new FileReader();
+    reader.onloadend = function() {
+      const base64data = reader.result;
+      
+      // Store cropped image
+      if (currentCropTarget === 'recipient') {
+        jQuery('#recipient_profile_picture_cropped').val(base64data);
+        jQuery('#recipient_preview_img').attr('src', base64data);
+        jQuery('#recipient_preview').addClass('show');
+        recipientImageSelected = false; // Ya se recortó
+      } else {
+        jQuery('#profile_picture_cropped').val(base64data);
+        jQuery('#issuer_preview_img').attr('src', base64data);
+        jQuery('#issuer_preview').addClass('show');
+        issuerImageSelected = false; // Ya se recortó
+      }
+      
+      // Hide modal
+      bootstrap.Modal.getInstance(document.getElementById('cropperModal')).hide();
+    };
+    reader.readAsDataURL(blob);
+  }, 'image/png', 0.85); // PNG con 85% calidad
+}
+
+function updateStepIndicator(currentStep) {
+  for (let i = 1; i <= 2; i++) {
+    const indicator = document.getElementById('indicator-' + i);
+    indicator.classList.remove('active', 'completed');
+    if (i < currentStep) {
+      indicator.classList.add('completed');
+    } else if (i === currentStep) {
+      indicator.classList.add('active');
+    }
+  }
+}
+
+function validateAndNextStep() {
+  const requiredFields = [
+    'recipient_first_name',
+    'recipient_last_name', 
+    'recipient_country_code',
+    'recipient_phone_number',
+    'recipient_languages'
+  ];
+  
+  let isValid = true;
+  
+  requiredFields.forEach(fieldName => {
+    const field = document.getElementById(fieldName);
+    if (!field.value || (field.multiple && field.selectedOptions.length === 0)) {
+      field.classList.add('is-invalid');
+      isValid = false;
+    } else {
+      field.classList.remove('is-invalid');
+    }
+  });
+  
+  // Verificar si seleccionó imagen pero NO recortó
+  if (recipientImageSelected && !jQuery('#recipient_profile_picture_cropped').val()) {
+    alert('⚠️ Has seleccionado una imagen pero NO la has recortado. Por favor recorta la imagen o elimina la selección.');
+    return;
+  }
+  
+  if (isValid) {
+    jQuery('.profile-section').removeClass('active');
+    jQuery('#step2').addClass('active');
+    updateStepIndicator(2);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    alert('Por favor completa todos los campos requeridos marcados con *');
+  }
+}
+
+function prevStep() {
+  jQuery('.profile-section').removeClass('active');
+  jQuery('#step1').addClass('active');
+  updateStepIndicator(1);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleIssuerField(field) {
+  const checkbox = jQuery('#' + field + '_same');
+  const isChecked = checkbox.is(':checked');
+  const inputsDiv = jQuery('#' + field + '_inputs');
+  
+  if (isChecked) {
+    inputsDiv.slideUp();
+    
+    if (field === 'name') {
+      const firstName = jQuery('#recipient_first_name').val();
+      const lastName = jQuery('#recipient_last_name').val();
+      jQuery('#name').val(firstName + ' ' + lastName);
+    } else if (field === 'phone') {
+      jQuery('#country_code').val(jQuery('#recipient_country_code').val()).trigger('change');
+      jQuery('#phone_number').val(jQuery('#recipient_phone_number').val());
+    } else if (field === 'languages') {
+      const selectedLanguages = jQuery('#recipient_languages').val();
+      jQuery('#languages').val(selectedLanguages).trigger('change');
+    } else if (field === 'website') {
+      jQuery('#website').val(jQuery('#recipient_website').val());
+    } else if (field === 'linkedin') {
+      jQuery('#linkedin_link').val(jQuery('#recipient_linkedin_link').val());
+    } else if (field === 'picture') {
+      const recipientCropped = jQuery('#recipient_profile_picture_cropped').val();
+      if (recipientCropped) {
+        jQuery('#profile_picture_cropped').val(recipientCropped);
+        jQuery('#issuer_preview_img').attr('src', recipientCropped);
+        jQuery('#issuer_preview').addClass('show');
+      }
+    }
+  } else {
+    inputsDiv.slideDown();
+    
+    if (field === 'phone') {
+      jQuery('#country_code').select2({
+        width: '100%',
+        placeholder: 'Selecciona un país'
+      });
+    } else if (field === 'languages') {
+      jQuery('#languages').select2({
+        allowClear: true,
+        width: '100%',
+        placeholder: 'Selecciona uno o más idiomas'
+      });
+    }
+  }
+}
+
+jQuery('#submitBtn').on('click', function(e) {
+  e.preventDefault();
+  
+  // Verificar si seleccionó imagen issuer pero NO recortó
+  if (issuerImageSelected && !jQuery('#profile_picture_cropped').val()) {
+    alert('⚠️ Has seleccionado una imagen de emisor pero NO la has recortado. Por favor recorta la imagen o elimina la selección.');
+    return;
+  }
+  
+  // Copy data from recipient to issuer if boxes are checked
+  if (jQuery('#name_same').is(':checked')) {
+    const firstName = jQuery('#recipient_first_name').val();
+    const lastName = jQuery('#recipient_last_name').val();
+    jQuery('#name').val(firstName + ' ' + lastName);
+  }
+  
+  if (jQuery('#phone_same').is(':checked')) {
+    jQuery('#country_code').val(jQuery('#recipient_country_code').val());
+    jQuery('#phone_number').val(jQuery('#recipient_phone_number').val());
+  }
+  
+  if (jQuery('#languages_same').is(':checked')) {
+    const selectedLanguages = jQuery('#recipient_languages').val();
+    jQuery('#languages').val(selectedLanguages);
+  }
+  
+  if (jQuery('#website_same').is(':checked')) {
+    jQuery('#website').val(jQuery('#recipient_website').val());
+  }
+  
+  if (jQuery('#linkedin_same').is(':checked')) {
+    jQuery('#linkedin_link').val(jQuery('#recipient_linkedin_link').val());
+  }
+  
+  if (jQuery('#picture_same').is(':checked')) {
+    const recipientCropped = jQuery('#recipient_profile_picture_cropped').val();
+    jQuery('#profile_picture_cropped').val(recipientCropped);
+  }
+  
+  // Check required fields
+  let isValid = true;
+  let errorMessage = '';
+  
+  if (!jQuery('#name').val().trim()) {
+    isValid = false;
+    errorMessage = 'El nombre del emisor es requerido';
+  } else if (!jQuery('#phone_number').val().trim()) {
+    isValid = false;
+    errorMessage = 'El teléfono del emisor es requerido';
+  } else if (!jQuery('#country_code').val()) {
+    isValid = false;
+    errorMessage = 'El país del emisor es requerido';
+  } else if (!jQuery('#languages').val() || jQuery('#languages').val().length === 0) {
+    isValid = false;
+    errorMessage = 'Debes seleccionar al menos un idioma para el emisor';
+  }
+  
+  if (!isValid) {
+    alert(errorMessage);
+    return false;
+  }
+  
+  // Verificar una última vez que no haya imágenes seleccionadas sin recortar
+  const recipientInput = document.getElementById('recipient_profile_picture_input');
+  const issuerInput = document.getElementById('profile_picture_input');
+  
+  if (recipientInput.files.length > 0 && !jQuery('#recipient_profile_picture_cropped').val()) {
+    alert('⚠️ Debes recortar la imagen del receptor antes de enviar el formulario.');
+    return false;
+  }
+  
+  if (issuerInput.files.length > 0 && !jQuery('#profile_picture_cropped').val() && !jQuery('#picture_same').is(':checked')) {
+    alert('⚠️ Debes recortar la imagen del emisor antes de enviar el formulario.');
+    return false;
+  }
+  
+  console.log('All validations passed, submitting form...');
+  document.getElementById('profileForm').submit();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,57 @@
+name,language_code,description
+Curso,es,Programa educativo general de duración variable
+Clase,es,Sesión educativa individual o serie de sesiones
+Materia,es,Asignatura dentro de un programa académico
+Asignatura,es,Disciplina de estudio específica
+Diplomado,es,Programa de especialización profesional
+Especialidad,es,Programa de profundización en un área específica
+Maestría,es,Posgrado avanzado de nivel superior
+Doctorado,es,Máximo grado académico de investigación
+Licenciatura,es,Grado universitario de primer nivel
+Ingeniería,es,Programa técnico profesional de alto nivel
+Técnico,es,Programa de formación técnica profesional
+Carrera Técnica,es,Programa técnico completo de nivel medio superior
+Certificación,es,Programa que otorga certificado profesional
+Actualización,es,Programa de renovación y actualización de conocimientos
+Capacitación,es,Entrenamiento práctico profesional
+Entrenamiento,es,Formación práctica específica en habilidades
+Taller,es,Sesión práctica interactiva y participativa
+Workshop,es,Taller intensivo de trabajo práctico
+Seminario,es,Sesión académica de discusión e investigación
+Webinar,es,Seminario en línea transmitido por internet
+Conferencia,es,Presentación formal sobre un tema específico
+Charla,es,Presentación informal de intercambio de ideas
+Ponencia,es,Presentación académica en evento profesional
+Simposio,es,Reunión de expertos para discutir un tema
+Congreso,es,Evento académico de gran escala con múltiples sesiones
+Coloquio,es,Reunión académica de discusión entre especialistas
+Foro,es,Espacio de discusión abierta sobre temas específicos
+Panel,es,Discusión con múltiples expertos sobre un tema
+Mesa Redonda,es,Discusión colaborativa entre participantes de nivel equivalente
+Masterclass,es,Clase magistral impartida por un experto reconocido
+Bootcamp,es,Programa intensivo de entrenamiento práctico
+Módulo,es,Unidad o sección específica dentro de un programa mayor
+Programa,es,Conjunto estructurado de cursos o actividades educativas
+Posgrado,es,Estudios avanzados posteriores a la licenciatura
+Bachillerato,es,Programa de educación media superior
+Preparatoria,es,Programa de preparación para estudios universitarios
+Reconocimiento,es,Acreditación de logros o competencias adquiridas
+Acreditación,es,Validación oficial de conocimientos o habilidades
+Curso Online,es,Curso impartido completamente a través de internet
+Curso Presencial,es,Curso con asistencia física al lugar de estudios
+Curso Híbrido,es,Curso que combina modalidades presencial y en línea
+MOOC,es,Curso masivo abierto en línea (Massive Open Online Course)
+Microcredencial,es,Credencial breve enfocada en habilidad específica
+Nanogrado,es,Programa corto de especialización técnica
+Curso Corto,es,Programa educativo de corta duración
+Curso Intensivo,es,Programa concentrado en período breve
+Práctica Profesional,es,Experiencia laboral supervisada en campo profesional
+Residencia,es,Período de práctica profesional intensiva supervisada
+Pasantía,es,Período de aprendizaje práctico en organización
+Internado,es,Período de práctica profesional en institución
+Estancia,es,Período de estudio o investigación en otra institución
+Intercambio,es,Programa de estudio en institución extranjera
+Tutorial,es,Guía instructiva paso a paso sobre tema específico
+Laboratorio,es,Sesión práctica de experimentación y aplicación
+Clínica,es,Sesión práctica de aplicación de conocimientos en casos reales
+Proyecto,es,Trabajo aplicado de desarrollo o investigación

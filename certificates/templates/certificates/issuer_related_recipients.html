@@ -1,0 +1,217 @@
+{% extends "base/issuer_base.html" %}
+
+{% block content %}
+
+<div class="card mb-4">
+    <div class="card-header">
+        <div class="row align-items-center">
+            <div class="col-12 col-md-6 mb-2 mb-md-0">
+                <h3 class="card-title mb-0">
+                    <i class="bi bi-people"></i> Destinatarios Relacionados
+                    {% if total_recipients > 0 %}
+                        <span class="badge bg-primary">{{ total_recipients }}</span>
+                    {% endif %}
+                </h3>
+            </div>
+            <div class="col-12 col-md-6">
+                <form method="get" action="">
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            class="form-control"
+                            name="search"
+                            value="{{ search_query|default:'' }}"
+                            placeholder="Buscar por nombre o email..."
+                            aria-describedby="search-addon"
+                        />
+                        <span
+                            class="input-group-text justify-content-center"
+                            id="search-addon"
+                            style="min-width: 45px; cursor: pointer;"
+                            onclick="this.closest('form').submit()">
+                            <i class="bi bi-search"></i>
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- /.card-header -->
+    
+    <div class="card-body p-0">
+        {% if recipients %}
+            {% for recipient in recipients %}
+            
+            <!--begin::Recipient Section-->
+            <div class="recipient-section {% if not forloop.first %}border-top{% endif %}">
+                
+                <!--begin::Recipient Header-->
+                <div class="p-3 bg-light">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="mb-1">
+                                <i class="bi bi-person-circle text-primary"></i>
+                                {% if recipient.name or recipient.last_name %}
+                                    {{ recipient.name }} {{ recipient.last_name }}
+                                {% else %}
+                                    Sin nombre registrado
+                                {% endif %}
+                            </h5>
+                            <p class="text-muted mb-0">
+                                <i class="bi bi-envelope"></i> {{ recipient.email }}
+                            </p>
+                        </div>
+                        <div class="col-auto">
+                            <span class="badge bg-info">
+                                {{ recipient.certificates|length }} certificado{{ recipient.certificates|length|pluralize }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <!--end::Recipient Header-->
+                
+                <!--begin::Certificates Table-->
+                <table class="table table-hover mb-0" role="table">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 80px" scope="col">ID</th>
+                            <th scope="col">Curso</th>
+                            <th style="width: 120px" scope="col">Fecha Emisión</th>
+                            <th style="width: 25px" class="text-center" scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for certificate in recipient.certificates %}
+                        <tr class="align-middle">
+                            <td><span class="badge bg-secondary">#{{ certificate.id }}</span></td>
+                            <td>
+                                <strong>{{ certificate.course_name }}</strong>
+                                {% if certificate.course %}
+                                    <br><small class="text-muted">{{ certificate.course.duration }} {{ certificate.course.duration_units.unit_abbreviation }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if certificate.issue_date %}
+                                    {{ certificate.issue_date|date:"d/m/Y" }}
+                                {% else %}
+                                    <span class="text-muted">No especificada</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-three-dots-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="#"><i class="bi bi-eye"></i> Ver</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class="bi bi-pencil"></i> Editar</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class="bi bi-share"></i> Compartir</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <a 
+                                                class="dropdown-item text-danger" 
+                                                href="#"
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#unlinkModal{{ certificate.id }}">
+                                                <i class="bi bi-link-45deg"></i> Desvincular
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <!-- Modal para desvincular certificado -->
+                        <div class="modal fade" id="unlinkModal{{ certificate.id }}" tabindex="-1" aria-labelledby="unlinkModalLabel{{ certificate.id }}" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-danger text-white">
+                                        <h5 class="modal-title" id="unlinkModalLabel{{ certificate.id }}">
+                                            <i class="bi bi-exclamation-triangle-fill"></i> Confirmar Desvinculación
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <form method="post" action="{% url 'unlink_certificate' certificate.id %}">
+                                        {% csrf_token %}
+                                        <div class="modal-body">
+                                            <div class="alert alert-warning" role="alert">
+                                                <i class="bi bi-exclamation-circle"></i>
+                                                <strong>¡Atención!</strong> Desvincular este certificado es equivalente a eliminarlo.
+                                            </div>
+                                            
+                                            <p class="mb-3">
+                                                <strong>Certificado:</strong> #{{ certificate.id }} - {{ certificate.course_name }}<br>
+                                                <strong>Receptor:</strong> {{ certificate.recipient_email }}
+                                            </p>
+                                            
+                                            <div class="alert alert-info" role="alert">
+                                                <i class="bi bi-info-circle"></i>
+                                                Para volver a vincular este certificado, el receptor o emisor deberá contactar a 
+                                                <strong>Servicio al Cliente de Kertif</strong>.
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label for="unlinkReason{{ certificate.id }}" class="form-label">
+                                                    Razón de la desvinculación <span class="text-danger">*</span>
+                                                </label>
+                                                <textarea 
+                                                    class="form-control" 
+                                                    id="unlinkReason{{ certificate.id }}" 
+                                                    name="unlink_reason" 
+                                                    rows="3" 
+                                                    placeholder="Explica por qué estás desvinculando este certificado..."
+                                                    required></textarea>
+                                                <div class="form-text">
+                                                    Esta razón quedará registrada en el sistema.
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                <i class="bi bi-x-circle"></i> Cancelar
+                                            </button>
+                                            <button type="submit" class="btn btn-danger">
+                                                <i class="bi bi-link-45deg"></i> Confirmar Desvinculación
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End Modal -->
+                        
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <!--end::Certificates Table-->
+                
+            </div>
+            <!--end::Recipient Section-->
+            
+            {% endfor %}
+        {% else %}
+        
+        <!--begin::Empty State-->
+        <div class="p-5 text-center text-muted">
+            <i class="bi bi-people" style="font-size: 3rem;"></i>
+            <p class="mt-3 mb-0">
+                {% if search_query %}
+                    No se encontraron destinatarios que coincidan con tu búsqueda.
+                {% else %}
+                    Aún no tienes destinatarios relacionados.
+                {% endif %}
+            </p>
+            {% if not search_query %}
+            <a href="{% url 'issuer_certificate_create' %}" class="btn btn-primary mt-3">
+                <i class="bi bi-plus-circle"></i> Emitir Primer Certificado
+            </a>
+            {% endif %}
+        </div>
+        <!--end::Empty State-->
+        
+        {% endif %}
+    </div>
+    <!-- /.card-body -->
+</div>
+
+{% endblock content %}

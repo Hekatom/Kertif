@@ -1,0 +1,13 @@
+unit,unit_abbreviation,unit_plural_abbreviation,language_code,seconds_in_unit
+Minuto,min,mins,es,60
+Hora,hr,hrs,es,3600
+Día,día,días,es,86400
+Semana,sem,sems,es,604800
+Mes,mes,meses,es,2592000
+Bimestre,bim,bims,es,5184000
+Trimestre,trim,trims,es,7776000
+Cuatrimestre,cuatr,cuatrs,es,10368000
+Semestre,semestr,semestrs,es,15552000
+Año,año,años,es,31536000
+Lustro,lustro,lustros,es,157680000
+Década,déc,décs,es,315360000

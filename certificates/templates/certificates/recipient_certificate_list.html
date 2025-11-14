@@ -1,0 +1,195 @@
+{% extends "base/recipient_base.html" %}
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header">
+        <div class="row">
+            <!-- Buscador -->
+            <div class="col-12 col-md-6 py-1">
+                <form method="get" action="">
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            class="form-control"
+                            name="search"
+                            value="{{ search_query|default:'' }}"
+                            placeholder="Buscar por ID, emisor, curso..."
+                        />
+                        <span class="input-group-text justify-content-center" 
+                              id="search-addon"
+                              style="min-width: 45px; cursor:pointer;"
+                              onclick="this.closest('form').submit()">
+                            <i class="bi bi-search"></i>
+                        </span>
+                    </div>
+                </form>
+            </div>
+            <!-- Botón compartir -->
+            <div class="col-12 col-md-6 py-1 text-md-end">
+                <button class="btn btn-outline-primary" type="button">
+                    Compartir todos mis certificados <i class="bi bi-share"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Tabla -->
+    <div class="card-body p-0">
+        {% if certificates %}
+        <table class="table table-bordered" role="table">
+            <thead>
+                <tr>
+                    <th style="width: 20px" class="text-center">Acciones</th>
+                    <th style="width: 20px">ID</th>
+                    <th>Emisor</th>
+                    <th>Curso</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cert in certificates %}
+                <tr class="align-middle">
+                    <!-- Acciones -->
+                    <td class="text-center">
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown">
+                                <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'recipient_certificate_detail' cert.id %}">
+                                        <i class="bi bi-eye"></i> Ver
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="#" 
+                                    onclick="copyPublicLink('{% url 'public_certificate_detail' cert.id %}'); return false;">
+                                        <i class="bi bi-share"></i> Compartir
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item text-danger" 
+                                       href="#"
+                                       data-bs-toggle="modal"
+                                       data-bs-target="#unlinkModal{{ cert.id }}">
+                                        <i class="bi bi-link-45deg"></i> Desvincular
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                    <!-- ID -->
+                    <td>
+                        <span class="badge bg-secondary">#{{ cert.id }}</span>
+                    </td>
+                    <!-- Emisor -->
+                    <td>
+                        {% if cert.course and cert.course.issuer_profile %}
+                            <strong>{{ cert.course.issuer_profile.name }}</strong>
+                            {% if cert.course.issuer_profile.last_name %}
+                                {{ cert.course.issuer_profile.last_name }}
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted">Emisor desconocido</span>
+                        {% endif %}
+                    </td>
+                    <!-- Curso -->
+                    <td>
+                        <strong>{{ cert.course_name }}</strong>
+                        {% if cert.course %}
+                            <br>
+                            <small class="text-muted">
+                                {{ cert.course.duration }} {{ cert.course.duration_units.unit_abbreviation }}
+                            </small>
+                        {% endif %}
+                    </td>
+                </tr>
+                
+                <!-- Modal de desvinculación -->
+                <div class="modal fade" id="unlinkModal{{ cert.id }}" tabindex="-1"
+                     aria-labelledby="unlinkModalLabel{{ cert.id }}" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header bg-danger text-white">
+                                <h5 class="modal-title" id="unlinkModalLabel{{ cert.id }}">
+                                    <i class="bi bi-exclamation-triangle-fill"></i>
+                                    Confirmar Desvinculación
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form method="post" action="{% url 'unlink_certificate' cert.id %}">
+                                {% csrf_token %}
+                                <div class="modal-body">
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-exclamation-circle"></i>
+                                        <strong>Advertencia:</strong><br>
+                                        Si desvinculas este certificado:
+                                        <ul class="mt-2 mb-0">
+                                            <li>Dejará de aparecer en tu tablero.</li>
+                                            <li>No se mostrará cuando compartas tu perfil públicamente.</li>
+                                        </ul>
+                                    </div>
+                                    <p>
+                                        <strong>Certificado:</strong> #{{ cert.id }}<br>
+                                        <strong>Curso:</strong> {{ cert.course_name }}
+                                    </p>
+                                    <div class="alert alert-info">
+                                        Para volver a vincularlo, deberás contactar a 
+                                        <strong>Servicio al Cliente de Kertif</strong>.
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">
+                                            Razón de la desvinculación <span class="text-danger">*</span>
+                                        </label>
+                                        <textarea name="unlink_reason" class="form-control" rows="3"
+                                                  placeholder="Explica por qué deseas desvincular este certificado..."
+                                                  required></textarea>
+                                        <div class="form-text">
+                                            Esta razón quedará registrada en el sistema.
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                        <i class="bi bi-x-circle"></i> Cancelar
+                                    </button>
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="bi bi-link-45deg"></i> Confirmar Desvinculación
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- End Modal -->
+                
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="p-5 text-center text-muted">
+            <i class="bi bi-inbox" style="font-size:3rem;"></i>
+            <p class="mt-3 mb-0">
+                {% if search_query %}
+                    No se encontraron certificados que coincidan con tu búsqueda.
+                {% else %}
+                    Todavía no tienes certificados recibidos.
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+function copyPublicLink(path) {
+    const fullUrl = window.location.origin + path;
+    navigator.clipboard.writeText(fullUrl).then(() => {
+        alert('¡Link público copiado al portapapeles!\n\n' + fullUrl);
+    }).catch(err => {
+        prompt('Copia este link:', fullUrl);
+    });
+}
+</script>
+{% endblock extra_js %}
+

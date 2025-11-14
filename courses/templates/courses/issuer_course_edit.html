@@ -1,0 +1,174 @@
+{% extends "base/issuer_base.html" %}
+{% block content %}
+<div class="row">
+<div class="col-12 mb-3">
+    <a href="{% url 'issuer_course_detail' course.id %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Volver al detalle del curso
+    </a>
+    </div>
+</div>
+<div class="card card-primary card-outline mb-4">
+  <div class="card-header">
+    <div class="card-title">Editando curso: {{ course.name }}</div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="card-body">
+      <div class="row g-3">
+
+        <!-- Nombre -->
+        <div class="col-md-6">
+          <label for="name" class="form-label">Nombre del curso *</label>
+          <input type="text" class="form-control" id="name" name="name" value="{{ course.name }}" required>
+        </div>
+
+        <!-- Idiomas -->
+        <div class="col-md-6">
+          <label class="form-label" for="languages">Idioma(s) del curso *</label>
+          <select class="form-control select2-multi" name="languages" id="languages" multiple required>
+            {% for language in languages %}
+              <option value="{{ language.id }}" {% if language.id in selected_languages %}selected{% endif %}>
+                {{ language.name }} ({{ language.name_iso_639_1 }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Duración -->
+        <div class="col-7">
+          <label for="duration" class="form-label">Duración *</label>
+          <input type="number" class="form-control" id="duration" name="duration" value="{{ course.duration }}" min="1" required>
+        </div>
+
+        <!-- Unidades -->
+        <div class="col-5">
+          <label for="duration_units" class="form-label">Unidades *</label>
+          <select class="form-select" id="duration_units" name="duration_units" required>
+            {% for unit in duration_units %}
+              <option value="{{ unit.id }}" {% if course.duration_units_id == unit.id %}selected{% endif %}>
+                {{ unit.unit }} ({{ unit.unit_abbreviation }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Tipo de curso -->
+        <div class="col-md-6">
+          <label for="course_type" class="form-label">Tipo de Curso *</label>
+          <select class="form-select" id="course_type" name="course_type" required>
+            {% for type in course_types %}
+              <option value="{{ type.id }}" {% if course.course_type_id == type.id %}selected{% endif %}>
+                {{ type.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Imagen del curso -->
+        <div class="col-md-6">
+          <label for="image" class="form-label">Imagen del Curso</label>
+          {% if course.image %}
+            <div class="mb-2">
+              <img src="{{ course.image.url }}" alt="Imagen actual" class="img-thumbnail" style="max-height:150px;">
+              <div class="form-check mt-2">
+                <input type="checkbox" class="form-check-input" id="remove_image" name="remove_image">
+                <label for="remove_image" class="form-check-label">Eliminar imagen actual</label>
+              </div>
+            </div>
+          {% endif %}
+          <input type="file" class="form-control" id="image" name="image" accept="image/*">
+        </div>
+
+        <!-- Validez oficial -->
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="official_validity" name="official_validity"
+                   onchange="toggleOfficialValidityFields()" {% if course.official_validity %}checked{% endif %}>
+            <label class="form-check-label" for="official_validity">Tiene validez oficial</label>
+          </div>
+        </div>
+
+        <!-- Instituciones -->
+        <div class="col-md-6" id="institutions_wrapper" style="{% if course.official_validity %}display:block;{% else %}display:none;{% endif %}">
+          <label for="official_validity_institutions" class="form-label">Instituciones que otorgan validez oficial</label>
+          <select class="form-control select2-multi" name="official_validity_institutions" id="official_validity_institutions" multiple>
+            {% for institution in official_validity_institutions %}
+              <option value="{{ institution.id }}" {% if institution.id in selected_institutions %}selected{% endif %}>
+                {{ institution.display_name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Número de validez -->
+        <div class="col-md-6" id="validity_number_wrapper" style="{% if course.official_validity %}display:block;{% else %}display:none;{% endif %}">
+          <label for="official_validity_number" class="form-label">Número o ID de validez oficial</label>
+          <input type="text" class="form-control" id="official_validity_number" name="official_validity_number" value="{{ course.official_validity_number|default_if_none:'' }}">
+        </div>
+
+        <!-- Otra institución -->
+        <div class="col-12" id="override_checkbox_wrapper" style="{% if course.official_validity %}display:block;{% else %}display:none;{% endif %}">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="use_override_institution" name="use_override_institution"
+                   onchange="toggleOverrideFields()" {% if course.official_validity_institution_override_name %}checked{% endif %}>
+            <label class="form-check-label" for="use_override_institution">Otra institución</label>
+          </div>
+        </div>
+
+        <!-- Nombre institución -->
+        <div class="col-md-6" id="override_name_wrapper" style="{% if course.official_validity_institution_override_name %}display:block;{% else %}display:none;{% endif %}">
+          <label for="official_validity_institution_override_name" class="form-label">Nombre de la institución</label>
+          <input type="text" class="form-control" id="official_validity_institution_override_name"
+                 name="official_validity_institution_override_name"
+                 value="{{ course.official_validity_institution_override_name|default_if_none:'' }}">
+        </div>
+
+        <!-- Logo institución -->
+        <div class="col-md-6" id="override_image_wrapper" style="{% if course.official_validity_institution_override_name %}display:block;{% else %}display:none;{% endif %}">
+          <label for="official_validity_institution_override_image" class="form-label">Logo de la institución</label>
+          {% if course.official_validity_institution_override_image %}
+            <div class="mb-2">
+              <img src="{{ course.official_validity_institution_override_image.url }}" alt="Logo actual" class="img-thumbnail" style="max-height:150px;">
+            </div>
+          {% endif %}
+          <input type="file" class="form-control" id="official_validity_institution_override_image"
+                 name="official_validity_institution_override_image" accept="image/*">
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <button type="submit" class="btn btn-success">Actualizar Curso</button>
+    </div>
+  </form>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+jQuery(document).ready(function() {
+  jQuery('.select2-multi').select2({ allowClear: true, width: '100%' });
+});
+
+function toggleOfficialValidityFields() {
+  const isChecked = document.getElementById('official_validity').checked;
+  ['institutions_wrapper','validity_number_wrapper','override_checkbox_wrapper'].forEach(id=>{
+    document.getElementById(id).style.display = isChecked ? 'block' : 'none';
+  });
+  if (!isChecked) {
+    document.getElementById('use_override_institution').checked = false;
+    toggleOverrideFields();
+  }
+}
+
+function toggleOverrideFields() {
+  const isChecked = document.getElementById('use_override_institution').checked;
+  ['override_name_wrapper','override_image_wrapper'].forEach(id=>{
+    document.getElementById(id).style.display = isChecked ? 'block' : 'none';
+  });
+}
+</script>
+{% endblock extra_js %}

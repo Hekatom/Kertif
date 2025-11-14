@@ -1,0 +1,14 @@
+{% for course in page_obj %}
+<tr class="align-middle clickable-row" data-href="{% url 'issuer_course_detail' course.id %}">
+  <td>{{ course.id }}</td>
+  <td>{{ course.name }}</td>
+  <td>{{ course.course_type.name }}</td>
+  <td class="text-center">{{ course.validity_institutions.count }}</td>
+</tr>
+{% empty %}
+<tr>
+  <td colspan="4" class="text-center text-muted py-3">
+    No se encontraron cursos.
+  </td>
+</tr>
+{% endfor %}

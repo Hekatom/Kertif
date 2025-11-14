@@ -1,0 +1,162 @@
+{% extends "base/issuer_base.html" %}
+{% block content %}
+
+<!-- Course Selection Card -->
+<div class="card card-primary shadow-lg mb-4">
+  <div class="card-header bg-primary text-white">
+    <h4 class="mb-0"><i class="bi bi-award"></i> Selecciona el Curso</h4>
+  </div>
+  <div class="card-body p-4">
+    <p class="lead mb-4">Primero, elige el curso para el cual deseas emitir certificados:</p>
+    
+    <form method="post" id="courseSelectionForm">
+      {% csrf_token %}
+      
+      <div class="mb-4">
+        <label for="course" class="form-label fw-bold">Curso *</label>
+        <select class="form-select select2-course" id="course" name="course" required>
+          <option value="">Selecciona un curso</option>
+          {% for course in user_courses %}
+            <option value="{{ course.id }}" data-description="{{ course.description|default:'' }}">
+              {{ course.name }} - {{ course.duration }} {{ course.duration_units.unit_abbreviation }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      
+      <div id="emissionTypeSection" style="display: none;">
+        <hr class="my-4">
+        <p class="lead mb-4">¿Cuántos certificados deseas emitir?</p>
+        
+        <div class="row g-4">
+          <!-- Single Certificate Option -->
+          <div class="col-md-6">
+            <div class="card h-100 border-2 hover-shadow selection-card" data-type="single">
+              <div class="card-body text-center p-5">
+                <div class="mb-4">
+                  <i class="bi bi-file-earmark-plus display-1 text-primary"></i>
+                </div>
+                <h3 class="card-title mb-3">Certificado Único</h3>
+                <p class="card-text text-muted mb-4">
+                  Emite un certificado individual llenando un formulario con los datos del destinatario.
+                </p>
+                <ul class="list-unstyled text-start mb-4">
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Ideal para 1-5 certificados</li>
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Autocompletado si el usuario existe</li>
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Control total de cada campo</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Bulk Certificates Option -->
+          <div class="col-md-6">
+            <div class="card h-100 border-2 border-success hover-shadow selection-card" data-type="bulk">
+              <div class="card-body text-center p-5">
+                <div class="mb-4">
+                  <i class="bi bi-file-earmark-spreadsheet display-1 text-success"></i>
+                </div>
+                <h3 class="card-title mb-3">Emisión en Volumen</h3>
+                <p class="card-text text-muted mb-4">
+                  Emite múltiples certificados cargando un archivo CSV o Excel con los datos de todos los destinatarios.
+                </p>
+                <ul class="list-unstyled text-start mb-4">
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Ideal para 6+ certificados</li>
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Plantilla descargable</li>
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> Imágenes y diplomas opcionales</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <input type="hidden" name="emission_type" id="emission_type">
+        
+        <div class="text-center mt-4">
+          <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" style="display: none;">
+            <i class="bi bi-arrow-right-circle"></i> Continuar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Info Alert -->
+<div class="alert alert-info">
+  <i class="bi bi-info-circle"></i>
+  <strong>Costo:</strong> ${{ CERTIFICATE_EMISSION_FEE }} MXN por certificado
+  <br>
+  Los certificados serán agregados al carrito y permanecerán en estado "Pending Payment" hasta completar el pago.
+</div>
+
+<style>
+.hover-shadow {
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.hover-shadow:hover {
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+  transform: translateY(-2px);
+}
+
+.selection-card {
+  border: 2px solid #dee2e6;
+}
+
+.selection-card.selected {
+  border-color: #0d6efd;
+  background-color: #f8f9fa;
+  box-shadow: 0 0.5rem 1rem rgba(13, 110, 253, 0.2) !important;
+}
+
+.selection-card.selected.border-success {
+  border-color: #198754;
+  box-shadow: 0 0.5rem 1rem rgba(25, 135, 84, 0.2) !important;
+}
+</style>
+
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+jQuery(document).ready(function() {
+    // Initialize Select2
+    jQuery('.select2-course').select2({
+        allowClear: true,
+        width: '100%',
+        placeholder: 'Selecciona un curso'
+    });
+    
+    // Show emission type section when course is selected
+    jQuery('#course').on('change', function() {
+        const courseId = jQuery(this).val();
+        if (courseId) {
+            jQuery('#emissionTypeSection').slideDown();
+        } else {
+            jQuery('#emissionTypeSection').slideUp();
+            jQuery('.selection-card').removeClass('selected');
+            jQuery('#submitBtn').hide();
+        }
+    });
+    
+    // Handle card selection
+    jQuery('.selection-card').on('click', function() {
+        const type = jQuery(this).data('type');
+        
+        // Remove selection from all cards
+        jQuery('.selection-card').removeClass('selected');
+        
+        // Add selection to clicked card
+        jQuery(this).addClass('selected');
+        
+        // Set emission type
+        jQuery('#emission_type').val(type);
+        
+        // Show submit button
+        jQuery('#submitBtn').show();
+    });
+});
+</script>
+{% endblock extra_js %}

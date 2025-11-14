@@ -1,0 +1,293 @@
+{% extends "base/issuer_base.html" %}
+
+{% block content %}
+
+<div class="card mb-4">
+    <!--begin::Header-->
+    <div class="card-header">
+        <div class="row align-items-center g-2">
+            
+            <!--begin::Search-->
+            <div class="col-12 col-md-4 py-1">
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        class="form-control"
+                        placeholder="Buscar por ID, nombre, tipo..."
+                        value="{{ q }}">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+                </div>
+            </div>
+            <!--end::Search-->
+            
+            <!--begin::Filters-->
+            <div class="col-12 col-md-4 py-1">
+                <label class="form-label mb-1 small" for="courseTypeFilter">Filtrar por tipo</label>
+                <select 
+                    class="form-control" 
+                    name="course_types"
+                    id="courseTypeFilter"
+                    multiple>
+                    {% for type in course_types %}
+                    <option value="{{ type.id }}" {% if type.id|stringformat:"s" in selected_types %}selected{% endif %}>
+                        {{ type.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!--end::Filters-->
+            
+            <!--begin::Sort & Button-->
+            <div class="col-12 col-md-4 py-1 d-flex justify-content-md-end align-items-center gap-2">
+                <select id="sortSelect" class="form-select w-auto">
+                    <option value="" {% if not sort %}selected{% endif %}>Más recientes</option>
+                    <option value="name_asc" {% if sort == "name_asc" %}selected{% endif %}>Nombre A-Z</option>
+                    <option value="name_desc" {% if sort == "name_desc" %}selected{% endif %}>Nombre Z-A</option>
+                    <option value="certificates_desc" {% if sort == "certificates_desc" %}selected{% endif %}>Más certificados</option>
+                    <option value="certificates_asc" {% if sort == "certificates_asc" %}selected{% endif %}>Menos certificados</option>
+                </select>
+                <a href="{% url 'issuer_course_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Nuevo Curso
+                </a>
+            </div>
+            <!--end::Sort & Button-->
+            
+        </div>
+    </div>
+    <!--end::Header-->
+    
+    <!--begin::Body-->
+    <div class="card-body p-0">
+        {% if page_obj %}
+        <table class="table table-bordered table-hover mb-0">
+            <thead>
+                <tr>
+                    <th style="width: 20px" class="text-center">Acciones</th>
+                    <th style="width: 20px">ID</th>
+                    <th style="width: 20px">Nombre del Curso</th>
+                    <th style="width: 20px">Tipo</th>
+                    <th style="width: 20px">Duración</th>
+                    <th style="width: 20px">Certificados</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in page_obj %}
+                <tr class="align-middle clickable-row" style="cursor: pointer;" data-href="{% url 'issuer_course_detail' course.id %}">
+                  <td class="text-center">
+                      <div class="btn-group">
+                          <button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" onclick="event.stopPropagation();">
+                              <i class="bi bi-three-dots-vertical"></i>
+                          </button>
+                          <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item" href="{% url 'issuer_course_detail' course.id %}">
+                                    <i class="bi bi-eye"></i> Ver detalles
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'issuer_course_edit' course.id %}">
+                                    <i class="bi bi-pencil"></i> Editar
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'issuer_certificate_create_single_from_course' course.id %}">
+                                    <i class="bi bi-award"></i> Emitir un sólo certificado
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{% url 'issuer_certificate_create_bulk_from_course' course.id %}">
+                                    <i class="bi bi-award"></i> Emitir varios certificados
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a 
+                                    class="dropdown-item text-danger" 
+                                    href="#"
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#deleteModal{{ course.id }}"
+                                    onclick="event.stopPropagation();">
+                                    <i class="bi bi-trash text-danger"></i> Eliminar
+                                </a>
+                            </li>
+                        </ul>
+                      </div>
+                  </td>
+                    <td><span class="badge bg-secondary">#{{ course.id }}</span></td>
+                    <td>
+                        <strong>{{ course.name }}</strong>
+                        {% if course.official_validity %}
+                        <br><span class="badge bg-success badge-sm">
+                            <i class="bi bi-patch-check"></i> Validez Oficial
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if course.course_type %}
+                            {{ course.course_type.name }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ course.duration }} {{ course.duration_units.unit_abbreviation }}
+                    </td>
+                    <td>
+                        <span class="badge bg-primary fs-6">{{ course.certificates_count }}</span>
+                    </td>
+                </tr>
+
+                <!-- Modal para eliminar curso -->
+                <div class="modal fade" id="deleteModal{{ course.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ course.id }}" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header bg-danger text-white">
+                                <h5 class="modal-title" id="deleteModalLabel{{ course.id }}">
+                                    <i class="bi bi-exclamation-triangle-fill"></i> Confirmar Eliminación
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form method="post" action="{% url 'issuer_course_delete' course.id %}">
+                                {% csrf_token %}
+                                <div class="modal-body">
+                                    <div class="alert alert-danger" role="alert">
+                                        <i class="bi bi-exclamation-circle"></i>
+                                        <strong>¡Atención!</strong> Esta acción es permanente y no se puede deshacer.
+                                    </div>
+                                    
+                                    <p class="mb-3">
+                                        <strong>Curso:</strong> {{ course.name }}<br>
+                                        <strong>ID:</strong> #{{ course.id }}<br>
+                                        <strong>Certificados emitidos:</strong> {{ course.certificates_count }}
+                                    </p>
+                                    
+                                    <div class="alert alert-info" role="alert">
+                                        <i class="bi bi-info-circle"></i>
+                                        Los <strong>{{ course.certificates_count }} certificado{{ course.certificates_count|pluralize }}</strong> emitido{{ course.certificates_count|pluralize }} 
+                                        para este curso <strong>seguirán existiendo</strong> y permanecerán válidos.
+                                    </div>
+                                    
+                                    <p class="mb-0">
+                                        ¿Estás seguro que deseas eliminar el curso <strong>"{{ course.name }}"</strong>?
+                                    </p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                        <i class="bi bi-x-circle"></i> Cancelar
+                                    </button>
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="bi bi-trash"></i> Confirmar Eliminación
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- End Modal -->
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted p-5">
+                        <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                        <p class="mt-3 mb-0">No se encontraron cursos.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="p-5 text-center text-muted">
+            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+            <p class="mt-3 mb-0">
+                {% if q %}
+                    No se encontraron cursos que coincidan con tu búsqueda.
+                {% else %}
+                    Aún no has registrado ningún curso.
+                {% endif %}
+            </p>
+            {% if not q %}
+            <a href="{% url 'issuer_course_create' %}" class="btn btn-primary mt-3">
+                <i class="bi bi-plus-circle"></i> Registrar Primer Curso
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    <!--end::Body-->
+    
+    <!--begin::Footer-->
+    <div class="card-footer text-center">
+        <div class="mb-2">
+            Mostrando <strong>{{ start_index }}-{{ end_index }}</strong> de <strong>{{ total_courses }}</strong> resultado{{ total_courses|pluralize }}
+        </div>
+        <div>
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-secondary btn-sm">Anterior</a>
+            {% endif %}
+            <span class="mx-2">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-secondary btn-sm">Siguiente</a>
+            {% endif %}
+        </div>
+    </div>
+    <!--end::Footer-->
+    
+</div>
+
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+jQuery(document).ready(function() {
+    // Initialize Select2 for course type filter
+    jQuery('#courseTypeFilter').select2({
+        allowClear: true,
+        width: '100%',
+        placeholder: 'Todos los tipos',
+        closeOnSelect: false
+    });
+    
+    const searchInput = document.getElementById("searchInput");
+    const typeSelect = jQuery('#courseTypeFilter');
+    const sortSelect = document.getElementById("sortSelect");
+    
+    // Clickable rows
+    document.querySelectorAll(".clickable-row").forEach(row => {
+        row.addEventListener("click", function() {
+            window.location = this.dataset.href;
+        });
+    });
+    
+    // Rebuild URL with filters
+    function applyFilters() {
+        const q = searchInput.value;
+        const types = typeSelect.val() || [];
+        const sort = sortSelect.value;
+        
+        const params = new URLSearchParams();
+        if (q) params.append("q", q);
+        types.forEach(t => params.append("course_types[]", t));
+        if (sort) params.append("sort", sort);
+        
+        window.location.href = `?${params.toString()}`;
+    }
+    
+    // Event listeners
+    let searchTimeout;
+    searchInput.addEventListener("input", () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => applyFilters(), 500);
+    });
+    
+    // Select2 change event
+    typeSelect.on('change', function() {
+        applyFilters();
+    });
+    
+    sortSelect.addEventListener("change", () => applyFilters());
+});
+</script>
+{% endblock extra_js %}

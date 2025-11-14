@@ -1,0 +1,157 @@
+{% extends 'base/issuer_base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Card del carrito -->
+            <div class="card card-dark">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-cart"></i> Tu Carrito de Compras
+                    </h3>
+                </div>
+                <div class="card-body">
+                    {% if cart_items %}
+                        <!-- Tabla de items -->
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Descripción</th>
+                                        <th>Tipo</th>
+                                        <th class="text-center">Cantidad</th>
+                                        <th class="text-end">Precio</th>
+                                        <th class="text-end">Subtotal</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in cart_items %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ item.get_description }}</strong>
+                                            {% if item.certificate %}
+                                                <br>
+                                                <small class="text-muted">
+                                                    Recipient: {{ item.certificate.recipient_email }}
+                                                </small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if item.is_activation_fee %}
+                                                <span class="badge bg-success">
+                                                    <i class="bi bi-shield-check"></i> Activación
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-info">
+                                                    <i class="bi bi-file-earmark-text"></i> Certificado
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-center">
+                                            {{ item.quantity }}
+                                        </td>
+                                        <td class="text-end">
+                                            {% if item.is_activation_fee %}
+                                                ${{ item.activation_price }}
+                                            {% else %}
+                                                ${{ item.certificate_price }}
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end">
+                                            <strong>${{ item.get_subtotal }}</strong>
+                                        </td>
+                                        <td class="text-center">
+                                            {% if item.can_delete %}
+                                                <form method="post" action="{% url 'remove_from_cart' item.id %}"
+                                                    style="display: inline;">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-danger"
+                                                            onclick="return confirm('¿Estás seguro de eliminar este item?')">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <span class="badge bg-warning text-dark" 
+                                                    data-bs-toggle="tooltip" 
+                                                    title="La tarifa de activación no puede ser eliminada">
+                                                    <i class="bi bi-lock-fill"></i> Requerido
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-active">
+                                        <td colspan="4" class="text-end">
+                                            <strong>TOTAL:</strong>
+                                        </td>
+                                        <td class="text-end">
+                                            <h4 class="mb-0">${{ total }}</h4>
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <!-- Botones de acción -->
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                {% if non_deletable_items %}
+                                    <div class="alert alert-info small mb-2">
+                                        <i class="bi bi-info-circle"></i>
+                                        <strong>Nota:</strong> Hay {{ non_deletable_items.count }} item(s) requerido(s) que no pueden ser eliminados del carrito.
+                                    </div>
+                                {% endif %}
+                                
+                                {% if has_deletable_items %}
+                                    <form method="post" action="{% url 'clear_cart' %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-warning"
+                                                onclick="return confirm('¿Estás seguro de vaciar el carrito? Los items requeridos permanecerán.')">
+                                            <i class="bi bi-trash"></i> Vaciar Carrito ({{ deletable_items.count }} items)
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <button type="button" class="btn btn-secondary" disabled
+                                            data-bs-toggle="tooltip" 
+                                            title="No hay items eliminables en el carrito">
+                                        <i class="bi bi-trash"></i> Vaciar Carrito
+                                    </button>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <a href="{% url 'issuer_certificate_list' %}" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left"></i> Seguir Emitiendo
+                                </a>
+                                <a href="{% url 'checkout' %}" class="btn btn-success btn-lg">
+                                    <i class="bi bi-credit-card"></i> Proceder al Pago
+                                </a>
+                            </div>
+                        </div>
+
+                    {% else %}
+                        <!-- Carrito vacío -->
+                        <div class="text-center py-5">
+                            <i class="bi bi-cart-x" style="font-size: 4rem; color: #6c757d;"></i>
+                            <h4 class="mt-3">Tu carrito está vacío</h4>
+                            <p class="text-muted">
+                                Aún no has agregado ningún certificado al carrito. 
+                                Emite certificados desde la pestaña de 
+                                <a href="{% url 'issuer_certificate_list' %}">Certificados Emitidos</a>.
+                            </p>
+                            <a href="{% url 'issuer_certificate_create' %}" class="btn btn-primary mt-3">
+                                <i class="bi bi-plus-circle"></i> Emitir Certificado
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

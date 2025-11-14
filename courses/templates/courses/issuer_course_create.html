@@ -1,0 +1,300 @@
+{% extends "base/issuer_base.html" %}
+{% block content %}
+<!--begin::Quick Example-->
+<div class="card card-primary card-outline mb-4">
+  <!--begin::Header-->
+  <div class="card-header">
+    <div class="card-title">Los campos con * son requeridos</div>
+  </div>
+  <!--end::Header-->
+  
+  <!--begin::Form-->
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    
+    <!--begin::Body-->
+    <div class="card-body">
+      <div class="row g-3">
+        
+        <!--begin::Col - Course Name-->
+        <div class="col-md-6">
+          <div class="mb-3">
+            <label for="name" class="form-label">Nombre del curso *</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Ej: Introducción a la programación"
+              id="name"
+              name="name"
+              required
+            />
+          </div>
+        </div>
+        <!--end::Col - Course Name-->
+        
+        <!--begin::Col - Language Multi Select-->
+        <div class="col-md-6">
+          <label class="form-label" for="languages">
+            Idioma(s) del curso *
+          </label>
+          <select 
+            class="form-control select2-multi" 
+            name="languages"
+            id="languages"
+            aria-describedby="languagesHelp"
+            multiple
+            required>
+            {% for language in languages %}
+            <option value="{{ language.id }}">{{ language.name }} ({{ language.name_iso_639_1 }})</option>
+            {% endfor %}
+          </select>
+          <div id="languagesHelp" class="form-text">
+            OBLIGATORIO: Selecciona uno o más idiomas en los que se imparte el curso.
+          </div>
+        </div>
+        <!--end::Col Language Multiselect-->
+        
+        <!--begin::Col - Duration-->
+        <div class="col-7">
+          <label for="duration" class="form-label">Duración *</label>
+          <input
+            type="number"
+            class="form-control"
+            placeholder="Ej: 5"
+            id="duration"
+            name="duration"
+            min="1"
+            aria-describedby="durationHelp"
+            required
+          />
+          <div id="durationHelp" class="form-text">
+            Ingresa SÓLO la duración del curso, selecciona las horas, días, semanas, etc. en la siguiente opción
+          </div>
+        </div>
+        <!--end::Col - Duration-->
+        
+        <!--begin::Col - Duration Units-->
+        <div class="col-5">
+          <label for="duration_units" class="form-label">Unidades de duración *</label>
+          <select class="form-select" id="duration_units" name="duration_units" required>
+            <option selected disabled value="">Unidad</option>
+            {% for unit in duration_units %}
+            <option value="{{ unit.id }}">{{ unit.unit }} ({{ unit.unit_abbreviation }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <!--end::Col - Duration Units-->
+        
+        <!--begin::Col - Course Type-->
+        <div class="col-md-6">
+          <label for="course_type" class="form-label">Tipo de Curso *</label>
+          <select class="form-select" id="course_type" name="course_type" required>
+            <option selected disabled value="">Tipo de Curso</option>
+            {% for type in course_types %}
+            <option value="{{ type.id }}">{{ type.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <!--end::Col - Course Type-->
+        
+        <!--begin::Col - Course Image-->
+        <div class="col-md-6">
+          <label for="image" class="form-label">Imagen de Curso</label>
+          <div class="input-group mb-3">
+            <input
+              type="file"
+              class="form-control"
+              id="image"
+              name="image"
+              aria-describedby="imageHelp"
+              accept="image/png, image/webp, image/jpeg, image/jpg"
+            />
+            <label class="input-group-text" for="image">Imagen</label>
+          </div>
+          <div id="imageHelp" class="form-text">
+            OPCIONAL: Elige la imagen que saldrá en el certificado del curso (png, webp, jpg, jpeg)
+          </div>
+        </div>
+        <!--end::Col - Course Image-->
+        
+        <!--begin::Col - Official Validity Checkbox-->
+        <div class="col-12">
+          <div class="form-check">
+            <input 
+              class="form-check-input" 
+              type="checkbox" 
+              id="official_validity" 
+              name="official_validity"
+              onchange="toggleOfficialValidityFields()"
+            >
+            <label class="form-check-label" for="official_validity">
+              Tiene validez oficial
+            </label>
+          </div>
+        </div>
+        <!--end::Col - Official Validity Checkbox-->
+        
+        <!--begin::Col - Official Validity Institutions Multi Select-->
+        <div class="col-md-6" id="institutions_wrapper" style="display: none;">
+          <label class="form-label" for="official_validity_institutions">
+            Instituciones que otorgan validez oficial
+          </label>
+          <select 
+            class="form-control select2-multi" 
+            name="official_validity_institutions"
+            id="official_validity_institutions"
+            placeholder="Seleccione las instituciones del curso:" 
+            aria-describedby="institutionsHelp"
+            multiple>
+            {% for institution in official_validity_institutions %}
+            <option value="{{ institution.id }}">{{ institution.display_name }}</option>
+            {% endfor %}
+          </select>
+          <div id="institutionsHelp" class="form-text">
+            OPCIONAL: Puedes seleccionar más de una institución, en caso de requerirlo.
+          </div>
+          <div class="form-text">
+            Si no está la institución que otorga validez oficial en la lista, selecciona "Otra institución" y agrega el nombre en el campo correspondiente más abajo.
+          </div>
+        </div>
+        <!--end::Col - Official Validity Institutions Multi Select-->
+        
+        <!--begin::Col - Official Validity Number-->
+        <div class="col-md-6" id="validity_number_wrapper" style="display: none;">
+          <label for="official_validity_number" class="form-label">Número o ID de validez oficial</label>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Ej, número de REVOE: N0301-00000001"
+            id="official_validity_number"
+            name="official_validity_number"
+            aria-describedby="officialValidityNumberHelp"
+          />
+          <div id="officialValidityNumberHelp" class="form-text">
+            OPCIONAL: En caso que la institución que otorga validez oficial te haya proporcionado un número o ID de validez oficial, ingrésalo aquí.
+          </div>
+        </div>
+        <!--end::Col - Official Validity Number-->
+        
+        <!--begin::Col - Override Institution Checkbox-->
+        <div class="col-12" id="override_checkbox_wrapper" style="display: none;">
+          <div class="form-check">
+            <input 
+              class="form-check-input" 
+              type="checkbox" 
+              id="use_override_institution" 
+              name="use_override_institution"
+              onchange="toggleOverrideFields()"
+            >
+            <label class="form-check-label" for="use_override_institution">
+              Otra institución
+            </label>
+          </div>
+        </div>
+        <!--end::Col - Override Institution Checkbox-->
+        
+        <!--begin::Col - Override Institution Name-->
+        <div class="col-md-6" id="override_name_wrapper" style="display: none;">
+          <label for="official_validity_institution_override_name" class="form-label">Nombre de la institución</label>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Revisa primero la lista de arriba"
+            id="official_validity_institution_override_name"
+            name="official_validity_institution_override_name"
+            aria-describedby="overrideNameHelp"
+          />
+          <div id="overrideNameHelp" class="form-text">
+            OPCIONAL: Sólo en caso de que la institución que otorga validez oficial no esté en la lista de arriba, ingresa el nombre de la institución aquí, debes marcar la casilla "Otra institución".
+          </div>
+        </div>
+        <!--end::Col - Override Institution Name-->
+        
+        <!--begin::Col - Override Institution Logo-->
+        <div class="col-md-6" id="override_image_wrapper" style="display: none;">
+          <label for="official_validity_institution_override_image" class="form-label">Logo de Otra Institución</label>
+          <div class="input-group mb-3">
+            <input
+              type="file"
+              class="form-control"
+              id="official_validity_institution_override_image"
+              name="official_validity_institution_override_image"
+              aria-describedby="overrideImageHelp"
+              accept="image/png, image/webp, image/jpeg, image/jpg"
+            />
+            <label class="input-group-text" for="official_validity_institution_override_image">Imagen</label>
+          </div>
+          <div id="overrideImageHelp" class="form-text">
+            OPCIONAL: Elige el logo de la institución que NO está en la lista (png, webp, jpg, jpeg)
+          </div>
+        </div>
+        <!--end::Col - Override Institution Logo-->
+        
+      </div>
+    </div>
+    <!--end::Body-->
+    
+    <!--begin::Footer-->
+    <div class="card-footer">
+      <button type="submit" class="btn btn-primary">Guardar Curso</button>
+    </div>
+    <!--end::Footer-->
+  </form>
+  <!--end::Form-->
+</div>
+<!--end::Quick Example-->
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+jQuery(document).ready(function() {
+    // Initialize Select2
+    jQuery('.select2-multi').select2({
+        allowClear: true,
+        width: '100%',
+        placeholder: function() {
+            return jQuery(this).data('placeholder');
+        }
+    });
+});
+
+// Toggle official validity fields
+function toggleOfficialValidityFields() {
+    const isChecked = document.getElementById('official_validity').checked;
+    const fieldsToToggle = [
+        'institutions_wrapper',
+        'validity_number_wrapper',
+        'override_checkbox_wrapper'
+    ];
+    
+    fieldsToToggle.forEach(function(fieldId) {
+        const field = document.getElementById(fieldId);
+        if (field) {
+            field.style.display = isChecked ? 'block' : 'none';
+        }
+    });
+    
+    // If unchecking, also hide override fields
+    if (!isChecked) {
+        document.getElementById('use_override_institution').checked = false;
+        toggleOverrideFields();
+    }
+}
+
+// Toggle override institution fields
+function toggleOverrideFields() {
+    const isChecked = document.getElementById('use_override_institution').checked;
+    const fieldsToToggle = [
+        'override_name_wrapper',
+        'override_image_wrapper'
+    ];
+    
+    fieldsToToggle.forEach(function(fieldId) {
+        const field = document.getElementById(fieldId);
+        if (field) {
+            field.style.display = isChecked ? 'block' : 'none';
+        }
+    });
+}
+</script>
+{% endblock extra_js %}

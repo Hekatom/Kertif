@@ -1,0 +1,121 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <style>
+        .refund-form {
+            max-width: 600px;
+            margin: 20px auto;
+        }
+        .refund-summary {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .refund-option {
+            border: 2px solid #ddd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .refund-option:hover {
+            border-color: #417690;
+        }
+        .refund-option input[type="radio"] {
+            margin-right: 10px;
+        }
+        .partial-amount-group {
+            display: none;
+            margin-top: 10px;
+        }
+        .refund-option input[type="radio"]:checked + label + .partial-amount-group {
+            display: block;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="refund-form">
+    <h1>Reembolsar Pago #{{ payment.id }}</h1>
+    
+    <div class="refund-summary">
+        <h3>Información del Pago</h3>
+        <p><strong>Usuario:</strong> {{ payment.user.username }} ({{ payment.user.email }})</p>
+        <p><strong>Total pagado:</strong> ${{ payment.total }} MXN</p>
+        <p><strong>Ya reembolsado:</strong> ${{ total_refunded }} MXN</p>
+        <p><strong>Disponible para reembolsar:</strong> <span style="color: green; font-weight: bold;">${{ available_to_refund }} MXN</span></p>
+        <p><strong>Estado:</strong> {{ payment.status.name }}</p>
+    </div>
+    
+    {% if available_to_refund <= 0 %}
+        <div class="alert alert-info">
+            Este pago ya ha sido reembolsado completamente.
+        </div>
+        <a href="{% url 'admin:payments_payment_change' payment.id %}" class="button">Volver al Pago</a>
+    {% else %}
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="refund-option">
+                <input type="radio" name="refund_type" id="refund_total" value="total" required>
+                <label for="refund_total">
+                    <strong>Reembolso Total</strong><br>
+                    <small>Se reembolsará el monto completo disponible: ${{ available_to_refund }}</small>
+                </label>
+            </div>
+            
+            <div class="refund-option">
+                <input type="radio" name="refund_type" id="refund_partial" value="partial" required>
+                <label for="refund_partial">
+                    <strong>Reembolso Parcial</strong><br>
+                    <small>Especifica el monto a reembolsar</small>
+                </label>
+                <div class="partial-amount-group">
+                    <label for="partial_amount">Monto a reembolsar (MXN):</label>
+                    <input type="number" 
+                           name="partial_amount" 
+                           id="partial_amount" 
+                           step="0.01" 
+                           min="0.01" 
+                           max="{{ available_to_refund }}"
+                           class="vTextField">
+                    <br>
+                    <small style="color: gray;">Máximo: ${{ available_to_refund }}</small>
+                </div>
+            </div>
+            
+            <div style="margin: 20px 0;">
+                <label for="refund_reason"><strong>Razón del reembolso (opcional):</strong></label>
+                <textarea name="refund_reason" id="refund_reason" rows="3" style="width: 100%;" class="vLargeTextField"></textarea>
+                <small style="color: gray;">Esta información será guardada en las notas del pago</small>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <input type="submit" value="Procesar Reembolso" class="button" style="background-color: #417690; color: white;">
+                <a href="{% url 'admin:payments_payment_change' payment.id %}" class="button">Cancelar</a>
+            </div>
+        </form>
+        
+        <script>
+            // Mostrar/ocultar campo de monto parcial
+            document.querySelectorAll('input[name="refund_type"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const partialGroup = document.querySelector('.partial-amount-group');
+                    const partialAmountInput = document.getElementById('partial_amount');
+                    
+                    if (this.value === 'partial') {
+                        partialGroup.style.display = 'block';
+                        partialAmountInput.required = true;
+                    } else {
+                        partialGroup.style.display = 'none';
+                        partialAmountInput.required = false;
+                    }
+                });
+            });
+        </script>
+    {% endif %}
+</div>
+{% endblock %}

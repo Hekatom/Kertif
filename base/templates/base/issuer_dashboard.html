@@ -1,0 +1,95 @@
+{% extends "base/issuer_base.html" %}
+
+{% block content %}
+
+<!--begin::Dashboard Statistics Row-->
+<div class="row">
+  
+  <!--begin::Certificados Emitidos-->
+  <div class="col-lg-3 col-6">
+    <div class="small-box text-bg-primary position-relative overflow-hidden">
+      <div class="inner">
+        <h3>{{ total_certificates|default:0 }}</h3>
+        <p>Certificados emitidos</p>
+      </div>
+      
+      <!-- Icono de fondo -->
+      <i class="bi bi-person-badge position-absolute" 
+         style="font-size: 6rem; opacity: 0.2; top: 50%; right: 1rem; transform: translateY(-50%); pointer-events: none;">
+      </i>
+      
+      <a href="{% url 'issuer_certificate_list' %}" 
+         class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
+        Ver certificados <i class="bi bi-link-45deg"></i>
+      </a>
+    </div>
+  </div>
+  <!--end::Certificados Emitidos-->
+  
+  <!--begin::Cursos-->
+  <div class="col-lg-3 col-6">
+    <div class="small-box text-bg-success position-relative overflow-hidden">
+      <div class="inner">
+        <h3>{{ total_courses|default:0 }}</h3>
+        <p>Cursos</p>
+      </div>
+      
+      <!-- Icono de fondo -->
+      <i class="bi bi-journal-bookmark position-absolute" 
+         style="font-size: 6rem; opacity: 0.2; top: 50%; right: 1rem; transform: translateY(-50%); pointer-events: none;">
+      </i>
+      
+      <a href="{% url "issuer_course_list" %}" 
+         class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
+        Ver cursos <i class="bi bi-link-45deg"></i>
+      </a>
+    </div>
+  </div>
+  <!--end::Cursos-->
+  
+  <!--begin::Usuarios Relacionados (Recipients)-->
+  <div class="col-lg-3 col-6">
+    <div class="small-box text-bg-warning position-relative overflow-hidden">
+      <div class="inner">
+        <h3>{{ total_recipients|default:0 }}</h3>
+        <p>Destinatarios únicos</p>
+      </div>
+      
+      <!-- Icono de fondo -->
+      <i class="bi bi-people position-absolute" 
+         style="font-size: 6rem; opacity: 0.2; top: 50%; right: 1rem; transform: translateY(-50%); pointer-events: none;">
+      </i>
+      
+      <a href="{% url 'issuer_related_recipients' %}" 
+         class="small-box-footer link-dark link-underline-opacity-0 link-underline-opacity-50-hover">
+        Ver destinatarios <i class="bi bi-link-45deg"></i>
+      </a>
+    </div>
+  </div>
+  <!--end::Usuarios Relacionados-->
+  
+  <!--begin::Estadística Adicional (Placeholder)-->
+  <div class="col-lg-3 col-6">
+    <div class="small-box text-bg-danger position-relative overflow-hidden">
+      <div class="inner">
+        <h3>{{ total_unlinked_certificates|default:0 }}</h3>
+        <p>Certificados desvinculados</p>
+      </div>
+      
+      <!-- Icono de fondo -->
+      <i class="bi bi-graph-up position-absolute" 
+         style="font-size: 6rem; opacity: 0.2; top: 50%; right: 1rem; transform: translateY(-50%); pointer-events: none;">
+      </i>
+      
+      <a href="#" 
+         class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
+        Servicio al cliente <i class="bi bi-link-45deg"></i>
+      </a>
+    </div>
+  </div>
+  <!--end::Estadística Adicional-->
+  
+</div>
+<!--end::Dashboard Statistics Row-->
+
+{% endblock content %}

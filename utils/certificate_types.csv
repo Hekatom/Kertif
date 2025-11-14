@@ -1,0 +1,4 @@
+name,slug,description,is_active
+Issuer Certificate,issuer-certificate,"This certificate is a special kind, in which Issuers, in their verification process, upload their certifications and Kertif has to verify their validity.",True
+Regular Certificate,regular-certificate,This is a certificate Issuers within the platform issue to Recipients,True
+Kertif Issued Certificate,kertif-issued-certificate,This certificate is issued by Kertif after an user requests us to validate their existing diplomas and certificates.,True

@@ -1,0 +1,90 @@
+# blog/templates/blog/blog_category.html
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <div class="container">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'blog_home' %}">Blog</a></li>
+                        <li class="breadcrumb-item active">{{ category.name }}</li>
+                    </ol>
+                </nav>
+                <h1 class="display-5 fw-bold">
+                    {% if category.icon %}<i class="bi {{ category.icon }}"></i>{% endif %}
+                    {{ category.name }}
+                </h1>
+                {% if category.description %}
+                <p class="lead text-muted">{{ category.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                {% if posts %}
+                <div class="row">
+                    {% for post in posts %}
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100 shadow-sm">
+                            <img src="{{ post.featured_image.url }}" class="card-img-top" 
+                                 alt="{{ post.featured_image_alt }}" style="height: 200px; object-fit: cover;">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <a href="{% url 'blog_post_detail' post.slug %}" class="text-decoration-none">
+                                        {{ post.title }}
+                                    </a>
+                                </h5>
+                                <p class="card-text text-muted">{{ post.excerpt|truncatewords:15 }}</p>
+                                <div class="d-flex justify-content-between small text-muted">
+                                    <span><i class="bi bi-calendar3"></i> {{ post.published_date|date:"d/m/Y" }}</span>
+                                    <span><i class="bi bi-clock"></i> {{ post.reading_time }} min</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% if posts.has_other_pages %}
+                <nav>
+                    <ul class="pagination">
+                        {% if posts.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ posts.previous_page_number }}">Anterior</a></li>
+                        {% endif %}
+                        {% if posts.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ posts.next_page_number }}">Siguiente</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+                {% else %}
+                <p class="text-muted">No hay posts en esta categoría.</p>
+                {% endif %}
+            </div>
+
+            <div class="col-lg-4">
+                {% if other_categories %}
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">Otras Categorías</h5>
+                        <div class="list-group list-group-flush">
+                            {% for cat in other_categories %}
+                            <a href="{% url 'blog_category' cat.slug %}" class="list-group-item list-group-item-action d-flex justify-content-between">
+                                <span>{% if cat.icon %}<i class="bi {{ cat.icon }}"></i>{% endif %} {{ cat.name }}</span>
+                                <span class="badge bg-primary">{{ cat.post_count }}</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

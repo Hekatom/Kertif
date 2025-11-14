@@ -1,0 +1,394 @@
+{% extends "base/recipient_base.html" %}
+{% load static %}
+{% block extra_css %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet" />
+<style>
+  .image-cropper-container {
+    max-width: 100%;
+    max-height: 400px;
+    margin: 1rem 0;
+  }
+  
+  #cropperImage {
+    max-width: 100%;
+    display: block;
+  }
+  
+  .crop-warning {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 0.75rem;
+    margin-top: 0.5rem;
+    border-radius: 0.25rem;
+    color: #856404;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+  <div class="card-header bg-success text-white">
+    <div class="d-flex justify-content-between align-items-center">
+      <h4 class="mb-0">
+        <i class="bi bi-person-badge"></i> Editar Perfil de Receptor
+      </h4>
+      <a href="{% url 'public_recipient_profile' profile.id %}" target="_blank" class="btn btn-light btn-sm">
+        <i class="bi bi-eye"></i> Ver Perfil Público
+      </a>
+    </div>
+  </div>
+  
+  <form method="post" enctype="multipart/form-data" id="profileForm">
+    {% csrf_token %}
+    <input type="hidden" name="profile_picture_cropped" id="profile_picture_cropped">
+    
+    <div class="card-body">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+      
+      <div class="row">
+        <!-- Profile Picture -->
+        <div class="col-md-3 text-center mb-4">
+          <div class="mb-3">
+            {% if profile.profile_picture %}
+              <img src="{{ profile.profile_picture.url }}" alt="{{ profile.name }}" 
+                   id="profilePicturePreview"
+                   class="img-fluid rounded-circle shadow" 
+                   style="max-width: 200px;">
+            {% else %}
+              <div class="bg-success rounded-circle d-flex align-items-center justify-content-center mx-auto shadow" 
+                   id="profilePicturePlaceholder"
+                   style="width: 200px; height: 200px;">
+                <i class="bi bi-person-fill text-white" style="font-size: 5rem;"></i>
+              </div>
+              <img src="" alt="" id="profilePicturePreview" 
+                   class="img-fluid rounded-circle shadow d-none" 
+                   style="max-width: 200px;">
+            {% endif %}
+          </div>
+          
+          <div class="mb-2">
+            <label for="profile_picture" class="btn btn-sm btn-outline-success w-100">
+              <i class="bi bi-upload"></i> Cambiar Foto
+            </label>
+            <input type="file" class="d-none" id="profile_picture" name="profile_picture" accept="image/*">
+          </div>
+          
+          <div class="crop-warning" style="display: none;" id="cropWarning">
+            <small>
+              <i class="bi bi-exclamation-triangle"></i>
+              <strong>¡Importante!</strong> Debes recortar la imagen seleccionada.
+            </small>
+          </div>
+          
+          {% if profile.profile_picture %}
+            <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="removePicture()">
+              <i class="bi bi-trash"></i> Eliminar Foto
+            </button>
+            <input type="hidden" name="remove_picture" id="remove_picture" value="false">
+          {% endif %}
+        </div>
+        
+        <!-- Profile Form -->
+        <div class="col-md-9">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="name" class="form-label">Nombre(s) *</label>
+              <input type="text" class="form-control" id="name" name="name" value="{{ profile.name }}" required>
+              <div class="form-text">Tu nombre de pila</div>
+            </div>
+            
+            <div class="col-md-6 mb-3">
+              <label for="last_name" class="form-label">Apellido(s) *</label>
+              <input type="text" class="form-control" id="last_name" name="last_name" value="{{ profile.last_name|default:'' }}" required>
+              <div class="form-text">Tus apellidos</div>
+            </div>
+            
+            <div class="col-md-6 mb-3">
+              <label for="email" class="form-label">Email *</label>
+              <input type="email" class="form-control" id="email" name="email" value="{{ profile.email }}" disabled>
+              <div class="form-text">El email no puede ser modificado directamente</div>
+            </div>
+            
+            <div class="col-md-6 mb-3">
+              <label for="website" class="form-label">Sitio Web</label>
+              <input type="text" class="form-control" id="website" name="website" 
+                     value="{{ profile.website|default:'' }}" 
+                     placeholder="https://ejemplo.com">
+            </div>
+            
+            <div class="col-md-6 mb-3">
+              <label for="linkedin_link" class="form-label">Perfil de LinkedIn</label>
+              <input type="text" class="form-control" id="linkedin_link" name="linkedin_link" 
+                     value="{{ profile.linkedin_link|default:'' }}" 
+                     placeholder="https://linkedin.com/in/tu-perfil">
+            </div>
+            </div>
+            <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="country_code" class="form-label">País *</label>
+              <select class="form-select select2-country" id="country_code" name="country_code" required>
+                <option value="">Selecciona un país</option>
+                {% for country in all_countries %}
+                  <option value="{{ country.id }}" 
+                          {% if phone_relation and phone_relation.phone_number.country.id == country.id %}selected{% endif %}>
+                    {{ country.name }} ({{ country.english_name }}) {{ country.phone_code }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            
+            <div class="col-md-6 mb-3">
+              <label for="phone_number" class="form-label">Número de Teléfono *</label>
+              <input type="text" class="form-control" id="phone_number" name="phone_number" 
+                     value="{% if phone_relation %}{{ phone_relation.phone_number.phone_number }}{% endif %}" 
+                     placeholder="5512345678" required>
+            </div>
+            
+            <div class="col-12 mb-3">
+              <label for="languages" class="form-label">Idiomas *</label>
+              <select class="form-control select2-multi" name="languages" id="languages" 
+                      data-placeholder="Selecciona uno o más idiomas" multiple required>
+                {% for language in all_languages %}
+                  <option value="{{ language.id }}"
+                          {% if language in profile_languages %}selected{% endif %}>
+                    {{ language.name }} ({{ language.english_name }}) - {{ language.name_iso_639_1 }}
+                  </option>
+                {% endfor %}
+              </select>
+              <div class="form-text">Selecciona todos los idiomas que hablas</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card-footer">
+      <div class="d-flex justify-content-between">
+        <a href="{% url 'recipient_certificate_list' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left"></i> Cancelar
+        </a>
+        <button type="submit" class="btn btn-success" id="submitBtn">
+          <i class="bi bi-save"></i> Guardar Cambios
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Modal OBLIGATORIO para recortar imagen -->
+<div class="modal fade" id="cropperModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="cropperModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="cropperModalLabel">
+          <i class="bi bi-crop"></i> Recortar imagen de perfil (OBLIGATORIO)
+        </h5>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-warning">
+          <i class="bi bi-exclamation-triangle"></i>
+          <strong>Debes recortar la imagen antes de continuar.</strong> 
+          Ajusta el área de recorte para obtener una imagen cuadrada de 500x500px. 
+          La imagen se comprimirá automáticamente.
+        </div>
+        <div class="image-cropper-container">
+          <img id="cropperImage" src="" alt="Imagen a recortar">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success btn-lg w-100" id="cropButton">
+          <i class="bi bi-check-circle"></i> Recortar y Comprimir Imagen
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'base/js/jquery.min.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+<script>
+let cropper = null;
+let imageSelected = false;
+
+jQuery(document).ready(function() {
+  jQuery('.select2-multi').select2({
+    allowClear: true,
+    width: '100%',
+    placeholder: function() {
+      return jQuery(this).data('placeholder');
+    }
+  });
+  
+  jQuery('.select2-country').select2({
+    width: '100%',
+    placeholder: 'Selecciona un país'
+  });
+  
+  // Image cropper - OBLIGATORIO
+  jQuery('#profile_picture').on('change', function(e) {
+    handleImageSelection(e);
+  });
+  
+  // Crop button handler
+  jQuery('#cropButton').on('click', function() {
+    applyCrop();
+  });
+  
+  // Clean up cropper when modal is hidden
+  jQuery('#cropperModal').on('hidden.bs.modal', function() {
+    if (cropper) {
+      cropper.destroy();
+      cropper = null;
+    }
+  });
+  
+  // Form submit validation
+  jQuery('#submitBtn').on('click', function(e) {
+    e.preventDefault();
+    
+    // Verificar si seleccionó imagen pero NO recortó
+    if (imageSelected && !jQuery('#profile_picture_cropped').val()) {
+      alert('⚠️ Has seleccionado una imagen pero NO la has recortado. Por favor recorta la imagen o cancela la selección.');
+      return;
+    }
+    
+    // Mostrar indicador de carga
+    const btn = jQuery(this);
+    const originalHtml = btn.html();
+    btn.prop('disabled', true);
+    btn.html('<span class="spinner-border spinner-border-sm me-2"></span>Guardando...');
+    
+    // Deshabilitar también el botón de cancelar
+    jQuery('a[href*="recipient_certificate_list"]').addClass('disabled');
+    
+    jQuery('#profileForm').submit();
+  });
+});
+
+function handleImageSelection(e) {
+  const file = e.target.files[0];
+  
+  if (!file) return;
+  
+  if (!file.type.match('image.*')) {
+    alert('Por favor selecciona un archivo de imagen válido.');
+    e.target.value = '';
+    return;
+  }
+  
+  imageSelected = true;
+  
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    const imageUrl = event.target.result;
+    
+    // Set image in cropper modal
+    jQuery('#cropperImage').attr('src', imageUrl);
+    
+    // Show modal (NO SE PUEDE CERRAR hasta recortar)
+    const modal = new bootstrap.Modal(document.getElementById('cropperModal'), {
+      backdrop: 'static',
+      keyboard: false
+    });
+    modal.show();
+    
+    // Initialize cropper after modal is shown
+    jQuery('#cropperModal').on('shown.bs.modal', function() {
+      if (cropper) {
+        cropper.destroy();
+      }
+      
+      cropper = new Cropper(document.getElementById('cropperImage'), {
+        aspectRatio: 1,
+        viewMode: 2,
+        responsive: true,
+        autoCropArea: 1,
+        minCropBoxWidth: 100,
+        minCropBoxHeight: 100
+      });
+    });
+  };
+  
+  reader.readAsDataURL(file);
+}
+
+function applyCrop() {
+  if (!cropper) return;
+  
+  // Get cropped canvas - SIEMPRE 500x500px
+  const canvas = cropper.getCroppedCanvas({
+    width: 500,
+    height: 500,
+    imageSmoothingEnabled: true,
+    imageSmoothingQuality: 'high',
+  });
+  
+  // Convert to blob con compresión
+  canvas.toBlob(function(blob) {
+    const reader = new FileReader();
+    reader.onloadend = function() {
+      const base64data = reader.result;
+      
+      // Store cropped image
+      jQuery('#profile_picture_cropped').val(base64data);
+      jQuery('#profilePicturePreview').attr('src', base64data);
+      jQuery('#profilePicturePreview').removeClass('d-none');
+      
+      const placeholder = jQuery('#profilePicturePlaceholder');
+      if (placeholder.length) {
+        placeholder.addClass('d-none');
+      }
+      
+      imageSelected = false; // Ya se recortó
+      
+      // Reset remove picture flag
+      jQuery('#remove_picture').val('false');
+      
+      // Hide modal
+      bootstrap.Modal.getInstance(document.getElementById('cropperModal')).hide();
+    };
+    reader.readAsDataURL(blob);
+  }, 'image/jpeg', 0.85); // JPEG con 85% calidad para mejor compresión
+}
+
+function removePicture() {
+  if (confirm('¿Estás seguro de que deseas eliminar tu foto de perfil?')) {
+    document.getElementById('remove_picture').value = 'true';
+    document.getElementById('profilePicturePreview').src = '';
+    document.getElementById('profilePicturePreview').classList.add('d-none');
+    
+    // Clear cropped data
+    jQuery('#profile_picture_cropped').val('');
+    imageSelected = false;
+    
+    // Show placeholder
+    const placeholder = document.getElementById('profilePicturePlaceholder');
+    if (placeholder) {
+      placeholder.classList.remove('d-none');
+    } else {
+      // Create placeholder if it doesn't exist
+      const newPlaceholder = document.createElement('div');
+      newPlaceholder.id = 'profilePicturePlaceholder';
+      newPlaceholder.className = 'bg-success rounded-circle d-flex align-items-center justify-content-center mx-auto shadow';
+      newPlaceholder.style.width = '200px';
+      newPlaceholder.style.height = '200px';
+      newPlaceholder.innerHTML = '<i class="bi bi-person-fill text-white" style="font-size: 5rem;"></i>';
+      document.getElementById('profilePicturePreview').parentNode.insertBefore(newPlaceholder, document.getElementById('profilePicturePreview'));
+    }
+    
+    // Clear file input
+    document.getElementById('profile_picture').value = '';
+  }
+}
+</script>
+{% endblock extra_js %}

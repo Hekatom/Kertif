@@ -1,0 +1,4 @@
+name,slug,description,is_active
+Emisión de certificado,certificate_emission,Costo por emisión de certificado individual,True
+Tarifa de Activación,activation_fee,Tarifa única para activar cuenta de emisor,True
+Verificación de certificados,certificate_verification,Comisión por verificación de certificados existentes,True

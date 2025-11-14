@@ -1,0 +1,185 @@
+{% extends "base/recipient_base.html" %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i>
+                <strong>¡Encontramos certificados emitidos a tu correo!</strong>
+                <p class="mb-0">Revisa la información y selecciona los certificados que deseas vincular a tu perfil. Puedes corregir cualquier error en los datos.</p>
+            </div>
+        </div>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="row">
+            {% for cert in certificates %}
+            <div class="col-12 mb-4">
+                <div class="card {% if forloop.counter0|divisibleby:2 %}bg-light{% endif %}">
+                    <div class="card-header">
+                        <div class="form-check">
+                            <input 
+                                class="form-check-input" 
+                                type="checkbox" 
+                                name="selected_certificates" 
+                                value="{{ cert.id }}" 
+                                id="cert{{ cert.id }}"
+                                checked>
+                            <label class="form-check-label fw-bold" for="cert{{ cert.id }}">
+                                Certificado #{{ cert.id }} - {{ cert.course_name }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            
+                            <!--begin::Course Image-->
+                            <div class="col-12 col-md-3">
+                                {% if cert.course and cert.course.image %}
+                                    <img src="{{ cert.course.image.url }}" 
+                                         alt="{{ cert.course_name }}" 
+                                         class="img-fluid rounded">
+                                {% else %}
+                                    <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center" 
+                                         style="height: 150px;">
+                                        <i class="bi bi-journal-bookmark" style="font-size: 3rem;"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <!--end::Course Image-->
+                            
+                            <!--begin::Course Info-->
+                            <div class="col-12 col-md-3">
+                                <h5 class="mb-2">{{ cert.course_name }}</h5>
+                                <p class="mb-1">
+                                    <i class="bi bi-building"></i>
+                                    <strong>Institución:</strong><br>
+                                    {% if cert.course %}
+                                        {{ cert.course.issuer_profile.name }}
+                                    {% else %}
+                                        No disponible
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <!--end::Course Info-->
+                            
+                            <!--begin::Dates-->
+                            <div class="col-12 col-md-3">
+                                <p class="mb-1">
+                                    <i class="bi bi-calendar-check"></i>
+                                    <strong>Emisión:</strong><br>
+                                    {% if cert.issue_date %}
+                                        {{ cert.issue_date|date:"d/m/Y" }}
+                                    {% else %}
+                                        No especificada
+                                    {% endif %}
+                                </p>
+                                <p class="mb-0">
+                                    <i class="bi bi-calendar-x"></i>
+                                    <strong>Expiración:</strong><br>
+                                    {% if cert.expiration_date %}
+                                        {{ cert.expiration_date|date:"d/m/Y" }}
+                                    {% else %}
+                                        Sin expiración
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <!--end::Dates-->
+                            
+                            <!--begin::Recipient Data (Editable)-->
+                            <div class="col-12 col-md-3">
+                                <div class="mb-2">
+                                    <label class="form-label small mb-1">Nombre</label>
+                                    <input 
+                                        type="text" 
+                                        class="form-control form-control-sm" 
+                                        name="name_{{ cert.id }}" 
+                                        value="{{ cert.recipient_name }}">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small mb-1">Apellido</label>
+                                    <input 
+                                        type="text" 
+                                        class="form-control form-control-sm" 
+                                        name="last_name_{{ cert.id }}" 
+                                        value="{{ cert.recipient_last_name }}">
+                                </div>
+                            </div>
+                            <!--end::Recipient Data-->
+                            
+                            <!--begin::Contact Data (Editable)-->
+                            <div class="col-12 col-md-6">
+                                <div class="mb-2">
+                                    <label class="form-label small mb-1">
+                                        <i class="bi bi-envelope"></i> Email (no editable)
+                                    </label>
+                                    <input 
+                                        type="email" 
+                                        class="form-control form-control-sm" 
+                                        value="{{ cert.recipient_email }}" 
+                                        disabled>
+                                </div>
+                            </div>
+                            
+                            <div class="col-12 col-md-3">
+                                <label class="form-label small mb-1">País</label>
+                                <select 
+                                    class="form-select form-select-sm" 
+                                    name="country_{{ cert.id }}">
+                                    {% for country in all_countries %}
+                                        <option 
+                                            value="{{ country.id }}"
+                                            {% if cert.recipient_phone_country.id == country.id %}selected{% endif %}>
+                                            {{ country.name }} {{ country.phone_code }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="col-12 col-md-3">
+                                <label class="form-label small mb-1">Teléfono</label>
+                                <input 
+                                    type="text" 
+                                    class="form-control form-control-sm" 
+                                    name="phone_{{ cert.id }}" 
+                                    value="{{ cert.recipient_phone_number }}">
+                            </div>
+                            <!--end::Contact Data-->
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-warning">
+                    <i class="bi bi-inbox"></i>
+                    No se encontraron certificados pendientes de vincular.
+                </div>
+                <a href="{% url 'recipient_certificate_list' %}" class="btn btn-primary">
+                    Ver mis certificados
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if certificates %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <button type="submit" class="btn btn-success btn-lg my-1">
+                    <i class="bi bi-check-circle"></i> Vincular Certificados Seleccionados
+                </button>
+                {% comment %} <a href="{% url 'recipient_certificate_list' %}" class="btn btn-secondary btn-lg my-1">
+                    <i class="bi bi-x-circle"></i> Omitir por ahora
+                </a> {% endcomment %}
+            </div>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+{% endblock content %}
