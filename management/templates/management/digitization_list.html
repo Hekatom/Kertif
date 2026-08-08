@@ -1,0 +1,74 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Digitized Certificates" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% trans "Digitized Certificates" %}</h1>
+    <p class="page-subtitle">{% blocktrans with total=total_count pending=pending_review_count %}{{ total }} total · {{ pending }} pending review{% endblocktrans %}</p>
+  </div>
+</div>
+
+<form method="get" class="mb-4 d-flex gap-2 flex-wrap">
+  <input name="q" type="search" class="form-control form-control-sm" style="max-width:220px;"
+         value="{{ q }}" placeholder="{% trans 'Search title, email…' %}">
+  <select name="review_status" class="form-select form-select-sm" style="max-width:200px;">
+    <option value="">{% trans "All statuses" %}</option>
+    {% for val, label in review_choices %}
+    <option value="{{ val }}" {% if review_filter == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <select name="is_published" class="form-select form-select-sm" style="max-width:160px;">
+    <option value="">{% trans "All" %}</option>
+    <option value="yes" {% if published_filter == 'yes' %}selected{% endif %}>{% trans "Published" %}</option>
+    <option value="no" {% if published_filter == 'no' %}selected{% endif %}>{% trans "Unpublished" %}</option>
+  </select>
+  <button type="submit" class="btn btn-sm btn-primary">{% trans "Filter" %}</button>
+  <a href="?" class="btn btn-sm btn-outline-secondary">{% trans "Clear" %}</a>
+</form>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>{% trans "Title" %}</th>
+            <th>{% trans "Issuer" %}</th>
+            <th>{% trans "Recipient" %}</th>
+            <th>{% trans "Review" %}</th>
+            <th>{% trans "Published" %}</th>
+            <th>{% trans "Date" %}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cert in page_obj %}
+          <tr>
+            <td>{{ cert.id }}</td>
+            <td>{{ cert.title }}</td>
+            <td>{{ cert.issuer_name }}</td>
+            <td>{{ cert.user.email }}</td>
+            <td>
+              {% if cert.review_status == 'pending_review' %}
+                <span class="badge bg-warning text-dark">{% trans "Pending Review" %}</span>
+              {% elif cert.review_status == 'reviewed' %}
+                <span class="badge bg-success">{% trans "Reviewed" %}</span>
+              {% else %}
+                <span class="badge bg-danger">{% trans "Needs Resubmission" %}</span>
+              {% endif %}
+            </td>
+            <td>{% if cert.is_published %}<span class="badge bg-success">{% trans "Yes" %}</span>{% else %}<span class="badge bg-secondary">{% trans "No" %}</span>{% endif %}</td>
+            <td>{{ cert.created_at|date:"d/m/Y" }}</td>
+            <td><a href="{% url 'management_digitization_cert_detail' cert.id %}" class="btn btn-xs btn-outline-primary">{% trans "View" %}</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted py-4">{% trans "No digitized certificates found." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

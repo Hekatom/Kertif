@@ -1,0 +1,35 @@
+{% load i18n %}
+{% get_current_language as CURRENT_LANG %}
+{% get_available_languages as AVAILABLE_LANGUAGES %}
+{% get_language_info_list for AVAILABLE_LANGUAGES as languages %}
+
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle d-flex align-items-center gap-1 px-2"
+     data-bs-toggle="dropdown" aria-expanded="false" title="{% trans 'Language' %}">
+    <i class="bi bi-translate" style="font-size:15px;"></i>
+    <span class="d-none d-sm-inline" style="font-size:12px;white-space:nowrap;">
+      {% if CURRENT_LANG == 'en' %}EN{% elif CURRENT_LANG == 'es-mx' %}ES{% else %}{{ CURRENT_LANG|upper }}{% endif %}
+    </span>
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end" style="min-width:150px;">
+    {% for lang in languages %}
+    <li>
+      <form action="{% url 'set_language' %}" method="post" class="m-0">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <input type="hidden" name="language" value="{{ lang.code }}">
+        <button type="submit"
+                class="dropdown-item d-flex align-items-center gap-2 py-2 {% if lang.code == CURRENT_LANG %}active{% endif %}"
+                style="font-size:13px;">
+          {% if lang.code == CURRENT_LANG %}
+            <i class="bi bi-check2" style="width:14px;"></i>
+          {% else %}
+            <span style="width:14px;display:inline-block;"></span>
+          {% endif %}
+          {% if lang.code == 'en' %}English (US){% elif lang.code == 'es-mx' %}Español (MX){% else %}{{ lang.name_local }}{% endif %}
+        </button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</li>

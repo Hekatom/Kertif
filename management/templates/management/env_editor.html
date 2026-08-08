@@ -1,0 +1,60 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% trans ".env Editor — Kertif Management" %}{% endblock %}
+{% block topbar_title %}{% trans ".env Editor" %}{% endblock %}
+{% block breadcrumb %}<i class="bi bi-chevron-right" style="font-size:10px;"></i> {% trans "Settings" %} <i class="bi bi-chevron-right" style="font-size:10px;"></i> {% trans ".env Editor" %}{% endblock %}
+{% block topbar_actions %}<a href="{% url 'management_settings' %}" class="btn-back"><i class="bi bi-arrow-left"></i> {% trans "Back to Settings" %}</a>{% endblock %}
+{% block content %}
+<div class="super-gate" style="margin-bottom:20px;">
+  <div class="super-gate-header">
+    <i class="bi bi-shield-lock"></i>
+    <div>
+      <div class="super-gate-title">{% trans "Superuser Only — .env File Editor" %}</div>
+      <div class="super-gate-sub">{% blocktrans with path=env_path %}Path: {{ path }} — A .env.backup is created automatically before saving.{% endblocktrans %}</div>
+    </div>
+  </div>
+</div>
+<div class="alert warning" style="margin-bottom:16px;">
+  <i class="bi bi-exclamation-triangle"></i>
+  <div><strong>{% trans "Changes require a server restart to take effect." %}</strong> {% trans "Sensitive keys are shown partially masked in the table below. The textarea contains the actual file content — edit carefully." %}</div>
+</div>
+
+<!-- Parsed key table -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header"><i class="bi bi-table" style="color:var(--teal);"></i><div class="card-title">{% trans "Current .env Values" %}</div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>{% trans "Key" %}</th><th>{% trans "Value" %}</th><th>{% trans "Sensitive" %}</th></tr></thead>
+      <tbody>
+        {% for line in env_lines %}
+          {% if line.key %}
+          <tr>
+            <td style="font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600;">{{ line.key }}</td>
+            <td style="font-family:var(--mono);font-size:12px;color:var(--text-muted);">{{ line.value }}</td>
+            <td>{% if line.is_sensitive %}<span class="badge red">{% trans "Sensitive" %}</span>{% else %}<span class="badge gray">{% trans "No" %}</span>{% endif %}</td>
+          </tr>
+          {% endif %}
+        {% empty %}
+        <tr><td colspan="3"><div class="empty-state"><i class="bi bi-file-x"></i><p>{% trans ".env file not found or empty." %}</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Raw editor -->
+<div class="card">
+  <div class="card-header"><i class="bi bi-terminal" style="color:var(--teal);"></i><div class="card-title">{% trans "Raw Editor" %}</div></div>
+  <div class="card-body">
+    <form method="post" action="{% url 'management_save_env' %}" onsubmit="return confirm('{% trans "Save changes to .env? This will modify the actual file on disk. A backup will be created." %}')">
+      {% csrf_token %}
+      <textarea name="env_content" class="code-area" rows="25" spellcheck="false">{{ env_content }}</textarea>
+      <div style="display:flex;gap:10px;margin-top:14px;align-items:center;">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-floppy"></i> {% trans "Save .env File" %}</button>
+        <a href="{% url 'management_env_editor' %}" class="btn btn-ghost">{% trans "Discard Changes" %}</a>
+        <span style="font-size:11px;color:var(--text-muted);margin-left:auto;">{% trans "Backup saved to .env.backup before each write" %}</span>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

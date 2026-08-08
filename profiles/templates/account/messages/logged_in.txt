@@ -1,0 +1,1 @@
+{% load account i18n %}{% user_display user as name %}{% blocktrans %}Welcome, {{ name }}!{% endblocktrans %}

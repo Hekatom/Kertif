@@ -1,0 +1,75 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% blocktrans with id=payment.id %}Payment #{{ id }} — Kertif Management{% endblocktrans %}{% endblock %}
+{% block topbar_title %}{% trans "Payment Detail" %}{% endblock %}
+{% block breadcrumb %}<i class="bi bi-chevron-right" style="font-size:10px;"></i><a href="{% url 'management_payment_list' %}">{% trans "Payments" %}</a><i class="bi bi-chevron-right" style="font-size:10px;"></i> #{{ payment.id }}{% endblock %}
+{% block topbar_actions %}<a href="{% url 'management_payment_list' %}" class="btn-back"><i class="bi bi-arrow-left"></i> {% trans "Back" %}</a>{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+  <h1 style="font-size:20px;font-weight:700;">{% blocktrans with id=payment.id %}Payment #{{ id }}{% endblocktrans %}</h1>
+  {% if payment.status.slug == 'approved' %}<span class="badge green">{% trans "Approved" %}</span>
+  {% elif payment.status.slug == 'pending' %}<span class="badge amber">{% trans "Pending" %}</span>
+  {% elif payment.status.slug == 'superseded' %}<span class="badge gray" title="{% if payment.superseded_by %}{% blocktrans with id=payment.superseded_by.id %}Superseded by #{{ id }}{% endblocktrans %}{% endif %}">{% trans "Superseded" %}</span>{% if payment.superseded_by %} <small>{% trans "by" %} <a href="{% url 'management_payment_detail' payment.superseded_by.id %}">#{{ payment.superseded_by.id }}</a></small>{% endif %}
+  {% elif payment.status.slug == 'rejected' %}<span class="badge red">{% trans "Rejected" %}</span>
+  {% else %}<span class="badge gray">{{ payment.status.name }}</span>{% endif %}
+  {% if payment.includes_activation_fee %}<span class="badge purple">{% trans "Includes Activation" %}</span>{% endif %}
+</div>
+<div class="detail-grid" style="margin-bottom:20px;">
+  <div class="card">
+    <div class="card-header"><i class="bi bi-info-circle" style="color:var(--accent);"></i><div class="card-title">{% trans "Payment Info" %}</div></div>
+    <div class="card-body">
+      <div class="detail-row"><span class="detail-label">{% trans "User" %}</span><span class="detail-value">{{ payment.user.email }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Issuer" %}</span><span class="detail-value">{% if payment.issuer_profile %}<a href="{% url 'management_issuer_detail' payment.issuer_profile.id %}">{{ payment.issuer_profile.name }}</a>{% else %}—{% endif %}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Subtotal" %}</span><span class="detail-value">${{ payment.subtotal }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Tax" %}</span><span class="detail-value">${{ payment.tax }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Total" %}</span><span class="detail-value" style="font-size:16px;font-weight:700;color:var(--green);">${{ payment.total }} MXN</span></div>
+      {% if payment.coupon_code %}
+      <div class="detail-row">
+        <span class="detail-label">{% trans "Coupon" %}</span>
+        <span class="detail-value">
+          <span class="badge teal">{{ payment.coupon_code }}</span>
+          &nbsp; {% trans "Discount:" %} <strong style="color:var(--green);">-${{ payment.discount_amount }} MXN</strong>
+        </span>
+      </div>
+      {% endif %}
+      <div class="detail-row"><span class="detail-label">{% trans "Certificates" %}</span><span class="detail-value">{{ payment.certificates_count }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Created" %}</span><span class="detail-value">{{ payment.created_date|date:"d M Y H:i" }}</span></div>
+      {% if payment.paid_date %}<div class="detail-row"><span class="detail-label">{% trans "Paid on" %}</span><span class="detail-value">{{ payment.paid_date|date:"d M Y H:i" }}</span></div>{% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><i class="bi bi-terminal" style="color:var(--teal);"></i><div class="card-title">{% trans "MercadoPago IDs" %}</div></div>
+    <div class="card-body">
+      <div class="detail-row"><span class="detail-label">{% trans "Order ID" %}</span><span class="detail-value mono">{{ payment.order_id|default:"—" }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Payment ID" %}</span><span class="detail-value mono">{{ payment.payment_id|default:"—" }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Preference ID" %}</span><span class="detail-value mono">{{ payment.preference_id|default:"—" }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Idempotency key" %}</span><span class="detail-value mono">{{ payment.idempotency_key }}</span></div>
+    </div>
+  </div>
+</div>
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header"><i class="bi bi-receipt" style="color:var(--amber);"></i><div class="card-title">{% blocktrans with count=transactions|length %}Transactions ({{ count }}){% endblocktrans %}</div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>{% trans "Type" %}</th><th>{% trans "Amount" %}</th><th>{% trans "Status" %}</th><th>{% trans "External ID" %}</th><th>{% trans "Date" %}</th></tr></thead>
+      <tbody>
+        {% for t in transactions %}
+        <tr>
+          <td><span class="badge {% if t.transaction_type == 'charge' %}green{% elif t.transaction_type == 'refund' %}blue{% else %}red{% endif %}">{{ t.transaction_type }}</span></td>
+          <td style="font-weight:600;">${{ t.amount }}</td>
+          <td>{{ t.status }}</td>
+          <td style="font-family:var(--mono);font-size:11px;color:var(--text-muted);">{{ t.external_id|default:"—" }}</td>
+          <td style="font-size:11px;color:var(--text-muted);">{{ t.created_date|date:"d M Y H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5"><div class="empty-state"><i class="bi bi-receipt"></i><p>{% trans "No transactions recorded." %}</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><i class="bi bi-braces" style="color:var(--text-muted);"></i><div class="card-title">{% trans "Cart Snapshot" %}</div></div>
+  <div class="card-body"><pre>{{ cart_snapshot }}</pre></div>
+</div>
+{% endblock %}

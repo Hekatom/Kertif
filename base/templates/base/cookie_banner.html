@@ -1,0 +1,49 @@
+{% load static i18n %}
+{# Cookie consent banner — informational (essential cookies only) #}
+{# Compliant with LFPDPPP (Mexico), GDPR (EU), FTC (US) #}
+<div id="kertif-cookie-banner" style="
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:99999;
+  background:#0f172a;color:#e2e8f0;
+  padding:.85rem 1.5rem;
+  border-top:3px solid #0f2d6e;
+  box-shadow:0 -4px 20px rgba(0,0,0,.25);
+">
+  <div style="max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+    <div style="flex:1;min-width:260px;font-size:.85rem;line-height:1.55;">
+      <strong style="color:#fff;font-size:.9rem;">
+        <i class="bi bi-shield-lock-fill" style="color:#60a5fa;"></i>
+        {% trans "Cookie notice" %}
+      </strong><br>
+      {% blocktrans %}Kertif uses <strong>only essential cookies</strong> (session and CSRF security) required for the service to function. We do not use tracking, advertising, or third-party analytics cookies.{% endblocktrans %}
+      <a href="{% url 'privacy' %}" style="color:#93c5fd;white-space:nowrap;">{% trans "Privacy Policy" %}</a>
+      &nbsp;·&nbsp;
+      <a href="{% url 'terms' %}" style="color:#93c5fd;white-space:nowrap;">{% trans "Terms and Conditions" %}</a>
+    </div>
+    <button id="kertif-cookie-accept" style="
+      background:#0f2d6e;color:#fff;border:1px solid #3b5bdb;
+      border-radius:8px;padding:.5rem 1.4rem;font-size:.85rem;font-weight:600;
+      cursor:pointer;white-space:nowrap;flex-shrink:0;
+    ">
+      {% trans "Got it" %} <i class="bi bi-check-circle" style="margin-left:.35rem;"></i>
+    </button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var BANNER_KEY = 'kertif_cookies_acknowledged_v1';
+  var banner = document.getElementById('kertif-cookie-banner');
+  if (!banner) return;
+
+  if (!localStorage.getItem(BANNER_KEY)) {
+    // Small delay so the page renders first
+    setTimeout(function(){ banner.style.display = 'block'; }, 600);
+  }
+
+  document.getElementById('kertif-cookie-accept').addEventListener('click', function(){
+    localStorage.setItem(BANNER_KEY, '1');
+    banner.style.display = 'none';
+  });
+})();
+</script>

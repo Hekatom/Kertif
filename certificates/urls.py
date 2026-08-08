@@ -24,6 +24,21 @@ urlpatterns = [
     path('related_recipients/', views.issuer_related_recipients, name='issuer_related_recipients'),
     path('relation/', views.recipient_certificate_relation, name='recipient_certificate_relation'),
     
+    # Recipient certificate claiming (first-time link)
+    path('accept/<int:certificate_id>/', views.recipient_accept_certificate, name='recipient_accept_certificate'),
+
+    # Issuer email correction (only while not linked)
+    path('update_email/<int:certificate_id>/', views.issuer_update_recipient_email, name='issuer_update_recipient_email'),
+
+    # Unlinked certificate history
+    path('desvinculados/emisor/', views.issuer_unlinked_list, name='issuer_unlinked_list'),
+    path('desvinculados/receptor/', views.recipient_unlinked_list, name='recipient_unlinked_list'),
+
+    # Relink flow
+    path('relink/request/<int:certificate_id>/', views.issuer_request_relink, name='issuer_request_relink'),
+    path('relink/accept/<int:request_id>/', views.recipient_accept_relink, name='recipient_accept_relink'),
+    path('relink/ignore/<int:request_id>/', views.recipient_ignore_relink, name='recipient_ignore_relink'),
+
     # Detalles de certificados
     path('detail/issuer/<int:certificate_id>/', views.issuer_certificate_detail, name='issuer_certificate_detail'),
     path('detail/recipient/<int:certificate_id>/', views.recipient_certificate_detail, name='recipient_certificate_detail'),

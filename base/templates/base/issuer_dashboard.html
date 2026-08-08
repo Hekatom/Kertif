@@ -1,95 +1,121 @@
 {% extends "base/issuer_base.html" %}
+{% load i18n %}
 
 {% block content %}
 
 <!--begin::Dashboard Statistics Row-->
 <div class="row">
-  
-  <!--begin::Certificados Emitidos-->
+
+  <!--begin::Issued Certificates-->
   <div class="col-lg-3 col-6">
     <div class="small-box text-bg-primary position-relative overflow-hidden">
       <div class="inner">
         <h3>{{ total_certificates|default:0 }}</h3>
-        <p>Certificados emitidos</p>
+        <p>{% trans "Issued certificates" %}</p>
       </div>
-      
-      <!-- Icono de fondo -->
-      <i class="bi bi-person-badge position-absolute" 
+
+      <!-- Background icon -->
+      <i class="bi bi-person-badge position-absolute"
          style="font-size: 6rem; opacity: 0.2; top: 50%; right: 1rem; transform: translateY(-50%); pointer-events: none;">
       </i>
-      
-      <a href="{% url 'issuer_certificate_list' %}" 
+
+      <a href="{% url 'issuer_certificate_list' %}"
          class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
-        Ver certificados <i class="bi bi-link-45deg"></i>
+        {% trans "View certificates" %} <i class="bi bi-link-45deg"></i>
       </a>
     </div>
   </div>
-  <!--end::Certificados Emitidos-->
-  
-  <!--begin::Cursos-->
+  <!--end::Issued Certificates-->
+
+  <!--begin::Courses-->
   <div class="col-lg-3 col-6">
     <div class="small-box text-bg-success position-relative overflow-hidden">
       <div class="inner">
         <h3>{{ total_courses|default:0 }}</h3>
-        <p>Cursos</p>
+        <p>{% trans "Courses" %}</p>
       </div>
-      
-      <!-- Icono de fondo -->
-      <i class="bi bi-journal-bookmark position-absolute" 
+
+      <!-- Background icon -->
+      <i class="bi bi-journal-bookmark position-absolute"
          style="font-size: 6rem; opacity: 0.2; top: 50%; right: 1rem; transform: translateY(-50%); pointer-events: none;">
       </i>
-      
-      <a href="{% url "issuer_course_list" %}" 
+
+      <a href="{% url "issuer_course_list" %}"
          class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
-        Ver cursos <i class="bi bi-link-45deg"></i>
+        {% trans "View courses" %} <i class="bi bi-link-45deg"></i>
       </a>
     </div>
   </div>
-  <!--end::Cursos-->
-  
-  <!--begin::Usuarios Relacionados (Recipients)-->
+  <!--end::Courses-->
+
+  <!--begin::Related Users (Recipients)-->
   <div class="col-lg-3 col-6">
     <div class="small-box text-bg-warning position-relative overflow-hidden">
       <div class="inner">
         <h3>{{ total_recipients|default:0 }}</h3>
-        <p>Destinatarios únicos</p>
+        <p>{% trans "Unique recipients" %}</p>
       </div>
-      
-      <!-- Icono de fondo -->
-      <i class="bi bi-people position-absolute" 
+
+      <!-- Background icon -->
+      <i class="bi bi-people position-absolute"
          style="font-size: 6rem; opacity: 0.2; top: 50%; right: 1rem; transform: translateY(-50%); pointer-events: none;">
       </i>
-      
-      <a href="{% url 'issuer_related_recipients' %}" 
+
+      <a href="{% url 'issuer_related_recipients' %}"
          class="small-box-footer link-dark link-underline-opacity-0 link-underline-opacity-50-hover">
-        Ver destinatarios <i class="bi bi-link-45deg"></i>
+        {% trans "View recipients" %} <i class="bi bi-link-45deg"></i>
       </a>
     </div>
   </div>
-  <!--end::Usuarios Relacionados-->
-  
-  <!--begin::Estadística Adicional (Placeholder)-->
+  <!--end::Related Users-->
+
+  <!--begin::Additional Statistic (Placeholder)-->
   <div class="col-lg-3 col-6">
     <div class="small-box text-bg-danger position-relative overflow-hidden">
       <div class="inner">
         <h3>{{ total_unlinked_certificates|default:0 }}</h3>
-        <p>Certificados desvinculados</p>
+        <p>{% trans "Unlinked certificates" %}</p>
       </div>
-      
-      <!-- Icono de fondo -->
-      <i class="bi bi-graph-up position-absolute" 
+
+      <!-- Background icon -->
+      <i class="bi bi-graph-up position-absolute"
          style="font-size: 6rem; opacity: 0.2; top: 50%; right: 1rem; transform: translateY(-50%); pointer-events: none;">
       </i>
-      
-      <a href="#" 
+
+      <a href="{% url 'issuer_unlinked_list' %}"
          class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
-        Servicio al cliente <i class="bi bi-link-45deg"></i>
+        {% trans "View unlinked" %} <i class="bi bi-link-45deg"></i>
       </a>
     </div>
   </div>
-  <!--end::Estadística Adicional-->
-  
+  <!--end::Additional Statistic-->
+
 </div>
 <!--end::Dashboard Statistics Row-->
+
+<!--begin::Open Badges (only when some eligible certificate still lacks a badge) -->
+{% if open_badges_pending_count %}
+<div class="row mt-2">
+  <div class="col-12">
+    <div class="card card-outline card-warning">
+      <div class="card-header">
+        <h3 class="card-title"><i class="bi bi-patch-check-fill me-2"></i>{% trans "Open Badges 3.0" %}</h3>
+      </div>
+      <div class="card-body">
+        <p class="mb-2">
+          {% blocktrans count counter=open_badges_pending_count %}You have {{ counter }} certificate without an Open Badge yet.{% plural %}You have {{ counter }} certificates without an Open Badge yet.{% endblocktrans %}
+        </p>
+        <p class="text-muted small mb-3">
+          {% trans "Open Badges 3.0 are verifiable credentials your recipients can add to LinkedIn — no extra cost. New certificates get theirs automatically when paid." %}
+        </p>
+        <a href="{% url 'issuer_certificate_list' %}?open_badge=missing" class="btn btn-primary">
+          <i class="bi bi-patch-check me-1"></i>{% trans "Review and activate Open Badges" %}
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+<!--end::Open Badges-->
 
 {% endblock content %}

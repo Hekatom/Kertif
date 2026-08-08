@@ -1,6 +1,5 @@
-# blog/templates/blog/blog_tag.html
 {% extends "base/base.html" %}
-{% load static %}
+{% load static i18n %}
 
 {% block content %}
 <div class="container-fluid py-5">
@@ -10,7 +9,7 @@
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item"><a href="{% url 'blog_home' %}">Blog</a></li>
-                        <li class="breadcrumb-item active">Etiqueta: {{ tag.name }}</li>
+                        <li class="breadcrumb-item active">{% blocktrans with name=tag.name %}Tag: {{ name }}{% endblocktrans %}</li>
                     </ol>
                 </nav>
                 <h1 class="display-5 fw-bold">
@@ -28,7 +27,7 @@
                     {% for post in posts %}
                     <div class="col-md-6 mb-4">
                         <div class="card h-100 shadow-sm">
-                            <img src="{{ post.featured_image.url }}" class="card-img-top" 
+                            <img src="{{ post.featured_image.url }}" class="card-img-top"
                                  alt="{{ post.featured_image_alt }}" style="height: 200px; object-fit: cover;">
                             <div class="card-body">
                                 <h5 class="card-title">
@@ -47,16 +46,16 @@
                 <nav>
                     <ul class="pagination">
                         {% if posts.has_previous %}
-                        <li class="page-item"><a class="page-link" href="?page={{ posts.previous_page_number }}">Anterior</a></li>
+                        <li class="page-item"><a class="page-link" href="?page={{ posts.previous_page_number }}">{% trans "Previous" %}</a></li>
                         {% endif %}
                         {% if posts.has_next %}
-                        <li class="page-item"><a class="page-link" href="?page={{ posts.next_page_number }}">Siguiente</a></li>
+                        <li class="page-item"><a class="page-link" href="?page={{ posts.next_page_number }}">{% trans "Next" %}</a></li>
                         {% endif %}
                     </ul>
                 </nav>
                 {% endif %}
                 {% else %}
-                <p class="text-muted">No hay posts con esta etiqueta.</p>
+                <p class="text-muted">{% trans "No posts with this tag." %}</p>
                 {% endif %}
             </div>
 
@@ -64,10 +63,10 @@
                 {% if other_tags %}
                 <div class="card shadow-sm">
                     <div class="card-body">
-                        <h5 class="card-title">Otras Etiquetas</h5>
+                        <h5 class="card-title">{% trans "Other Tags" %}</h5>
                         <div class="d-flex flex-wrap gap-2">
                             {% for t in other_tags %}
-                            <a href="{% url 'blog_tag' t.slug %}" class="badge text-decoration-none" 
+                            <a href="{% url 'blog_tag' t.slug %}" class="badge text-decoration-none"
                                style="background-color: {{ t.color }}; font-size: 0.9rem; padding: 0.5rem;">
                                 {{ t.name }}
                             </a>

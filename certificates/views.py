@@ -18,10 +18,11 @@ from django.http import HttpResponse, JsonResponse, FileResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.views.decorators.http import require_http_methods
 
 # === Importaciones locales (tus modelos, decoradores, etc.) ===
-from .models import Certificate, CertificateStatus, CertificateIssuerRel, CertificateType
+from .models import Certificate, CertificateStatus, CertificateIssuerRel, CertificateType, CertificateRelinkRequest
 from courses.models import Course
 from profiles.models import RecipientProfile, ProfilePhoneNumberRel
 from profiles.decorators import issuer_active_required
@@ -32,13 +33,13 @@ from cart.models import Cart, CartItem, CartItemType
 @login_required
 def recipient_certificate_list(request):
     if not hasattr(request.user, 'recipient_profile'):
-        messages.error(request, 'Debes tener un perfil de receptor para ver tus certificados.')
+        messages.error(request, gettext('You must have a recipient profile to view your certificates.'))
         return redirect('home')
     
     search_query = request.GET.get('search', '').strip()
     
     active_status = CertificateStatus.objects.filter(name='Active').first()
-    
+
     certificates = Certificate.objects.filter(
         recipient=request.user,
         unlinked_certificate=False,
@@ -48,10 +49,11 @@ def recipient_certificate_list(request):
         'status',
         'course__duration_units',
         'course__issuer_profile',
+        'open_badge',
     ).prefetch_related(
         'issuer_relationships__issuer__issuer_profile'
     ).order_by('-issue_date')
-    
+
     if search_query:
         certificates = certificates.filter(
             Q(id__icontains=search_query) |
@@ -59,11 +61,24 @@ def recipient_certificate_list(request):
             Q(course_name__icontains=search_query) |
             Q(issuer_relationships__issuer__issuer_profile__name__icontains=search_query)
         ).distinct()
-    
+
+    # Certificates issued to the user's email but not yet linked to their account
+    pending_certificates = Certificate.objects.filter(
+        recipient_email__iexact=request.user.email,
+        recipient__isnull=True,
+        unlinked_certificate=False,
+        status=active_status,
+    ).select_related(
+        'course',
+        'course__duration_units',
+        'course__issuer_profile',
+    ).order_by('-creation_date')
+
     context = {
-        'page_title': 'Mis Certificados',
+        'page_title': gettext('My Certificates'),
         'certificates': certificates,
-        'search_query': search_query
+        'search_query': search_query,
+        'pending_certificates': pending_certificates,
     }
     return render(request, 'certificates/recipient_certificate_list.html', context)
 
@@ -76,7 +91,7 @@ def certificate_base(request):
 @issuer_active_required
 def issuer_certificate_list(request):
     if not hasattr(request.user, 'issuer_profile'):
-        messages.error(request, 'Debes tener un perfil de emisor para ver certificados.')
+        messages.error(request, gettext('You must have an issuer profile to view certificates.'))
         return redirect('home')
     
     certificates = Certificate.objects.filter(
@@ -87,7 +102,8 @@ def issuer_certificate_list(request):
         'recipient__recipient_profile',
         'course',
         'status',
-        'certificate_type'
+        'certificate_type',
+        'open_badge',
     ).order_by('-creation_date')
     
     search_query = request.GET.get('search', '').strip()
@@ -100,11 +116,29 @@ def issuer_certificate_list(request):
             Q(recipient__recipient_profile__last_name__icontains=search_query) |
             Q(recipient_email__icontains=search_query)
         )
-    
+
+    # Open Badges filter: show only eligible certificates that still lack an active badge,
+    # so the issuer can bulk-activate them (matches the dashboard prompt set).
+    open_badge_filter = request.GET.get('open_badge', '').strip()
+    if open_badge_filter == 'missing':
+        try:
+            from openbadges.models import OpenBadgeAssertion
+            certificates = certificates.filter(
+                certificate_type__slug='regular-certificate',
+                status__name='Active',
+            )
+            badged_ids = list(OpenBadgeAssertion.objects.filter(
+                certificate__in=certificates, revoked=False
+            ).values_list('certificate_id', flat=True))
+            certificates = certificates.exclude(id__in=badged_ids)
+        except Exception:
+            pass
+
     context = {
-        'page_title': 'Certificados emitidos',
+        'page_title': gettext('Issued Certificates'),
         'certificates': certificates,
-        'search_query': search_query
+        'search_query': search_query,
+        'open_badge_filter': open_badge_filter,
     }
     return render(request, 'certificates/issuer_certificate_list.html', context)
 
@@ -130,18 +164,18 @@ def unlink_certificate(request, certificate_id):
     )
     
     if not (is_issuer or is_recipient):
-        messages.error(request, "No tienes permiso para desvincular este certificado.")
+        messages.error(request, gettext("You do not have permission to unlink this certificate."))
         return redirect('home')
     
     if request.method == "POST":
         reason = request.POST.get('unlink_reason', '').strip()
         if not reason:
-            messages.error(request, "Debes indicar la razón de la desvinculación.")
+            messages.error(request, gettext("You must provide a reason for unlinking."))
             return redirect('issuer_certificate_list' if is_issuer else 'recipient_certificate_list')
         
         certificate.unlinked_certificate = True
-        certificate.unlink_reason = reason
-        certificate.unlink_date = timezone.now()
+        certificate.unlinked_certificate_reason = reason
+        certificate.unlinked_certificate_date = timezone.now().date()
         certificate.unlink_user = user
         
         if is_issuer:
@@ -152,20 +186,335 @@ def unlink_certificate(request, certificate_id):
             certificate.unlink_issuer = None
         
         certificate.save()
-        
-        messages.success(request, f"El certificado #{certificate.id} fue desvinculado exitosamente.")
+
+        # Open Badges: revoke any existing badge for this certificate (OB-E19).
+        try:
+            from openbadges.hooks import on_certificate_unlinked
+            on_certificate_unlinked(certificate)
+        except Exception:
+            pass
+
+        # Notify the other party
+        try:
+            from notifications.utils import create_notification
+            if is_issuer and certificate.recipient:
+                create_notification(
+                    user=certificate.recipient,
+                    notification_type='cert_unlinked_by_issuer',
+                    title=gettext('Your certificate was unlinked'),
+                    message=(
+                        gettext('The issuer unlinked the certificate "%(course)s" (#%(id)s). Reason: %(reason)s')
+                        % {'course': certificate.course_name, 'id': certificate.id, 'reason': reason}
+                    ),
+                    related_certificate=certificate,
+                )
+            elif is_recipient:
+                for rel in certificate.issuer_relationships.select_related('issuer').all():
+                    create_notification(
+                        user=rel.issuer,
+                        notification_type='cert_unlinked_by_recipient',
+                        title=gettext('The recipient unlinked a certificate'),
+                        message=(
+                            gettext('%(recipient)s unlinked the certificate "%(course)s" (#%(id)s). Reason: %(reason)s')
+                            % {'recipient': certificate.recipient_name, 'course': certificate.course_name, 'id': certificate.id, 'reason': reason}
+                        ),
+                        related_certificate=certificate,
+                    )
+        except Exception:
+            pass
+
+        messages.success(request, gettext("Certificate #%(id)s was unlinked successfully.") % {'id': certificate.id})
         return redirect('issuer_certificate_list' if is_issuer else 'recipient_certificate_list')
-    
-    messages.error(request, "Solicitud inválida.")
+
+    messages.error(request, gettext("Invalid request."))
     return redirect('home')
 
 
 @login_required
-@issuer_active_required  
+@require_http_methods(["POST"])
+def recipient_accept_certificate(request, certificate_id):
+    """Links a certificate to the requesting user's account.
+    The certificate must have the same recipient_email as the user's email
+    and must not already be linked to any user account.
+    """
+    active_status = CertificateStatus.objects.filter(name='Active').first()
+    cert = get_object_or_404(
+        Certificate,
+        id=certificate_id,
+        recipient_email__iexact=request.user.email,
+        recipient__isnull=True,
+        unlinked_certificate=False,
+        status=active_status,
+    )
+    cert.recipient = request.user
+    cert.save(update_fields=['recipient'])
+    messages.success(request, gettext('Certificate #%(id)s — %(course)s has been linked to your account.') % {'id': cert.id, 'course': cert.course_name})
+    return redirect('recipient_certificate_list')
+
+
+@login_required
+@issuer_active_required
+@require_http_methods(["POST"])
+def issuer_update_recipient_email(request, certificate_id):
+    """Updates the recipient_email on a certificate that has not yet been claimed.
+    Only allowed while recipient FK is null (no user has linked it yet).
+    Only the issuer of the certificate may call this.
+    """
+    cert = get_object_or_404(Certificate, id=certificate_id, unlinked_certificate=False)
+
+    if not cert.issuer_relationships.filter(issuer=request.user).exists():
+        messages.error(request, gettext('You do not have permission to edit this certificate.'))
+        return redirect('issuer_certificate_list')
+
+    if cert.recipient is not None:
+        messages.error(request, gettext('You cannot change the email of a certificate that has already been linked to an account.'))
+        return redirect('issuer_certificate_list')
+
+    new_email = request.POST.get('new_email', '').strip().lower()
+    if not new_email or '@' not in new_email:
+        messages.error(request, gettext('You must enter a valid email address.'))
+        return redirect('issuer_certificate_list')
+
+    old_email = cert.recipient_email
+    cert.recipient_email = new_email
+    cert.save(update_fields=['recipient_email'])
+
+    # Open Badges: the identity hash is now stale -> regenerate if a badge exists (OB-E21).
+    try:
+        from openbadges.hooks import on_recipient_email_changed
+        on_recipient_email_changed(cert)
+    except Exception:
+        pass
+
+    messages.success(
+        request,
+        gettext('Email for certificate #%(id)s updated: %(old)s → %(new)s.')
+        % {'id': cert.id, 'old': old_email, 'new': new_email}
+    )
+    return redirect('issuer_certificate_list')
+
+
+# ─── Unlinked history ─────────────────────────────────────────────────────────
+
+@login_required
+@issuer_active_required
+def issuer_unlinked_list(request):
+    """Lists all certificates the issuer has that are marked as unlinked."""
+    certs = Certificate.objects.filter(
+        issuer_relationships__issuer=request.user,
+        unlinked_certificate=True,
+    ).select_related(
+        'status', 'certificate_type', 'recipient', 'recipient__recipient_profile',
+        'unlink_issuer', 'unlink_recipient',
+    ).prefetch_related(
+        'relink_requests'
+    ).order_by('-unlinked_certificate_date')
+
+    context = {
+        'page_title': gettext('Unlinked Certificates'),
+        'certificates': certs,
+    }
+    return render(request, 'certificates/issuer_unlinked_list.html', context)
+
+
+@login_required
+def recipient_unlinked_list(request):
+    """Lists all certificates the recipient once owned that are now unlinked.
+    Also shows pending relink requests from issuers.
+    """
+    certs = Certificate.objects.filter(
+        recipient=request.user,
+        unlinked_certificate=True,
+    ).select_related(
+        'status', 'certificate_type',
+        'unlink_issuer', 'unlink_recipient',
+    ).prefetch_related(
+        'issuer_relationships__issuer__issuer_profile',
+        'relink_requests',
+    ).order_by('-unlinked_certificate_date')
+
+    # Pending relink requests addressed to this user (matched by email)
+    pending_relinks = CertificateRelinkRequest.objects.filter(
+        status='pending',
+        certificate__recipient_email__iexact=request.user.email,
+        certificate__unlinked_certificate=True,
+    ).select_related(
+        'certificate', 'initiated_by__issuer_profile'
+    ).order_by('-initiated_at')
+
+    # Archived (ignored) relink requests
+    archived_relinks = CertificateRelinkRequest.objects.filter(
+        status='ignored',
+        certificate__recipient_email__iexact=request.user.email,
+    ).select_related(
+        'certificate', 'initiated_by__issuer_profile'
+    ).order_by('-initiated_at')
+
+    context = {
+        'page_title': gettext('Unlinked Certificates'),
+        'certificates': certs,
+        'pending_relinks': pending_relinks,
+        'archived_relinks': archived_relinks,
+    }
+    return render(request, 'certificates/recipient_unlinked_list.html', context)
+
+
+# ─── Relink flow ──────────────────────────────────────────────────────────────
+
+@login_required
+@issuer_active_required
+@require_http_methods(["POST"])
+def issuer_request_relink(request, certificate_id):
+    """Issuer creates a relink request for an unlinked certificate.
+    Only one pending request per certificate is allowed at a time.
+    """
+    cert = get_object_or_404(
+        Certificate, id=certificate_id, unlinked_certificate=True
+    )
+    if not cert.issuer_relationships.filter(issuer=request.user).exists():
+        messages.error(request, gettext('You do not have permission to manage this certificate.'))
+        return redirect('issuer_unlinked_list')
+
+    if CertificateRelinkRequest.objects.filter(certificate=cert, status='pending').exists():
+        messages.info(request, gettext('There is already a pending relink request for this certificate.'))
+        return redirect('issuer_unlinked_list')
+
+    msg = request.POST.get('message', '').strip()
+    relink_req = CertificateRelinkRequest.objects.create(
+        certificate=cert,
+        initiated_by=request.user,
+        message=msg,
+        status='pending',
+    )
+
+    # Notify recipient if they have a Kertif account
+    try:
+        from django.contrib.auth.models import User as DjangoUser
+        recipient_user = DjangoUser.objects.filter(email__iexact=cert.recipient_email).first()
+        if recipient_user:
+            from notifications.utils import create_notification
+            create_notification(
+                user=recipient_user,
+                notification_type='cert_relink_requested',
+                title=gettext('Certificate relink request'),
+                message=(
+                    gettext('%(issuer)s wants to relink the certificate "%(course)s" (#%(id)s) to you. ')
+                    % {'issuer': request.user.issuer_profile.name, 'course': cert.course_name, 'id': cert.id}
+                    + (gettext('Message: %(message)s') % {'message': msg} if msg else '')
+                ),
+                related_certificate=cert,
+                related_relink_request=relink_req,
+            )
+    except Exception:
+        pass
+
+    messages.success(
+        request,
+        gettext('Relink request sent for certificate #%(id)s. The recipient will be notified.')
+        % {'id': cert.id}
+    )
+    return redirect('issuer_unlinked_list')
+
+
+@login_required
+@require_http_methods(["POST"])
+def recipient_accept_relink(request, request_id):
+    """Recipient accepts a relink request, restoring the certificate to their profile."""
+    relink_req = get_object_or_404(
+        CertificateRelinkRequest,
+        id=request_id,
+        status='pending',
+        certificate__recipient_email__iexact=request.user.email,
+    )
+    cert = relink_req.certificate
+
+    from django.utils import timezone as tz
+    cert.unlinked_certificate = False
+    cert.unlinked_certificate_reason = None
+    cert.unlinked_certificate_date = None
+    cert.unlink_user = None
+    cert.unlink_issuer = None
+    cert.unlink_recipient = None
+    cert.recipient = request.user
+    cert.save()
+
+    relink_req.status = 'accepted'
+    relink_req.resolved_at = tz.now()
+    relink_req.resolved_by = request.user
+    relink_req.save()
+
+    # Open Badges: un-revoke / re-sign the badge now that the cert is linked again (OB-E20).
+    try:
+        from openbadges.hooks import on_certificate_relinked
+        on_certificate_relinked(cert)
+    except Exception:
+        pass
+
+    # Notify the issuer
+    try:
+        from notifications.utils import create_notification
+        create_notification(
+            user=relink_req.initiated_by,
+            notification_type='cert_relink_accepted',
+            title=gettext('Relink accepted'),
+            message=(
+                gettext('%(recipient)s accepted the relink of the certificate "%(course)s" (#%(id)s).')
+                % {'recipient': request.user.recipient_profile.name, 'course': cert.course_name, 'id': cert.id}
+            ),
+            related_certificate=cert,
+            related_relink_request=relink_req,
+        )
+    except Exception:
+        pass
+
+    messages.success(request, gettext('Certificate #%(id)s relinked successfully. It now appears in your certificates.') % {'id': cert.id})
+    return redirect('recipient_certificate_list')
+
+
+@login_required
+@require_http_methods(["POST"])
+def recipient_ignore_relink(request, request_id):
+    """Recipient ignores (archives) a relink request. The request is kept for audit."""
+    relink_req = get_object_or_404(
+        CertificateRelinkRequest,
+        id=request_id,
+        status='pending',
+        certificate__recipient_email__iexact=request.user.email,
+    )
+
+    from django.utils import timezone as tz
+    relink_req.status = 'ignored'
+    relink_req.resolved_at = tz.now()
+    relink_req.resolved_by = request.user
+    relink_req.save()
+
+    # Notify the issuer
+    try:
+        from notifications.utils import create_notification
+        create_notification(
+            user=relink_req.initiated_by,
+            notification_type='cert_relink_ignored',
+            title=gettext('Relink ignored'),
+            message=(
+                gettext('The recipient ignored your relink request for the certificate "%(course)s" (#%(id)s).')
+                % {'course': relink_req.certificate.course_name, 'id': relink_req.certificate.id}
+            ),
+            related_certificate=relink_req.certificate,
+            related_relink_request=relink_req,
+        )
+    except Exception:
+        pass
+
+    messages.info(request, gettext('Request archived. You can view it in the ignored requests section.'))
+    return redirect('recipient_unlinked_list')
+
+
+@login_required
+@issuer_active_required
 def issuer_certificate_create(request):
     """Vista principal para seleccionar curso y modo de emisión"""
     if not hasattr(request.user, 'issuer_profile'):
-        messages.error(request, 'Debes tener un perfil de emisor para crear certificados.')
+        messages.error(request, gettext('You must have an issuer profile to create certificates.'))
         return redirect('issuer_certificate_list')
     
     issuer_profile = request.user.issuer_profile
@@ -173,7 +522,7 @@ def issuer_certificate_create(request):
     
     # Verificar si el usuario tiene cursos
     if not user_courses.exists():
-        messages.warning(request, 'Debes crear al menos un curso antes de emitir certificados.')
+        messages.warning(request, gettext('You must create at least one course before issuing certificates.'))
         return redirect('issuer_course_create')
     
     # Si se envía el formulario con un curso seleccionado
@@ -182,7 +531,7 @@ def issuer_certificate_create(request):
         emission_type = request.POST.get('emission_type')
         
         if not course_id:
-            messages.error(request, 'Debes seleccionar un curso.')
+            messages.error(request, gettext('You must select a course.'))
             return redirect('issuer_certificate_create')
         
         # Verificar que el curso pertenece al issuer
@@ -193,11 +542,11 @@ def issuer_certificate_create(request):
         elif emission_type == 'bulk':
             return redirect('issuer_certificate_create_bulk_from_course', course_id=course_id)
         else:
-            messages.error(request, 'Tipo de emisión inválido.')
+            messages.error(request, gettext('Invalid emission type.'))
             return redirect('issuer_certificate_create')
     
     context = {
-        'page_title': 'Emitir Certificados',
+        'page_title': gettext('Issue Certificates'),
         'user_courses': user_courses,
         'CERTIFICATE_EMISSION_FEE': settings.CERTIFICATE_EMISSION_FEE,
     }
@@ -209,7 +558,7 @@ def issuer_certificate_create(request):
 @issuer_active_required
 def issuer_certificate_create_single(request, course_id=None):
     if not hasattr(request.user, 'issuer_profile'):
-        messages.error(request, 'Debes tener un perfil de emisor para crear certificados.')
+        messages.error(request, gettext('You must have an issuer profile to create certificates.'))
         return redirect('issuer_certificate_list')
     
     issuer_profile = request.user.issuer_profile
@@ -231,24 +580,24 @@ def issuer_certificate_create_single(request, course_id=None):
         
         errors = []
         if not course_pk:
-            errors.append('Debes seleccionar un curso.')
+            errors.append(gettext('You must select a course.'))
         if not recipient_email:
-            errors.append('El correo electrónico del destinatario es obligatorio.')
+            errors.append(gettext('The recipient email address is required.'))
         if not recipient_first_name:
-            errors.append('El nombre del destinatario es obligatorio.')
+            errors.append(gettext('The recipient first name is required.'))
         if not recipient_last_name:
-            errors.append('El apellido del destinatario es obligatorio.')
+            errors.append(gettext('The recipient last name is required.'))
         if not country_code:
-            errors.append('Debes seleccionar un país para el teléfono.')
+            errors.append(gettext('You must select a country for the phone number.'))
         if not phone_number:
-            errors.append('El número de teléfono es obligatorio.')
+            errors.append(gettext('The phone number is required.'))
         
         if errors:
             for error in errors:
                 messages.error(request, error)
             
             context = {
-                'page_title': 'Emitir Nuevo Certificado',
+                'page_title': gettext('Issue New Certificate'),
                 'user_courses': user_courses,
                 'selected_course': selected_course,
                 'all_countries': all_countries,
@@ -291,14 +640,14 @@ def issuer_certificate_create_single(request, course_id=None):
                 
                 override_picture = request.FILES.get('override_recipient_picture')
                 
-                regular_cert_type = CertificateType.objects.filter(slug='regular').first()
+                regular_cert_type = CertificateType.objects.filter(slug='regular-certificate').first()
                 diploma_file = request.FILES.get('diploma_file')
                 
                 if diploma_file:
                     if diploma_file.size > 4 * 1024 * 1024:
-                        messages.error(request, "El archivo del diploma no puede superar los 4 MB.")
+                        messages.error(request, gettext("The diploma file cannot exceed 4 MB."))
                         context = {
-                            'page_title': 'Emitir Nuevo Certificado',
+                            'page_title': gettext('Issue New Certificate'),
                             'user_courses': user_courses,
                             'selected_course': selected_course,
                             'all_countries': all_countries,
@@ -309,9 +658,9 @@ def issuer_certificate_create_single(request, course_id=None):
                     allowed_extensions = ['.jpg', '.jpeg', '.png', '.pdf', '.doc', '.docx', '.html']
                     ext = os.path.splitext(diploma_file.name)[1].lower()
                     if ext not in allowed_extensions:
-                        messages.error(request, "Formato inválido. Solo se permiten: imágenes, PDF, DOC, DOCX y HTML.")
+                        messages.error(request, gettext("Invalid format. Only the following are allowed: images, PDF, DOC, DOCX and HTML."))
                         context = {
-                            'page_title': 'Emitir Nuevo Certificado',
+                            'page_title': gettext('Issue New Certificate'),
                             'user_courses': user_courses,
                             'selected_course': selected_course,
                             'all_countries': all_countries,
@@ -362,18 +711,18 @@ def issuer_certificate_create_single(request, course_id=None):
                 )
                 
                 messages.success(
-                    request, 
-                    f'Certificado #{certificate.id} creado exitosamente para {recipient_first_name} {recipient_last_name} '
-                    f'y agregado al carrito. El certificado no será emitido hasta completar el pago.'
+                    request,
+                    gettext('Certificate #%(id)s created successfully for %(first_name)s %(last_name)s and added to the cart. The certificate will not be issued until payment is completed.')
+                    % {'id': certificate.id, 'first_name': recipient_first_name, 'last_name': recipient_last_name}
                 )
                 
                 return redirect('cart')
                 
         except Exception as e:
-            messages.error(request, f'Error al crear el certificado: {str(e)}')
+            messages.error(request, gettext('Error creating the certificate: %(error)s') % {'error': str(e)})
             
             context = {
-                'page_title': 'Emitir Nuevo Certificado',
+                'page_title': gettext('Issue New Certificate'),
                 'user_courses': user_courses,
                 'selected_course': selected_course,
                 'all_countries': all_countries,
@@ -382,13 +731,13 @@ def issuer_certificate_create_single(request, course_id=None):
             return render(request, 'certificates/issuer_certificate_create_single.html', context)
     
     context = {
-        'page_title': 'Emitir Nuevo Certificado',
+        'page_title': gettext('Issue New Certificate'),
         'user_courses': user_courses,
         'selected_course': selected_course,
         'all_countries': all_countries,
         'CERTIFICATE_EMISSION_FEE': settings.CERTIFICATE_EMISSION_FEE,
     }
-    
+
     return render(request, 'certificates/issuer_certificate_create_single.html', context)
 
 
@@ -441,7 +790,7 @@ def check_recipient_email(request):
 @issuer_active_required
 def issuer_related_recipients(request):
     if not hasattr(request.user, 'issuer_profile'):
-        messages.error(request, 'Debes tener un perfil de emisor para ver destinatarios.')
+        messages.error(request, gettext('You must have an issuer profile to view recipients.'))
         return redirect('home')
     
     certificates = Certificate.objects.filter(
@@ -485,7 +834,7 @@ def issuer_related_recipients(request):
     recipients_list = list(recipients_dict.values())
     
     context = {
-        'page_title': 'Destinatarios Relacionados',
+        'page_title': gettext('Related Recipients'),
         'recipients': recipients_list,
         'search_query': search_query,
         'total_recipients': len(recipients_list)
@@ -499,7 +848,7 @@ def recipient_certificate_relation(request):
     user = request.user
     
     if not hasattr(user, 'recipient_profile'):
-        messages.error(request, 'Necesitas completar tu perfil primero.')
+        messages.error(request, gettext('You need to complete your profile first.'))
         return redirect('profile_completion')
     
     recipient_profile = user.recipient_profile
@@ -549,16 +898,17 @@ def recipient_certificate_relation(request):
                 
                 messages.success(
                     request,
-                    f'{len(selected_cert_ids)} certificado(s) vinculado(s) exitosamente.'
+                    gettext('%(count)s certificate(s) linked successfully.')
+                    % {'count': len(selected_cert_ids)}
                 )
                 return redirect('recipient_certificate_list')
                 
         except Exception as e:
-            messages.error(request, f'Error al vincular certificados: {str(e)}')
+            messages.error(request, gettext('Error linking certificates: %(error)s') % {'error': str(e)})
             return redirect('recipient_certificate_relation')
     
     context = {
-        'page_title': 'Vincular Certificados',
+        'page_title': gettext('Link Certificates'),
         'certificates': unlinked_certificates,
         'all_countries': Country.objects.all().order_by('name'),
     }
@@ -572,7 +922,7 @@ def issuer_certificate_detail(request, certificate_id):
     certificate = get_object_or_404(Certificate, id=certificate_id)
     
     if not hasattr(request.user, 'issuer_profile'):
-        messages.error(request, 'Debes tener un perfil de emisor.')
+        messages.error(request, gettext('You must have an issuer profile.'))
         return redirect('issuer_dashboard')
     
     is_issuer = CertificateIssuerRel.objects.filter(
@@ -581,7 +931,7 @@ def issuer_certificate_detail(request, certificate_id):
     ).exists()
     
     if not is_issuer:
-        messages.error(request, 'No tienes permiso para ver este certificado.')
+        messages.error(request, gettext('You do not have permission to view this certificate.'))
         return redirect('issuer_certificate_list')
     
     issuer_rels = certificate.issuer_relationships.select_related('issuer__issuer_profile').all()
@@ -599,8 +949,15 @@ def issuer_certificate_detail(request, certificate_id):
     
     is_pending_payment = certificate.status and certificate.status.name == 'Pending Payment'
     
+    open_badge = None
+    try:
+        from openbadges.models import OpenBadgeAssertion
+        open_badge = OpenBadgeAssertion.objects.filter(certificate=certificate).first()
+    except Exception:
+        open_badge = None
+
     context = {
-        'page_title': f'Certificado #{certificate.id} - Vista Emisor',
+        'page_title': gettext('Certificate #%(id)s - Issuer View') % {'id': certificate.id},
         'certificate': certificate,
         'issuers': issuers,
         'renewals': renewals,
@@ -608,8 +965,10 @@ def issuer_certificate_detail(request, certificate_id):
         'diploma_mime_type': diploma_mime_type,
         'diploma_extension': diploma_extension,
         'is_pending_payment': is_pending_payment,
+        'open_badge': open_badge,
+        'open_badge_active': bool(open_badge and not open_badge.revoked),
     }
-    
+
     return render(request, 'certificates/issuer_certificate_detail.html', context)
 
 
@@ -618,16 +977,21 @@ def recipient_certificate_detail(request, certificate_id):
     certificate = get_object_or_404(Certificate, id=certificate_id)
     
     if not hasattr(request.user, 'recipient_profile'):
-        messages.error(request, 'Debes tener un perfil de receptor.')
+        messages.error(request, gettext('You must have a recipient profile.'))
         return redirect('home')
     
     if certificate.recipient != request.user:
-        messages.error(request, 'No tienes permiso para ver este certificado.')
+        messages.error(request, gettext('You do not have permission to view this certificate.'))
         return redirect('recipient_certificate_list')
-    
+
+    # An unlinked certificate disappears from the recipient's dashboard; block direct-URL access too.
+    if certificate.unlinked_certificate:
+        messages.error(request, gettext('This certificate is no longer available.'))
+        return redirect('recipient_certificate_list')
+
     active_status = CertificateStatus.objects.filter(name='Active').first()
     if certificate.status != active_status:
-        messages.error(request, 'Este certificado aún no ha sido emitido o no está activo.')
+        messages.error(request, gettext('This certificate has not yet been issued or is not active.'))
         return redirect('recipient_certificate_list')
     
     issuer_rels = certificate.issuer_relationships.select_related('issuer__issuer_profile').all()
@@ -671,8 +1035,17 @@ def recipient_certificate_detail(request, certificate_id):
         diploma_extension = os.path.splitext(certificate.diploma_file.name)[1].lower()
         diploma_mime_type = mimetypes.guess_type(certificate.diploma_file.name)[0]
     
+    # Open Badges: surface the signed badge (if one was generated) so the recipient can
+    # download / verify / share it.
+    open_badge = None
+    try:
+        from openbadges.models import OpenBadgeAssertion
+        open_badge = OpenBadgeAssertion.objects.filter(certificate=certificate).first()
+    except Exception:
+        open_badge = None
+
     context = {
-        'page_title': f'Mi Certificado - {certificate.course_name}',
+        'page_title': gettext('My Certificate - %(course)s') % {'course': certificate.course_name},
         'certificate': certificate,
         'issuers': issuers,
         'renewals': renewals,
@@ -680,8 +1053,10 @@ def recipient_certificate_detail(request, certificate_id):
         'linkedin_url': linkedin_url,
         'diploma_mime_type': diploma_mime_type,
         'diploma_extension': diploma_extension,
+        'open_badge': open_badge,
+        'open_badge_active': bool(open_badge and not open_badge.revoked),
     }
-    
+
     return render(request, 'certificates/recipient_certificate_detail.html', context)
 
 
@@ -690,7 +1065,7 @@ def public_certificate_detail(request, certificate_id):
     
     if certificate.unlinked_certificate:
         context = {
-            'page_title': 'Certificado No Disponible',
+            'page_title': gettext('Certificate Not Available'),
             'certificate': certificate,
             'view_type': 'public',
             'is_unlinked': True,
@@ -700,7 +1075,7 @@ def public_certificate_detail(request, certificate_id):
     active_status = CertificateStatus.objects.filter(name='Active').first()
     if certificate.status != active_status:
         context = {
-            'page_title': 'Certificado No Disponible',
+            'page_title': gettext('Certificate Not Available'),
             'certificate': certificate,
             'view_type': 'public',
             'is_unlinked': True,
@@ -710,23 +1085,42 @@ def public_certificate_detail(request, certificate_id):
     
     issuer_rels = certificate.issuer_relationships.select_related('issuer__issuer_profile').all()
     issuers = [rel.issuer for rel in issuer_rels]
-    
+
     diploma_mime_type = None
     diploma_extension = None
     if certificate.diploma_file:
         diploma_extension = os.path.splitext(certificate.diploma_file.name)[1].lower()
         diploma_mime_type = mimetypes.guess_type(certificate.diploma_file.name)[0]
-    
+
+    # Official validity institutions (only relevant when course.official_validity = True)
+    validity_institutions = []
+    if certificate.course and certificate.course.official_validity:
+        validity_institutions = list(
+            certificate.course.validity_institutions.select_related(
+                'official_validity_institution'
+            ).all()
+        )
+
+    open_badge = None
+    try:
+        from openbadges.models import OpenBadgeAssertion
+        open_badge = OpenBadgeAssertion.objects.filter(certificate=certificate).first()
+    except Exception:
+        open_badge = None
+
     context = {
-        'page_title': f'Certificado - {certificate.course_name}',
+        'page_title': gettext('Certificate - %(course)s') % {'course': certificate.course_name},
         'certificate': certificate,
         'issuers': issuers,
         'view_type': 'public',
         'is_unlinked': False,
         'diploma_mime_type': diploma_mime_type,
         'diploma_extension': diploma_extension,
+        'validity_institutions': validity_institutions,
+        'open_badge': open_badge,
+        'open_badge_active': bool(open_badge and not open_badge.revoked),
     }
-    
+
     return render(request, 'certificates/public_certificate_detail.html', context)
 
 
@@ -748,15 +1142,15 @@ def download_diploma(request, certificate_id):
         is_recipient = certificate.recipient == request.user
     
     if not (is_issuer or is_recipient):
-        raise Http404("No tienes permiso para descargar este diploma.")
+        raise Http404(gettext("You do not have permission to download this diploma."))
     
     if is_recipient and not is_issuer:
         active_status = CertificateStatus.objects.filter(name='Active').first()
         if certificate.status != active_status:
-            raise Http404("Este certificado aún no ha sido emitido.")
+            raise Http404(gettext("This certificate has not yet been issued."))
     
     if not certificate.diploma_file:
-        raise Http404("Este certificado no tiene un diploma adjunto.")
+        raise Http404(gettext("This certificate does not have an attached diploma."))
     
     response = FileResponse(certificate.diploma_file.open('rb'))
     response['Content-Type'] = mimetypes.guess_type(certificate.diploma_file.name)[0] or 'application/octet-stream'
@@ -792,7 +1186,7 @@ def parse_date_flexible(date_str):
 def issuer_certificate_create_bulk(request, course_id=None):
     """Vista para emisión de certificados en volumen"""
     if not hasattr(request.user, 'issuer_profile'):
-        messages.error(request, 'Debes tener un perfil de emisor para crear certificados.')
+        messages.error(request, gettext('You must have an issuer profile to create certificates.'))
         return redirect('issuer_certificate_list')
     
     issuer_profile = request.user.issuer_profile
@@ -805,7 +1199,7 @@ def issuer_certificate_create_bulk(request, course_id=None):
         selected_course = get_object_or_404(Course, id=course_id, issuer_profile=issuer_profile)
     
     context = {
-        'page_title': 'Emisión en Volumen',
+        'page_title': gettext('Bulk Issuance'),
         'user_courses': user_courses,
         'selected_course': selected_course,
         'all_countries': all_countries,
@@ -823,11 +1217,11 @@ def issuer_certificate_create_bulk(request, course_id=None):
         uploaded_file = request.FILES.get('bulk_file')
         
         if not course_pk:
-            messages.error(request, 'Debes seleccionar un curso.')
+            messages.error(request, gettext('You must select a course.'))
             return render(request, 'certificates/issuer_certificate_create_bulk.html', context)
-        
+
         if not uploaded_file:
-            messages.error(request, 'Debes subir un archivo CSV o Excel.')
+            messages.error(request, gettext('You must upload a CSV or Excel file.'))
             return render(request, 'certificates/issuer_certificate_create_bulk.html', context)
         
         course = get_object_or_404(Course, id=course_pk, issuer_profile=issuer_profile)
@@ -841,7 +1235,7 @@ def issuer_certificate_create_bulk(request, course_id=None):
             elif file_extension in ['.xlsx', '.xls']:
                 df = pd.read_excel(uploaded_file, dtype=str)
             else:
-                messages.error(request, 'Formato de archivo no válido. Solo CSV y Excel.')
+                messages.error(request, gettext('Invalid file format. Only CSV and Excel.'))
                 return render(request, 'certificates/issuer_certificate_create_bulk.html', context)
             
             # Validar columnas requeridas
@@ -858,14 +1252,14 @@ def issuer_certificate_create_bulk(request, course_id=None):
             missing_columns = [col for col in required_columns if col not in df.columns]
             if missing_columns:
                 messages.error(
-                    request, 
-                    f'Faltan columnas requeridas: {", ".join(missing_columns)}. '
-                    f'Descarga la plantilla para ver el formato correcto.'
+                    request,
+                    gettext('Missing required columns: %(columns)s. Download the template to see the correct format.')
+                    % {'columns': ", ".join(missing_columns)}
                 )
                 return render(request, 'certificates/issuer_certificate_create_bulk.html', context)
             
             if df.empty:
-                messages.error(request, 'El archivo está vacío.')
+                messages.error(request, gettext('The file is empty.'))
                 return render(request, 'certificates/issuer_certificate_create_bulk.html', context)
             
             df = df.fillna('')
@@ -888,7 +1282,8 @@ def issuer_certificate_create_bulk(request, course_id=None):
             if invalid_rows:
                 messages.error(
                     request,
-                    f'Emails inválidos en las filas: {", ".join(map(str, invalid_rows))}'
+                    gettext('Invalid emails in rows: %(rows)s')
+                    % {'rows': ", ".join(map(str, invalid_rows))}
                 )
                 return render(request, 'certificates/issuer_certificate_create_bulk.html', context)
             
@@ -905,11 +1300,12 @@ def issuer_certificate_create_bulk(request, course_id=None):
             
             messages.success(
                 request,
-                f'Archivo procesado exitosamente. {len(recipients_data)} certificados listos para emitir.'
+                gettext('File processed successfully. %(count)s certificates ready to issue.')
+                % {'count': len(recipients_data)}
             )
             
         except Exception as e:
-            messages.error(request, f'Error al procesar el archivo: {str(e)}')
+            messages.error(request, gettext('Error processing the file: %(error)s') % {'error': str(e)})
             return render(request, 'certificates/issuer_certificate_create_bulk.html', context)
     
     return render(request, 'certificates/issuer_certificate_create_bulk.html', context)
@@ -921,7 +1317,7 @@ def process_bulk_certificates(request, issuer_profile):
     course_id = request.session.get('bulk_course_id')
     
     if not recipients_data or not course_id:
-        messages.error(request, 'Datos de sesión perdidos. Por favor intenta nuevamente.')
+        messages.error(request, gettext('Session data lost. Please try again.'))
         return redirect('issuer_certificate_create_bulk')
     
     course = get_object_or_404(Course, id=course_id, issuer_profile=issuer_profile)
@@ -944,7 +1340,7 @@ def process_bulk_certificates(request, issuer_profile):
             if not pending_status:
                 pending_status = CertificateStatus.objects.create(name='Pending Payment')
             
-            regular_cert_type = CertificateType.objects.filter(slug='regular').first()
+            regular_cert_type = CertificateType.objects.filter(slug='regular-certificate').first()
             
             cart, _ = Cart.objects.get_or_create(
                 user=request.user,
@@ -981,9 +1377,9 @@ def process_bulk_certificates(request, issuer_profile):
                 # Validar tamaño del diploma
                 if diploma_file and diploma_file.size > 4 * 1024 * 1024:
                     messages.warning(
-                        request, 
-                        f'El diploma para {recipient["recipient_first_name"]} {recipient["recipient_last_name"]} '
-                        f'supera los 4 MB y no será incluido.'
+                        request,
+                        gettext('The diploma for %(first_name)s %(last_name)s exceeds 4 MB and will not be included.')
+                        % {'first_name': recipient["recipient_first_name"], 'last_name': recipient["recipient_last_name"]}
                     )
                     diploma_file = None
                 
@@ -1033,13 +1429,14 @@ def process_bulk_certificates(request, issuer_profile):
             
             messages.success(
                 request,
-                f'¡{len(created_certificates)} certificados creados exitosamente y agregados al carrito!'
+                gettext('%(count)s certificates created successfully and added to the cart!')
+                % {'count': len(created_certificates)}
             )
             
             return redirect('cart')
             
     except Exception as e:
-        messages.error(request, f'Error al crear certificados: {str(e)}')
+        messages.error(request, gettext('Error creating certificates: %(error)s') % {'error': str(e)})
         return redirect('issuer_certificate_create_bulk')
 
 

@@ -1,0 +1,55 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Platform Settings — Kertif Management" %}{% endblock %}
+{% block topbar_title %}{% trans "Platform Settings" %}{% endblock %}
+{% block breadcrumb %}<i class="bi bi-chevron-right" style="font-size:10px;"></i> {% trans "Settings" %}{% endblock %}
+{% block content %}
+<div class="super-gate" style="margin-bottom:20px;">
+  <div class="super-gate-header">
+    <i class="bi bi-shield-lock"></i>
+    <div>
+      <div class="super-gate-title">{% trans "Superuser Access — Platform Configuration" %}</div>
+      <div class="super-gate-sub">{% trans "Live read of Django runtime settings. Edit .env to change values, then restart the server." %}</div>
+    </div>
+    <a href="{% url 'management_env_editor' %}" class="btn btn-ghost btn-sm" style="margin-left:auto;"><i class="bi bi-terminal"></i> {% trans ".env Editor" %}</a>
+  </div>
+</div>
+<div class="detail-grid" style="margin-bottom:20px;">
+  <div class="card">
+    <div class="card-header"><i class="bi bi-toggles" style="color:var(--accent);"></i><div class="card-title">{% trans "Core Config" %}</div></div>
+    <div class="card-body">
+      {% for key, value in safe_settings.items %}
+        {% if key not in "INSTALLED_APPS,MIDDLEWARE" %}
+        <div class="detail-row">
+          <span class="detail-label">{{ key }}</span>
+          <span class="detail-value">
+            {% if value == True %}<span class="badge green">True</span>
+            {% elif value == False %}<span class="badge red">False</span>
+            {% elif value|stringformat:"s" == "[]" %}<span style="color:var(--text-muted);">[ ]</span>
+            {% else %}<code>{{ value }}</code>{% endif %}
+          </span>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px;">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-grid-3x3-gap" style="color:var(--purple);"></i><div class="card-title">{% trans "Installed Apps" %}</div></div>
+      <div class="card-body">
+        {% for app in safe_settings.INSTALLED_APPS %}
+        <div style="padding:4px 0;font-family:var(--mono);font-size:12px;border-bottom:1px solid var(--border);color:{% if 'django' in app %}var(--text-muted){% else %}var(--accent){% endif %};">{{ app }}</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="bi bi-layers" style="color:var(--teal);"></i><div class="card-title">{% trans "Middleware Stack" %}</div></div>
+      <div class="card-body">
+        {% for mw in safe_settings.MIDDLEWARE %}
+        <div style="padding:4px 0;font-family:var(--mono);font-size:11px;border-bottom:1px solid var(--border);color:{% if 'django' in mw %}var(--text-muted){% else %}var(--accent){% endif %};">{{ mw }}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,379 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Dashboard — Kertif Management" %}{% endblock %}
+{% block topbar_title %}{% trans "Platform Dashboard" %}{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div class="section-header-icon"><i class="bi bi-grid-1x2"></i></div>
+  <div>
+    <h1>{% trans "Platform Dashboard" %}</h1>
+    <p>{% trans "Real-time overview of all platform activity and metrics." %}</p>
+  </div>
+</div>
+
+<!-- ── KPI Row 1: Users ── -->
+<div class="stats-grid" style="margin-bottom:16px;">
+
+  <div class="stat-card" style="--accent-color:var(--accent);--icon-bg:var(--accent-lo);--icon-color:var(--accent);">
+    <div class="stat-icon"><i class="bi bi-building"></i></div>
+    <div class="stat-value">{{ total_issuers }}</div>
+    <div class="stat-label">{% trans "Total Issuers" %}</div>
+    <div class="stat-delta up"><i class="bi bi-arrow-up-short"></i> {% blocktrans with n=new_issuers_30d %}{{ n }} new in 30 days{% endblocktrans %}</div>
+  </div>
+
+  <div class="stat-card" style="--accent-color:var(--green);--icon-bg:var(--green-lo);--icon-color:var(--green);">
+    <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+    <div class="stat-value">{{ active_issuers }}</div>
+    <div class="stat-label">{% trans "Active Issuers" %}</div>
+    <div class="stat-delta {% if issuer_activation_rate > 50 %}up{% else %}neutral{% endif %}">
+      <i class="bi bi-percent"></i> {% blocktrans with rate=issuer_activation_rate %}{{ rate }}% activation rate{% endblocktrans %}
+    </div>
+  </div>
+
+  <div class="stat-card" style="--accent-color:var(--amber);--icon-bg:var(--amber-lo);--icon-color:var(--amber);">
+    <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+    <div class="stat-value">{{ pending_issuers }}</div>
+    <div class="stat-label">{% trans "Pending Activation" %}</div>
+    <div class="stat-delta neutral">{% trans "Completed profile, unpaid" %}</div>
+  </div>
+
+  <div class="stat-card" style="--accent-color:var(--teal);--icon-bg:var(--teal-lo);--icon-color:var(--teal);">
+    <div class="stat-icon"><i class="bi bi-people"></i></div>
+    <div class="stat-value">{{ total_recipients }}</div>
+    <div class="stat-label">{% trans "Total Recipients" %}</div>
+    <div class="stat-delta up"><i class="bi bi-arrow-up-short"></i> {% blocktrans with n=new_recipients_30d %}{{ n }} new in 30 days{% endblocktrans %}</div>
+  </div>
+
+</div>
+
+<!-- ── KPI Row 2: Operations ── -->
+<div class="stats-grid" style="margin-bottom:24px;">
+
+  <div class="stat-card" style="--accent-color:var(--purple);--icon-bg:var(--purple-lo);--icon-color:var(--purple);">
+    <div class="stat-icon"><i class="bi bi-award"></i></div>
+    <div class="stat-value">{{ total_certificates }}</div>
+    <div class="stat-label">{% trans "Total Certificates" %}</div>
+    <div class="stat-delta up"><i class="bi bi-arrow-up-short"></i> {% blocktrans with n=new_certificates_30d %}{{ n }} in 30 days{% endblocktrans %}</div>
+  </div>
+
+  <div class="stat-card" style="--accent-color:var(--green);--icon-bg:var(--green-lo);--icon-color:var(--green);">
+    <div class="stat-icon"><i class="bi bi-patch-check"></i></div>
+    <div class="stat-value">{{ active_certificates }}</div>
+    <div class="stat-label">{% trans "Active Certificates" %}</div>
+    <div class="stat-delta neutral">{% blocktrans with n=pending_certificates %}{{ n }} pending payment{% endblocktrans %}</div>
+  </div>
+
+  <div class="stat-card" style="--accent-color:var(--green);--icon-bg:var(--green-lo);--icon-color:var(--green);">
+    <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
+    <div class="stat-value">${{ total_revenue|floatformat:0 }}</div>
+    <div class="stat-label">{% trans "Total Revenue (MXN)" %}</div>
+    <div class="stat-delta up"><i class="bi bi-arrow-up-short"></i> {% blocktrans with amt=revenue_30d|floatformat:0 %}${{ amt }} in 30 days{% endblocktrans %}</div>
+  </div>
+
+  <div class="stat-card" style="--accent-color:var(--amber);--icon-bg:var(--amber-lo);--icon-color:var(--amber);">
+    <div class="stat-icon"><i class="bi bi-patch-check"></i></div>
+    <div class="stat-value">{{ pending_verifications }}</div>
+    <div class="stat-label">{% trans "Pending Verifications" %}</div>
+    <div class="stat-delta neutral">{% blocktrans with n=verified_issuers %}{{ n }} verified total{% endblocktrans %}</div>
+  </div>
+
+</div>
+
+<!-- ── Charts Row ── -->
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px;">
+
+  <div class="card">
+    <div class="card-header">
+      <i class="bi bi-bar-chart" style="color:var(--accent);"></i>
+      <div>
+        <div class="card-title">{% trans "Revenue & Certificates (last 6 months)" %}</div>
+        <div class="card-subtitle">{% trans "Monthly approved revenue in MXN and certificates issued" %}</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-container" style="height:220px;">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <i class="bi bi-people" style="color:var(--teal);"></i>
+      <div>
+        <div class="card-title">{% trans "New Users / Month" %}</div>
+        <div class="card-subtitle">{% trans "Last 6 months" %}</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="chart-container" style="height:220px;">
+        <canvas id="usersChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Bottom Tables ── -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+
+  <!-- Top issuers -->
+  <div class="card">
+    <div class="card-header">
+      <i class="bi bi-trophy" style="color:var(--amber);"></i>
+      <div class="card-title">{% trans "Top Issuers by Certificates" %}</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>{% trans "Issuer" %}</th>
+            <th>{% trans "Status" %}</th>
+            <th>{% trans "Certificates" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for issuer in top_issuers %}
+          <tr onclick="window.location='{% url 'management_issuer_detail' issuer.id %}'" style="cursor:pointer;">
+            <td style="color:var(--text-muted);font-weight:700;">{{ forloop.counter }}</td>
+            <td>
+              <div style="font-weight:600;">{{ issuer.name }}</div>
+              <div style="font-size:11px;color:var(--text-muted);">{{ issuer.email }}</div>
+            </td>
+            <td>
+              {% if issuer.is_active %}<span class="badge green">{% trans "Active" %}</span>
+              {% else %}<span class="badge amber">{% trans "Inactive" %}</span>{% endif %}
+            </td>
+            <td style="font-weight:700;color:var(--accent);">{{ issuer.cert_count }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px;">{% trans "No issuers yet" %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div style="padding:12px 20px;border-top:1px solid var(--border);">
+      <a href="{% url 'management_issuer_list' %}?sort=-cert_count" style="font-size:12px;color:var(--accent);text-decoration:none;">
+        {% trans "View all issuers" %} <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- Pending verifications -->
+  <div class="card">
+    <div class="card-header">
+      <i class="bi bi-patch-exclamation" style="color:var(--red);"></i>
+      <div class="card-title">{% trans "Pending Verifications" %}</div>
+      {% if pending_verifications %}<span class="badge red">{{ pending_verifications }}</span>{% endif %}
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>{% trans "Issuer" %}</th><th>{% trans "Wants KYC" %}</th><th>{% trans "Submitted" %}</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for v in latest_verifications %}
+          <tr>
+            <td>
+              <div style="font-weight:600;">{{ v.issuer_profile.name }}</div>
+              <div style="font-size:11px;color:var(--text-muted);">{{ v.full_name }}</div>
+            </td>
+            <td>
+              {% if v.wants_verification %}<span class="badge purple">KYC</span>
+              {% else %}<span class="badge gray">{% trans "Simple" %}</span>{% endif %}
+            </td>
+            <td style="font-size:11px;color:var(--text-muted);">{{ v.creation_date|date:"d M Y" }}</td>
+            <td><a href="{% url 'management_verification_detail' v.id %}" class="btn btn-amber btn-sm">{% trans "Review" %}</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px;">
+            <i class="bi bi-check-circle" style="font-size:24px;display:block;margin-bottom:8px;color:var(--green);"></i>
+            {% trans "No pending verifications" %}
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div style="padding:12px 20px;border-top:1px solid var(--border);">
+      <a href="{% url 'management_verification_list' %}?status=pending" style="font-size:12px;color:var(--accent);text-decoration:none;">
+        {% trans "View all verifications" %} <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- Recent payments -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-header">
+    <i class="bi bi-credit-card" style="color:var(--green);"></i>
+    <div class="card-title">{% trans "Recent Payments" %}</div>
+    <a href="{% url 'management_payment_list' %}" class="btn btn-ghost btn-sm" style="margin-left:auto;">{% trans "View all" %}</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>{% trans "User" %}</th><th>{% trans "Issuer" %}</th><th>{% trans "Amount" %}</th><th>{% trans "Includes Activation" %}</th><th>{% trans "Certs" %}</th><th>{% trans "Status" %}</th><th>{% trans "Date" %}</th></tr>
+      </thead>
+      <tbody>
+        {% for p in recent_payments %}
+        <tr onclick="window.location='{% url 'management_payment_detail' p.id %}'" style="cursor:pointer;">
+          <td style="font-family:var(--mono);font-size:11px;color:var(--text-muted);">#{{ p.id }}</td>
+          <td>{{ p.user.email }}</td>
+          <td>{{ p.issuer_profile.name|default:"—" }}</td>
+          <td style="font-weight:700;">${{ p.total }}</td>
+          <td>{% if p.includes_activation_fee %}<span class="badge purple">{% trans "Yes" %}</span>{% else %}<span class="badge gray">{% trans "No" %}</span>{% endif %}</td>
+          <td>{{ p.certificates_count }}</td>
+          <td>
+            {% if p.status.slug == 'approved' %}<span class="badge green">{% trans "Approved" %}</span>
+            {% elif p.status.slug == 'pending' %}<span class="badge amber">{% trans "Pending" %}</span>
+            {% elif p.status.slug == 'superseded' %}<span class="badge gray">{% trans "Superseded" %}</span>
+            {% elif p.status.slug == 'rejected' %}<span class="badge red">{% trans "Rejected" %}</span>
+            {% else %}<span class="badge gray">{{ p.status.name }}</span>{% endif %}
+          </td>
+          <td style="font-size:11px;color:var(--text-muted);">{{ p.created_date|date:"d M Y H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">{% trans "No payments yet" %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── Bottom row: Blog + Misc stats ── -->
+<div class="stats-grid">
+  <div class="stat-card" style="--accent-color:var(--teal);--icon-bg:var(--teal-lo);--icon-color:var(--teal);">
+    <div class="stat-icon"><i class="bi bi-journal-richtext"></i></div>
+    <div class="stat-value">{{ blog_posts }}</div>
+    <div class="stat-label">{% trans "Published Blog Posts" %}</div>
+    <div class="stat-delta neutral">{% blocktrans with n=pending_comments %}{{ n }} comments pending moderation{% endblocktrans %}</div>
+  </div>
+  <div class="stat-card" style="--accent-color:var(--accent);--icon-bg:var(--accent-lo);--icon-color:var(--accent);">
+    <div class="stat-icon"><i class="bi bi-chat-dots"></i></div>
+    <div class="stat-value">{{ total_contact_requests }}</div>
+    <div class="stat-label">{% trans "Contact Requests" %}</div>
+    <div class="stat-delta {% if unread_contact_requests > 0 %}up{% else %}neutral{% endif %}">
+      {% blocktrans with n=unread_contact_requests %}{{ n }} unread{% endblocktrans %}
+    </div>
+  </div>
+  <div class="stat-card" style="--accent-color:var(--purple);--icon-bg:var(--purple-lo);--icon-color:var(--purple);">
+    <div class="stat-icon"><i class="bi bi-book"></i></div>
+    <div class="stat-value">{{ total_courses }}</div>
+    <div class="stat-label">{% trans "Active Courses" %}</div>
+    <div class="stat-delta neutral">{% trans "Across all issuers" %}</div>
+  </div>
+  <div class="stat-card" style="--accent-color:var(--green);--icon-bg:var(--green-lo);--icon-color:var(--green);">
+    <div class="stat-icon"><i class="bi bi-receipt"></i></div>
+    <div class="stat-value">{{ total_payments }}</div>
+    <div class="stat-label">{% trans "Approved Payments" %}</div>
+    <div class="stat-delta neutral">{% blocktrans with n=pending_payments %}{{ n }} pending{% endblocktrans %}</div>
+  </div>
+  <div class="stat-card" style="--accent-color:var(--teal);--icon-bg:var(--teal-lo);--icon-color:var(--teal);">
+    <div class="stat-icon"><i class="bi bi-ticket-perforated"></i></div>
+    <div class="stat-value">{{ active_coupons_count }}</div>
+    <div class="stat-label">{% trans "Active Coupons" %}</div>
+    <div class="stat-delta neutral">{% blocktrans with n=public_coupons_count %}{{ n }} public{% endblocktrans %}</div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const revenueData = {{ revenue_by_month_json|safe }};
+const certsData   = {{ certs_by_month_json|safe }};
+const usersData   = {{ users_by_month_json|safe }};
+
+const chartDefaults = {
+  borderColor: 'rgba(255,255,255,0.1)',
+  color: '#7b82a0',
+};
+Chart.defaults.color = chartDefaults.color;
+Chart.defaults.borderColor = chartDefaults.borderColor;
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+// Revenue + Certs combined chart
+const revenueLabels = revenueData.map(d => d.month);
+const certsLabels   = certsData.map(d => d.month);
+const allLabels = [...new Set([...revenueLabels, ...certsLabels])].sort();
+
+const revenueMap = Object.fromEntries(revenueData.map(d => [d.month, d.total]));
+const certsMap   = Object.fromEntries(certsData.map(d => [d.month, d.count]));
+
+new Chart(document.getElementById('revenueChart'), {
+  data: {
+    labels: allLabels,
+    datasets: [
+      {
+        type: 'bar',
+        label: 'Revenue (MXN)',
+        data: allLabels.map(l => revenueMap[l] || 0),
+        backgroundColor: 'rgba(79,126,248,0.25)',
+        borderColor: '#4f7ef8',
+        borderWidth: 1,
+        yAxisID: 'y',
+        borderRadius: 4,
+      },
+      {
+        type: 'line',
+        label: 'Certificates',
+        data: allLabels.map(l => certsMap[l] || 0),
+        borderColor: '#22c55e',
+        backgroundColor: 'rgba(34,197,94,0.08)',
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: '#22c55e',
+        tension: 0.4,
+        fill: true,
+        yAxisID: 'y1',
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { position: 'top', labels: { boxWidth: 10, padding: 14 } } },
+    scales: {
+      y:  { position: 'left',  grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v => '$' + v.toLocaleString() } },
+      y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { stepSize: 1 } },
+      x:  { grid: { color: 'rgba(255,255,255,0.04)' } }
+    }
+  }
+});
+
+// Users chart
+const usersLabels = usersData.map(d => d.month);
+new Chart(document.getElementById('usersChart'), {
+  type: 'line',
+  data: {
+    labels: usersLabels,
+    datasets: [{
+      label: 'New Users',
+      data: usersData.map(d => d.count),
+      borderColor: '#14b8a6',
+      backgroundColor: 'rgba(20,184,166,0.12)',
+      borderWidth: 2,
+      pointRadius: 4,
+      pointBackgroundColor: '#14b8a6',
+      fill: true,
+      tension: 0.4,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { stepSize: 1 } },
+      x: { grid: { color: 'rgba(255,255,255,0.04)' } }
+    }
+  }
+});
+</script>
+{% endblock %}

@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 
 class Language(models.Model):
@@ -55,3 +56,38 @@ class PhoneNumber(models.Model):
     def get_country_code(self):
         """Returns just the country phone code"""
         return self.country.get_phone_code_display()
+
+
+class ContactRequest(models.Model):
+    REQUEST_TYPE_CHOICES = [
+        ('custom_pricing', 'Custom Pricing'),
+        ('general', 'General Inquiry'),
+        ('digitization', 'Certificate Digitization'),
+        ('other', 'Other'),
+    ]
+
+    name = models.CharField(max_length=255)
+    company = models.CharField(max_length=255, blank=True)
+    email = models.EmailField()
+    phone = models.CharField(max_length=30, blank=True)
+    request_type = models.CharField(
+        max_length=30, choices=REQUEST_TYPE_CHOICES, default='general'
+    )
+    message = models.TextField()
+    is_read = models.BooleanField(default=False)
+    read_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        verbose_name = "Contact Request"
+        verbose_name_plural = "Contact Requests"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.name} ({self.email}) — {self.get_request_type_display()}"
+
+    def mark_as_read(self):
+        if not self.is_read:
+            self.is_read = True
+            self.read_at = timezone.now()
+            self.save(update_fields=["is_read", "read_at"])

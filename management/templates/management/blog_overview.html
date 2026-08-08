@@ -1,0 +1,94 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Blog — Kertif Management" %}{% endblock %}
+{% block topbar_title %}{% trans "Blog Overview" %}{% endblock %}
+{% block breadcrumb %}<i class="bi bi-chevron-right" style="font-size:10px;"></i> {% trans "Blog" %}{% endblock %}
+{% block content %}
+<div class="section-header">
+  <div class="section-header-icon" style="background:var(--teal-lo);color:var(--teal);"><i class="bi bi-journal-richtext"></i></div>
+  <div><h1>{% trans "Blog Overview" %}</h1><p>{% trans "Posts and comment moderation." %}</p></div>
+</div>
+<div class="stats-grid" style="margin-bottom:20px;">
+  <div class="stat-card" style="--accent-color:var(--teal);--icon-bg:var(--teal-lo);--icon-color:var(--teal);">
+    <div class="stat-icon"><i class="bi bi-file-text"></i></div>
+    <div class="stat-value">{{ page_obj.paginator.count }}</div>
+    <div class="stat-label">{% trans "Total Posts (filtered)" %}</div>
+  </div>
+  <div class="stat-card" style="--accent-color:var(--amber);--icon-bg:var(--amber-lo);--icon-color:var(--amber);">
+    <div class="stat-icon"><i class="bi bi-chat-dots"></i></div>
+    <div class="stat-value">{{ pending_comments|length }}</div>
+    <div class="stat-label">{% trans "Comments Pending Moderation" %}</div>
+  </div>
+  <div class="stat-card" style="--accent-color:var(--accent);--icon-bg:var(--accent-lo);--icon-color:var(--accent);">
+    <div class="stat-icon"><i class="bi bi-eye"></i></div>
+    <div class="stat-value">{{ page_obj.paginator.count }}</div>
+    <div class="stat-label">{% trans "Posts in view" %}</div>
+  </div>
+</div>
+<form method="get">
+<div class="filters-bar">
+  <select class="filter-select" name="status" onchange="this.form.submit()">
+    <option value="">{% trans "All statuses" %}</option>
+    <option value="published" {% if status_filter == 'published' %}selected{% endif %}>{% trans "Published" %}</option>
+    <option value="draft"     {% if status_filter == 'draft' %}selected{% endif %}>{% trans "Draft" %}</option>
+    <option value="archived"  {% if status_filter == 'archived' %}selected{% endif %}>{% trans "Archived" %}</option>
+  </select>
+  <a href="{% url 'management_blog_overview' %}" class="btn btn-ghost btn-sm">{% trans "Clear" %}</a>
+</div>
+</form>
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header"><i class="bi bi-file-text" style="color:var(--teal);"></i><div class="card-title">{% trans "Posts" %}</div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>{% trans "Title" %}</th><th>{% trans "Category" %}</th><th>{% trans "Status" %}</th><th>{% trans "Views" %}</th><th>{% trans "Comments" %}</th><th>{% trans "Published" %}</th></tr></thead>
+      <tbody>
+        {% for post in page_obj %}
+        <tr>
+          <td style="font-weight:600;">{{ post.title|truncatechars:45 }}</td>
+          <td style="font-size:11px;color:var(--text-muted);">{{ post.category|default:"—" }}</td>
+          <td>
+            {% if post.status == 'published' %}<span class="badge green">{% trans "Published" %}</span>
+            {% elif post.status == 'draft' %}<span class="badge amber">{% trans "Draft" %}</span>
+            {% else %}<span class="badge gray">{% trans "Archived" %}</span>{% endif %}
+            {% if post.is_featured %}<span class="badge teal" style="margin-left:4px;">{% trans "Featured" %}</span>{% endif %}
+          </td>
+          <td>{{ post.views_count }}</td>
+          <td><span style="color:var(--green);">{{ post.approved_comments }}</span> / <span style="color:var(--text-muted);">{{ post.total_comments }}</span></td>
+          <td style="font-size:11px;color:var(--text-muted);">{{ post.published_date|date:"d M Y"|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state"><i class="bi bi-journal"></i><p>{% trans "No posts found." %}</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}" class="page-link"><i class="bi bi-chevron-left"></i></a>{% endif %}
+    <span class="page-info">{% blocktrans with num=page_obj.number total=page_obj.paginator.num_pages %}Page {{ num }} of {{ total }}{% endblocktrans %}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}" class="page-link"><i class="bi bi-chevron-right"></i></a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% if pending_comments %}
+<div class="card">
+  <div class="card-header"><i class="bi bi-chat-square-dots" style="color:var(--amber);"></i><div class="card-title">{% blocktrans with count=pending_comments|length %}Pending Comments ({{ count }}){% endblocktrans %}</div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>{% trans "Post" %}</th><th>{% trans "Author" %}</th><th>{% trans "Comment" %}</th><th>{% trans "Date" %}</th><th>{% trans "Action" %}</th></tr></thead>
+      <tbody>
+        {% for c in pending_comments %}
+        <tr>
+          <td style="font-size:11px;">{{ c.post.title|truncatechars:30 }}</td>
+          <td><div style="font-weight:600;">{{ c.name }}</div><div style="font-size:11px;color:var(--text-muted);">{{ c.email }}</div></td>
+          <td style="font-size:12px;color:var(--text-muted);">{{ c.content|truncatechars:60 }}</td>
+          <td style="font-size:11px;color:var(--text-muted);">{{ c.created_at|date:"d M Y" }}</td>
+          <td><a href="/admin/blog/postcomment/{{ c.id }}/change/" class="btn btn-ghost btn-sm" target="_blank">{% trans "Moderate" %}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

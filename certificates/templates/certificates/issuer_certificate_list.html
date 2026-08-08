@@ -1,4 +1,5 @@
 {% extends "base/issuer_base.html" %}
+{% load i18n %}
 
 {% block content %}
 
@@ -13,7 +14,7 @@
                             class="form-control"
                             name="search"
                             value="{{ search_query|default:'' }}"
-                            placeholder="Buscar por ID, nombre, curso..."
+                            placeholder="{% trans 'Search by ID, name, course...' %}"
                             aria-describedby="search-addon"
                         />
                         <span
@@ -28,48 +29,84 @@
             </div>
             <div class="col-12 col-md-6 text-md-end">
                 <a href="{% url 'issuer_certificate_create' %}" class="btn btn-primary">
-                    <i class="bi bi-plus-circle"></i> Nuevo Certificado
+                    <i class="bi bi-plus-circle"></i> {% trans "New Certificate" %}
                 </a>
             </div>
         </div>
     </div>
     <!-- /.card-header -->
-    
+
+    {% if open_badge_filter == 'missing' %}
+    <div class="card-body border-bottom bg-light" id="ob-bulk-toolbar">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="me-auto">
+          <i class="bi bi-patch-check-fill text-primary me-1"></i>
+          {% trans "Showing certificates without an Open Badge." %}
+          <a href="{% url 'issuer_certificate_list' %}" class="ms-2 small">{% trans "Clear filter" %}</a>
+        </span>
+        <button type="button" id="ob-select-all" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-check2-square me-1"></i>{% trans "Select all" %}
+        </button>
+        <button type="button" id="ob-activate-selected" class="btn btn-primary btn-sm">
+          <i class="bi bi-patch-check me-1"></i>{% trans "Activate Open Badges" %}
+        </button>
+        <span id="ob-bulk-status" class="small ms-1"></span>
+      </div>
+    </div>
+    {% endif %}
+
     <div class="card-body p-0">
         {% if certificates %}
         <table class="table table-bordered" role="table">
             <thead>
                 <tr>
-                    <th style="width: 20px" scope="col">Acciones</th>
-                    <th style="width: 20px" scope="col">ID</th>
-                    <th scope="col">Receptor</th>
-                    <th scope="col">Curso</th>
-                    <th style="width: 80px" scope="col">Fecha Emisión</th>
-                    <th style="width: 25px" scope="col">Estado</th>
+                    {% if open_badge_filter == 'missing' %}<th style="width: 20px" scope="col"><input type="checkbox" id="ob-check-all-head" aria-label="{% trans 'Select all' %}"></th>{% endif %}
+                    <th style="width: 20px" scope="col">{% trans "Actions" %}</th>
+                    <th style="width: 20px" scope="col">{% trans "ID" %}</th>
+                    <th scope="col">{% trans "Recipient" %}</th>
+                    <th scope="col">{% trans "Course" %}</th>
+                    <th style="width: 80px" scope="col">{% trans "Issue Date" %}</th>
+                    <th style="width: 25px" scope="col">{% trans "Status" %}</th>
                 </tr>
             </thead>
             <tbody>
                 {% for certificate in certificates %}
                 <tr class="align-middle">
+                    {% if open_badge_filter == 'missing' %}<td class="text-center"><input type="checkbox" class="ob-cert-check" value="{{ certificate.id }}" aria-label="{% trans 'Select certificate' %} #{{ certificate.id }}"></td>{% endif %}
                     <td class="text-center">
                         <div class="btn-group">
                             <button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="bi bi-three-dots-vertical"></i>
                             </button>
                             <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="{% url 'issuer_certificate_detail' certificate.id %}"><i class="bi bi-eye"></i> Ver</a></li>
-                                {% comment %} <li><a class="dropdown-item" href="#"><i class="bi bi-pencil"></i> Editar</a></li> {% endcomment %}
+                                <li><a class="dropdown-item" href="{% url 'issuer_certificate_detail' certificate.id %}"><i class="bi bi-eye"></i> {% trans "View" %}</a></li>
                                 <li><a class="dropdown-item" href="#" onclick="copyPublicLink('{% url 'public_certificate_detail' certificate.id %}'); return false;">
-                                    <i class="bi bi-share"></i> Compartir
+                                    <i class="bi bi-share"></i> {% trans "Share" %}
                                 </a></li>
+                                {% if certificate.recipient %}
+                                    {% if certificate.recipient.recipient_profile %}
+                                    <li><a class="dropdown-item text-primary" href="{% url 'public_recipient_profile' certificate.recipient.recipient_profile.id %}">
+                                        <i class="bi bi-person-badge"></i> {% trans "View recipient profile" %}
+                                    </a></li>
+                                    {% endif %}
+                                {% else %}
+                                <li>
+                                    <a class="dropdown-item text-info"
+                                       href="#"
+                                       data-bs-toggle="modal"
+                                       data-bs-target="#updateEmailModal{{ certificate.id }}">
+                                        <i class="bi bi-envelope-arrow-up"></i> {% trans "Update email address" %}
+                                    </a>
+                                </li>
+                                {% endif %}
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
-                                    <a 
-                                        class="dropdown-item text-danger" 
+                                    <a
+                                        class="dropdown-item text-danger"
                                         href="#"
-                                        data-bs-toggle="modal" 
+                                        data-bs-toggle="modal"
                                         data-bs-target="#unlinkModal{{ certificate.id }}">
-                                        <i class="bi bi-link-45deg"></i> Desvincular
+                                        <i class="bi bi-link-45deg"></i> {% trans "Unlink" %}
                                     </a>
                                 </li>
                             </ul>
@@ -78,18 +115,21 @@
                     <td><span class="badge bg-secondary">#{{ certificate.id }}</span></td>
                     <td>
                         {% if certificate.recipient and certificate.recipient.recipient_profile %}
+                            <i class="bi bi-person-check-fill text-success me-1" title="{% trans 'Linked to an account' %}"></i>
                             <strong>{{ certificate.recipient.recipient_profile.name }} {{ certificate.recipient.recipient_profile.last_name }}</strong><br>
                             <small class="text-muted">{{ certificate.recipient_email }}</small>
                         {% elif certificate.recipient %}
+                            <i class="bi bi-person-check-fill text-success me-1" title="{% trans 'Linked to an account' %}"></i>
                             <strong>{{ certificate.recipient.first_name }} {{ certificate.recipient.last_name }}</strong><br>
                             <small class="text-muted">{{ certificate.recipient_email }}</small>
                         {% else %}
+                            <i class="bi bi-person-dash text-warning me-1" title="{% trans 'Not linked to any account' %}"></i>
                             <strong>{{ certificate.recipient_email }}</strong><br>
-                            <small class="text-muted">Sin usuario vinculado</small>
+                            <small class="text-warning">{% trans "No linked account" %}</small>
                         {% endif %}
                     </td>
                     <td>
-                        <strong>{{ certificate.course_name }}</strong>
+                        <strong>{{ certificate.course_name }}</strong>{% include 'certificates/_open_badge_mini.html' with certificate=certificate %}
                         {% if certificate.course %}
                             <br><small class="text-muted">{{ certificate.course.duration }} {{ certificate.course.duration_units.unit_abbreviation }}</small>
                         {% endif %}
@@ -98,7 +138,7 @@
                         {% if certificate.issue_date %}
                             {{ certificate.issue_date|date:"d/m/Y" }}
                         {% else %}
-                            <span class="text-muted">No especificada</span>
+                            <span class="text-muted">{% trans "Not specified" %}</span>
                         {% endif %}
                     </td>
                     <td class="text-center">
@@ -109,14 +149,69 @@
                         {% endif %}
                     </td>
                 </tr>
-                
-                <!-- Modal para desvincular certificado -->
+
+                <!-- Modal to update email (only if not linked) -->
+                {% if not certificate.recipient %}
+                <div class="modal fade" id="updateEmailModal{{ certificate.id }}" tabindex="-1"
+                     aria-labelledby="updateEmailModalLabel{{ certificate.id }}" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header bg-info text-white">
+                                <h5 class="modal-title" id="updateEmailModalLabel{{ certificate.id }}">
+                                    <i class="bi bi-envelope-arrow-up me-2"></i>{% trans "Update recipient email" %}
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form method="post" action="{% url 'issuer_update_recipient_email' certificate.id %}">
+                                {% csrf_token %}
+                                <div class="modal-body">
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-info-circle me-2"></i>
+                                        {% trans "This certificate has not yet been linked by any user. You can correct the recipient's email address." %}
+                                    </div>
+                                    <p class="mb-3">
+                                        <strong>{% trans "Certificate:" %}</strong> #{{ certificate.id }} — {{ certificate.course_name }}<br>
+                                        <strong>{% trans "Current email:" %}</strong> {{ certificate.recipient_email }}
+                                    </p>
+                                    <div class="mb-3">
+                                        <label for="newEmail{{ certificate.id }}" class="form-label fw-semibold">
+                                            {% trans "New email address" %} <span class="text-danger">*</span>
+                                        </label>
+                                        <input
+                                            type="email"
+                                            class="form-control"
+                                            id="newEmail{{ certificate.id }}"
+                                            name="new_email"
+                                            placeholder="{% trans 'email@example.com' %}"
+                                            required
+                                        >
+                                        <div class="form-text">
+                                            {% trans "The user registered with this email address on Kertif will receive the certificate notification the next time the system sends notifications." %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                        <i class="bi bi-x-circle me-1"></i>{% trans "Cancel" %}
+                                    </button>
+                                    <button type="submit" class="btn btn-info text-white">
+                                        <i class="bi bi-check-circle me-1"></i>{% trans "Save change" %}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                <!-- End Modal update email -->
+
+                <!-- Modal to unlink certificate -->
                 <div class="modal fade" id="unlinkModal{{ certificate.id }}" tabindex="-1" aria-labelledby="unlinkModalLabel{{ certificate.id }}" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header bg-danger text-white">
                                 <h5 class="modal-title" id="unlinkModalLabel{{ certificate.id }}">
-                                    <i class="bi bi-exclamation-triangle-fill"></i> Confirmar Desvinculación
+                                    <i class="bi bi-exclamation-triangle-fill"></i> {% trans "Confirm Unlink" %}
                                 </h5>
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
@@ -125,42 +220,42 @@
                                 <div class="modal-body">
                                     <div class="alert alert-warning" role="alert">
                                         <i class="bi bi-exclamation-circle"></i>
-                                        <strong>¡Atención!</strong> Desvincular este certificado es equivalente a eliminarlo.
+                                        <strong>{% trans "Attention!" %}</strong> {% trans "Unlinking this certificate is equivalent to deleting it." %}
                                     </div>
-                                    
+
                                     <p class="mb-3">
-                                        <strong>Certificado:</strong> #{{ certificate.id }} - {{ certificate.course_name }}<br>
-                                        <strong>Receptor:</strong> {{ certificate.recipient_email }}
+                                        <strong>{% trans "Certificate:" %}</strong> #{{ certificate.id }} - {{ certificate.course_name }}<br>
+                                        <strong>{% trans "Recipient:" %}</strong> {{ certificate.recipient_email }}
                                     </p>
-                                    
+
                                     <div class="alert alert-info" role="alert">
                                         <i class="bi bi-info-circle"></i>
-                                        Para volver a vincular este certificado, el receptor o emisor deberá contactar a 
-                                        <strong>Servicio al Cliente de Kertif</strong>.
+                                        {% trans "To re-link this certificate, the recipient or issuer must contact" %}
+                                        <strong>{% trans "Kertif Customer Service" %}</strong>.
                                     </div>
-                                    
+
                                     <div class="mb-3">
                                         <label for="unlinkReason{{ certificate.id }}" class="form-label">
-                                            Razón de la desvinculación <span class="text-danger">*</span>
+                                            {% trans "Reason for unlinking" %} <span class="text-danger">*</span>
                                         </label>
-                                        <textarea 
-                                            class="form-control" 
-                                            id="unlinkReason{{ certificate.id }}" 
-                                            name="unlink_reason" 
-                                            rows="3" 
-                                            placeholder="Explica por qué estás desvinculando este certificado..."
+                                        <textarea
+                                            class="form-control"
+                                            id="unlinkReason{{ certificate.id }}"
+                                            name="unlink_reason"
+                                            rows="3"
+                                            placeholder="{% trans 'Explain why you are unlinking this certificate...' %}"
                                             required></textarea>
                                         <div class="form-text">
-                                            Esta razón quedará registrada en el sistema.
+                                            {% trans "This reason will be recorded in the system." %}
                                         </div>
                                     </div>
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                        <i class="bi bi-x-circle"></i> Cancelar
+                                        <i class="bi bi-x-circle"></i> {% trans "Cancel" %}
                                     </button>
                                     <button type="submit" class="btn btn-danger">
-                                        <i class="bi bi-link-45deg"></i> Confirmar Desvinculación
+                                        <i class="bi bi-link-45deg"></i> {% trans "Confirm Unlink" %}
                                     </button>
                                 </div>
                             </form>
@@ -168,7 +263,7 @@
                     </div>
                 </div>
                 <!-- End Modal -->
-                
+
                 {% endfor %}
             </tbody>
         </table>
@@ -177,14 +272,14 @@
             <i class="bi bi-inbox" style="font-size: 3rem;"></i>
             <p class="mt-3 mb-0">
                 {% if search_query %}
-                    No se encontraron certificados que coincidan con tu búsqueda.
+                    {% trans "No certificates found matching your search." %}
                 {% else %}
-                    Aún no has emitido ningún certificado.
+                    {% trans "You have not issued any certificates yet." %}
                 {% endif %}
             </p>
             {% if not search_query %}
             <a href="{% url 'issuer_certificate_create' %}" class="btn btn-primary mt-3">
-                <i class="bi bi-plus-circle"></i> Emitir Primer Certificado
+                <i class="bi bi-plus-circle"></i> {% trans "Issue First Certificate" %}
             </a>
             {% endif %}
         </div>
@@ -200,10 +295,68 @@
 function copyPublicLink(path) {
     const fullUrl = window.location.origin + path;
     navigator.clipboard.writeText(fullUrl).then(() => {
-        alert('¡Link público copiado al portapapeles!\n\n' + fullUrl);
+        alert('{% trans "Public link copied to clipboard!" %}\n\n' + fullUrl);
     }).catch(err => {
-        prompt('Copia este link:', fullUrl);
+        prompt('{% trans "Copy this link:" %}', fullUrl);
     });
 }
+
+// Bulk-activate Open Badges for the selected certificates (only on the ?open_badge=missing view).
+(function () {
+    const activateBtn = document.getElementById('ob-activate-selected');
+    if (!activateBtn) return;
+    const selectAllBtn = document.getElementById('ob-select-all');
+    const headCheck = document.getElementById('ob-check-all-head');
+    const statusEl = document.getElementById('ob-bulk-status');
+
+    function getCookie(name) {
+        const m = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+        return m ? m.pop() : '';
+    }
+    function checks() { return Array.from(document.querySelectorAll('.ob-cert-check')); }
+    function setAll(v) { checks().forEach(c => { c.checked = v; }); if (headCheck) headCheck.checked = v; }
+
+    if (selectAllBtn) selectAllBtn.addEventListener('click', () => setAll(true));
+    if (headCheck) headCheck.addEventListener('change', () => setAll(headCheck.checked));
+
+    activateBtn.addEventListener('click', function () {
+        const ids = checks().filter(c => c.checked).map(c => c.value);
+        if (!ids.length) {
+            statusEl.className = 'small ms-1 text-danger';
+            statusEl.textContent = '{% trans "Select at least one certificate." %}';
+            return;
+        }
+        activateBtn.disabled = true;
+        statusEl.className = 'small ms-1 text-muted';
+        statusEl.textContent = '{% trans "Generating badges..." %}';
+        const body = new URLSearchParams();
+        ids.forEach(id => body.append('certificate_ids', id));
+        fetch('{% url "ob_issuer_generate_selected" %}', {
+            method: 'POST',
+            headers: {'X-CSRFToken': getCookie('csrftoken'), 'Content-Type': 'application/x-www-form-urlencoded'},
+            body: body.toString(),
+        })
+        .then(r => r.json().then(data => ({ok: r.ok, data})))
+        .then(({ok, data}) => {
+            if (ok && data.status === 'ok') {
+                const s = data.summary || {};
+                statusEl.className = 'small ms-1 text-success';
+                statusEl.textContent = '{% trans "Done." %} {% trans "Generated:" %} ' + (s.ok || 0)
+                    + ' · {% trans "Skipped:" %} ' + (s.skipped || 0)
+                    + (s.failed ? ' · {% trans "Failed:" %} ' + s.failed : '');
+                setTimeout(() => window.location.reload(), 900);
+            } else {
+                statusEl.className = 'small ms-1 text-danger';
+                statusEl.textContent = (data && data.error) ? data.error : '{% trans "Could not activate Open Badges." %}';
+                activateBtn.disabled = false;
+            }
+        })
+        .catch(() => {
+            statusEl.className = 'small ms-1 text-danger';
+            statusEl.textContent = '{% trans "Could not activate Open Badges." %}';
+            activateBtn.disabled = false;
+        });
+    });
+})();
 </script>
 {% endblock extra_js %}

@@ -1,5 +1,5 @@
 {% extends 'base/issuer_base.html' %}
-{% load static %}
+{% load static i18n %}
 
 {% block content %}
 <div class="container-fluid">
@@ -8,7 +8,7 @@
             <div class="card card-dark">
                 <div class="card-header">
                     <h3 class="card-title">
-                        <i class="bi bi-clock-history"></i> Historial de Pagos
+                        <i class="bi bi-clock-history"></i> {% trans "Payment History" %}
                     </h3>
                 </div>
                 <div class="card-body">
@@ -17,12 +17,12 @@
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>ID</th>
-                                        <th>Fecha</th>
-                                        <th>Descripción</th>
-                                        <th class="text-end">Total</th>
-                                        <th class="text-center">Estado</th>
-                                        <th class="text-center">Acciones</th>
+                                        <th>{% trans "ID" %}</th>
+                                        <th>{% trans "Date" %}</th>
+                                        <th>{% trans "Description" %}</th>
+                                        <th class="text-end">{% trans "Total" %}</th>
+                                        <th class="text-center">{% trans "Status" %}</th>
+                                        <th class="text-center">{% trans "Actions" %}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -33,13 +33,13 @@
                                         <td>
                                             {% if payment.includes_activation_fee %}
                                                 <span class="badge bg-success">
-                                                    <i class="bi bi-shield-check"></i> Activación
+                                                    <i class="bi bi-shield-check"></i> {% trans "Activation" %}
                                                 </span>
                                             {% endif %}
                                             {% if payment.certificates_count > 0 %}
                                                 <span class="badge bg-info">
-                                                    <i class="bi bi-file-earmark-text"></i> 
-                                                    {{ payment.certificates_count }} Certificado(s)
+                                                    <i class="bi bi-file-earmark-text"></i>
+                                                    {% blocktrans with count=payment.certificates_count %}{{ count }} Certificate(s){% endblocktrans %}
                                                 </span>
                                             {% endif %}
                                         </td>
@@ -50,21 +50,28 @@
                                                     <i class="bi bi-check-circle"></i> {{ payment.status.name }}
                                                 </span>
                                             {% elif payment.status.slug == 'pending' %}
-                                                <span class="badge bg-warning">
+                                                <span class="badge bg-warning text-dark">
                                                     <i class="bi bi-clock-history"></i> {{ payment.status.name }}
                                                 </span>
                                             {% elif payment.status.slug == 'rejected' %}
                                                 <span class="badge bg-danger">
                                                     <i class="bi bi-x-circle"></i> {{ payment.status.name }}
                                                 </span>
+                                            {% elif payment.status.slug == 'superseded' %}
+                                                <span class="badge bg-secondary" title="{% if payment.superseded_by %}{% blocktrans with pid=payment.superseded_by.id %}Covered by payment #{{ pid }}{% endblocktrans %}{% endif %}">
+                                                    <i class="bi bi-arrow-repeat"></i> {% trans "Superseded" %}
+                                                </span>
+                                                {% if payment.superseded_by %}
+                                                <br><small class="text-muted">{% trans "by" %} <a href="{% url 'payment_detail' payment.superseded_by.id %}">#{{ payment.superseded_by.id }}</a></small>
+                                                {% endif %}
                                             {% else %}
                                                 <span class="badge bg-secondary">{{ payment.status.name }}</span>
                                             {% endif %}
                                         </td>
                                         <td class="text-center">
-                                            <a href="{% url 'payment_detail' payment.id %}" 
+                                            <a href="{% url 'payment_detail' payment.id %}"
                                                class="btn btn-sm btn-info">
-                                                <i class="bi bi-eye"></i> Ver
+                                                <i class="bi bi-eye"></i> {% trans "View" %}
                                             </a>
                                         </td>
                                     </tr>
@@ -75,8 +82,8 @@
                     {% else %}
                         <div class="text-center py-5">
                             <i class="bi bi-inbox" style="font-size: 4rem; color: #6c757d;"></i>
-                            <h4 class="mt-3">No tienes pagos registrados</h4>
-                            <p class="text-muted">Tus pagos aparecerán aquí una vez que realices transacciones.</p>
+                            <h4 class="mt-3">{% trans "You have no registered payments" %}</h4>
+                            <p class="text-muted">{% trans "Your payments will appear here once you make transactions." %}</p>
                         </div>
                     {% endif %}
                 </div>

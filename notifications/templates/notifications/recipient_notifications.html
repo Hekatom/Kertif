@@ -1,0 +1,62 @@
+{% extends "base/recipient_base.html" %}
+{% load i18n %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <p class="text-muted mb-0">{% blocktrans with count=notifications|length %}{{ count }} notification{{ count|pluralize }} total.{% endblocktrans %}</p>
+  {% if notifications %}
+  <form method="post" action="{% url 'notification_mark_all_read' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-check-all me-1"></i>{% trans "Mark all as read" %}
+    </button>
+  </form>
+  {% endif %}
+</div>
+
+{% if not notifications %}
+<div class="card card-outline card-secondary">
+  <div class="card-body text-center py-5">
+    <i class="bi bi-bell-slash" style="font-size:3rem;color:#adb5bd;"></i>
+    <h5 class="mt-3 text-muted">{% trans "No notifications" %}</h5>
+    <p class="text-muted small">{% trans "Notifications about your certificates will appear here." %}</p>
+  </div>
+</div>
+{% else %}
+{% for n in notifications %}
+<div class="card card-outline {% if not n.is_read %}card-primary{% else %}card-secondary{% endif %} mb-2">
+  <div class="card-body py-2 px-3">
+    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+      <div class="flex-grow-1">
+        <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+          {% if n.notification_type == 'cert_relink_requested' %}
+          <span class="badge bg-warning text-dark"><i class="bi bi-arrow-repeat"></i></span>
+          {% elif n.notification_type == 'cert_unlinked_by_issuer' %}
+          <span class="badge bg-danger"><i class="bi bi-link-45deg"></i></span>
+          {% else %}
+          <span class="badge bg-info text-dark"><i class="bi bi-bell"></i></span>
+          {% endif %}
+          <strong style="font-size:.9rem;">{{ n.title }}</strong>
+          {% if not n.is_read %}<span class="badge bg-primary" style="font-size:.65rem;">{% trans "New" %}</span>{% endif %}
+        </div>
+        <p class="mb-1 small text-muted">{{ n.message }}</p>
+        <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ n.created_at|date:"d/m/Y H:i" }}</small>
+      </div>
+      <div class="d-flex gap-1 flex-shrink-0">
+        {% if n.notification_type == 'cert_relink_requested' and n.related_relink_request and n.related_relink_request.status == 'pending' %}
+        <a href="{% url 'recipient_unlinked_list' %}" class="btn btn-sm btn-warning text-dark" style="font-size:.75rem;padding:.2rem .55rem;">
+          <i class="bi bi-arrow-repeat me-1"></i>{% trans "Respond" %}
+        </a>
+        {% elif n.related_certificate %}
+        <a href="{% url 'public_certificate_detail' n.related_certificate.id %}" target="_blank" class="btn btn-sm btn-outline-primary" style="font-size:.75rem;padding:.2rem .55rem;">
+          {% trans "View cert." %} <i class="bi bi-arrow-right"></i>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% endblock content %}

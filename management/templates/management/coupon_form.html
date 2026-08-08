@@ -1,0 +1,275 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% if coupon %}{% trans "Edit" %}{% else %}{% trans "Create" %}{% endif %} {% trans "Coupon — Kertif Management" %}{% endblock %}
+{% block topbar_title %}{% if coupon %}{% trans "Edit Coupon" %}{% else %}{% trans "New Coupon" %}{% endif %}{% endblock %}
+{% block breadcrumb %}
+  <i class="bi bi-chevron-right" style="font-size:10px;"></i>
+  <a href="{% url 'management_coupon_list' %}">{% trans "Coupons" %}</a>
+  <i class="bi bi-chevron-right" style="font-size:10px;"></i>
+  {% if coupon %}{% trans "Edit" %} {{ coupon.code }}{% else %}{% trans "Create" %}{% endif %}
+{% endblock %}
+{% block topbar_actions %}<a href="{% url 'management_coupon_list' %}" class="btn-back"><i class="bi bi-arrow-left"></i> {% trans "Back" %}</a>{% endblock %}
+{% block extra_head %}
+<style>
+.color-swatch {
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:6px;cursor:pointer;
+  border:2px solid transparent;margin:3px;font-size:13px;font-weight:700;
+  transition:all .15s;
+}
+.color-swatch:hover,.color-swatch.selected { border-color:#fff;transform:scale(1.15); }
+.form-input {
+  width:100%;padding:9px 12px;
+  background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-family:var(--font);font-size:13px;outline:none;
+}
+.form-input:focus { border-color:var(--accent); }
+.form-label { font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--text-muted);margin-bottom:5px;display:block; }
+.form-group { margin-bottom:18px; }
+.form-check { display:flex;align-items:center;gap:8px;cursor:pointer; }
+.form-check input[type=checkbox] { width:16px;height:16px;cursor:pointer; }
+#message-preview-box { transition:all .2s; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="section-header">
+  <div class="section-header-icon" style="background:var(--teal-lo);color:var(--teal);">
+    <i class="bi bi-ticket-perforated"></i>
+  </div>
+  <div>
+    <h1>{% if coupon %}{% trans "Edit Coupon:" %} {{ coupon.code }}{% else %}{% trans "Create New Coupon" %}{% endif %}</h1>
+  </div>
+</div>
+
+<form method="post">
+{% csrf_token %}
+<div class="detail-grid" style="margin-bottom:20px;">
+  <!-- Left column -->
+  <div class="card">
+    <div class="card-header"><i class="bi bi-gear" style="color:var(--accent);"></i><div class="card-title">{% trans "Basic Settings" %}</div></div>
+    <div class="card-body">
+      <div class="form-group">
+        <label class="form-label">{% trans "Coupon Code" %} *</label>
+        <input class="form-input" type="text" name="code" required
+               style="text-transform:uppercase;font-family:var(--mono);font-weight:700;font-size:16px;"
+               value="{% if coupon %}{{ coupon.code }}{% else %}{{ form_data.code|default:'' }}{% endif %}"
+               placeholder="PROMO2025" maxlength="50">
+        <small style="color:var(--text-muted);">{% trans "Will be stored uppercase. Case-insensitive matching." %}</small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{% trans "Description" %}</label>
+        <textarea class="form-input" name="description" rows="3"
+                  placeholder="{% trans 'Internal note about this coupon…' %}">{% if coupon %}{{ coupon.description }}{% else %}{{ form_data.description|default:'' }}{% endif %}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{% trans "Discount Type" %} *</label>
+        <select class="form-input" name="discount_type" id="discount_type_select">
+          {% for val, label in discount_choices %}
+          <option value="{{ val }}"
+            {% if coupon and coupon.discount_type == val %}selected{% endif %}
+            {% if not coupon and form_data.discount_type == val %}selected{% endif %}>
+            {{ label }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{% trans "Discount Value" %} * <span id="discount_hint" style="color:var(--text-muted);font-size:11px;">({% trans "MXN amount" %})</span></label>
+        <input class="form-input" type="number" name="discount_value" step="0.01" min="0" required
+               value="{% if coupon %}{{ coupon.discount_value }}{% else %}{{ form_data.discount_value|default:'' }}{% endif %}"
+               placeholder="0.00">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{% trans "Valid From" %}</label>
+        <input class="form-input" type="datetime-local" name="valid_from"
+               value="{% if coupon %}{{ coupon.valid_from|date:'Y-m-d' }}T{{ coupon.valid_from|date:'H:i' }}{% else %}{{ form_data.valid_from|default:'' }}{% endif %}">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{% trans "Valid Until" %} <small style="font-size:10px;color:var(--text-muted);">({% trans "leave empty = no expiry" %})</small></label>
+        <input class="form-input" type="datetime-local" name="valid_until"
+               value="{% if coupon and coupon.valid_until %}{{ coupon.valid_until|date:'Y-m-d' }}T{{ coupon.valid_until|date:'H:i' }}{% else %}{{ form_data.valid_until|default:'' }}{% endif %}">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{% trans "Max Uses" %} <small style="font-size:10px;color:var(--text-muted);">({% trans "leave empty = unlimited" %})</small></label>
+        <input class="form-input" type="number" name="max_uses" min="1" step="1"
+               value="{% if coupon and coupon.max_uses %}{{ coupon.max_uses }}{% else %}{{ form_data.max_uses|default:'' }}{% endif %}"
+               placeholder="{% trans 'Leave empty for unlimited' %}">
+      </div>
+
+      <div class="form-group">
+        <label class="form-check">
+          <input type="checkbox" name="is_active" value="1"
+                 {% if not coupon or coupon.is_active %}checked{% endif %}>
+          <span>{% trans "Active" %}</span>
+        </label>
+      </div>
+      <div class="form-group">
+        <label class="form-check">
+          <input type="checkbox" name="is_public" value="1"
+                 {% if coupon and coupon.is_public %}checked{% endif %}
+                 {% if not coupon and form_data.is_public %}checked{% endif %}>
+          <span>{% trans "Public (show in blog coupons page)" %}</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right column -->
+  <div class="card">
+    <div class="card-header"><i class="bi bi-chat-dots" style="color:var(--amber);"></i><div class="card-title">{% trans "Custom Message" %}</div></div>
+    <div class="card-body">
+      <div class="form-group">
+        <label class="form-check" style="margin-bottom:12px;">
+          <input type="checkbox" name="show_message" value="1" id="show_message_cb"
+                 {% if coupon and coupon.show_message %}checked{% endif %}
+                 {% if not coupon and form_data.show_message %}checked{% endif %}>
+          <span>{% trans "Show a custom message when coupon is applied" %}</span>
+        </label>
+      </div>
+
+      <div id="message_fields" style="{% if not coupon or not coupon.show_message %}display:none;{% endif %}">
+        <div class="form-group">
+          <label class="form-label">{% trans "Message Text" %}</label>
+          <textarea class="form-input" name="message_text" id="message_text_input" rows="3"
+                    placeholder="{% trans 'Congratulations! You have a special discount.' %}"
+                    maxlength="500">{% if coupon %}{{ coupon.message_text }}{% else %}{{ form_data.message_text|default:'' }}{% endif %}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">{% trans "Message Color" %}</label>
+          <div style="margin-bottom:12px;">
+            {% for val, label in color_choices %}
+            <span class="color-swatch {% if coupon and coupon.message_color == val %}selected{% elif not coupon and form_data.message_color == val %}selected{% elif not coupon and not form_data.message_color and val == 'success' %}selected{% endif %}"
+                  data-color="{{ val }}" title="{{ label }}">
+              {% if val == 'success' %}✓
+              {% elif val == 'danger' %}✕
+              {% elif val == 'warning' %}!
+              {% elif val == 'info' %}i
+              {% elif val == 'primary' %}P
+              {% elif val == 'secondary' %}S
+              {% elif val == 'dark' %}D
+              {% elif val == 'light' %}L{% endif %}
+            </span>
+            {% endfor %}
+            <input type="hidden" name="message_color" id="message_color_input"
+                   value="{% if coupon %}{{ coupon.message_color }}{% else %}{{ form_data.message_color|default:'success' }}{% endif %}">
+          </div>
+
+          <label class="form-label">{% trans "Live Preview" %}</label>
+          <div id="message-preview-box" class="alert alert-success" style="font-size:13px;min-height:40px;">
+            {% trans "(preview will appear here)" %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Allowed profiles -->
+      <div class="form-group" style="margin-top:20px;">
+        <label class="form-label">{% trans "Restrict to Specific Issuers" %} <small style="font-size:10px;color:var(--text-muted);">({% trans "leave none = all issuers" %})</small></label>
+        <div style="max-height:200px;overflow-y:auto;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;">
+          <input type="text" id="issuer-search" placeholder="{% trans 'Filter issuers…' %}"
+                 style="width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);padding:4px 0;margin-bottom:8px;color:var(--text);font-size:12px;outline:none;"
+                 oninput="filterIssuers(this.value)">
+          {% for issuer in all_issuers %}
+          <label class="issuer-row" style="display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;font-size:12px;">
+            <input type="checkbox" name="allowed_profiles" value="{{ issuer.id }}"
+                   {% if coupon and issuer.id in allowed_ids %}checked{% endif %}>
+            <span class="issuer-name">{{ issuer.name }}</span>
+            <span style="color:var(--text-muted);font-size:10px;">{{ issuer.email }}</span>
+          </label>
+          {% empty %}
+          <p style="color:var(--text-muted);font-size:12px;">{% trans "No issuers with completed profiles." %}</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="display:flex;gap:10px;">
+  <button type="submit" class="btn btn-primary">
+    <i class="bi bi-check-lg"></i>
+    {% if coupon %}{% trans "Save Changes" %}{% else %}{% trans "Create Coupon" %}{% endif %}
+  </button>
+  <a href="{% url 'management_coupon_list' %}" class="btn btn-ghost">{% trans "Cancel" %}</a>
+</div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Toggle message fields
+const showMsgCb = document.getElementById('show_message_cb');
+const msgFields = document.getElementById('message_fields');
+showMsgCb.addEventListener('change', () => {
+  msgFields.style.display = showMsgCb.checked ? 'block' : 'none';
+});
+
+// Color swatches
+const colorMap = {
+  success: '#198754', info: '#0dcaf0', warning: '#ffc107',
+  danger: '#dc3545', primary: '#0d6efd', secondary: '#6c757d',
+  dark: '#212529', light: '#f8f9fa'
+};
+const textMap = {
+  warning: '#000', light: '#000'
+};
+const swatches = document.querySelectorAll('.color-swatch');
+const colorInput = document.getElementById('message_color_input');
+const preview = document.getElementById('message-preview-box');
+const msgTextInput = document.getElementById('message_text_input');
+
+function updateSwatchStyles() {
+  swatches.forEach(s => {
+    const c = s.dataset.color;
+    s.style.background = colorMap[c] || '#198754';
+    s.style.color = textMap[c] || '#fff';
+  });
+}
+updateSwatchStyles();
+
+swatches.forEach(sw => {
+  sw.addEventListener('click', () => {
+    swatches.forEach(s => s.classList.remove('selected'));
+    sw.classList.add('selected');
+    colorInput.value = sw.dataset.color;
+    updatePreview();
+  });
+});
+
+function updatePreview() {
+  const color = colorInput.value;
+  const text = msgTextInput ? msgTextInput.value : '';
+  preview.className = 'alert alert-' + color;
+  preview.style.fontSize = '13px';
+  preview.textContent = text || '(empty message)';
+}
+if (msgTextInput) {
+  msgTextInput.addEventListener('input', updatePreview);
+}
+updatePreview();
+
+// Discount type hint
+const dtSelect = document.getElementById('discount_type_select');
+const hint = document.getElementById('discount_hint');
+dtSelect.addEventListener('change', () => {
+  hint.textContent = dtSelect.value === 'percentage' ? '(percentage, 0–100)' : '(MXN amount)';
+});
+// Init
+hint.textContent = dtSelect.value === 'percentage' ? '(percentage, 0–100)' : '(MXN amount)';
+
+// Issuer filter
+function filterIssuers(q) {
+  const rows = document.querySelectorAll('.issuer-row');
+  rows.forEach(row => {
+    const name = row.querySelector('.issuer-name').textContent.toLowerCase();
+    row.style.display = name.includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

@@ -1,5 +1,5 @@
 {% extends "base/public_base.html" %}
-{% load static %}
+{% load static i18n url_filters %}
 
 {% block content %}
 <div class="container py-5">
@@ -10,71 +10,71 @@
         <!-- Profile Picture -->
         <div class="col-md-3 text-center">
           {% if profile.profile_picture %}
-            <img src="{{ profile.profile_picture.url }}" alt="{{ profile.name }}" 
+            <img src="{{ profile.profile_picture.url }}" alt="{{ profile.name }}"
                  class="img-fluid rounded-circle shadow" style="max-width: 200px;">
           {% else %}
-            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mx-auto shadow" 
+            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mx-auto shadow"
                  style="width: 200px; height: 200px;">
               <i class="bi bi-person-fill text-white" style="font-size: 5rem;"></i>
             </div>
           {% endif %}
         </div>
-        
+
         <div class="offset-md-6 col-md-3 pt-1 text-center">
             <button class="btn btn-outline-primary" type="button">
-                Compartir perfil emisor <i class="bi bi-share"></i>
+                {% trans "Share issuer profile" %} <i class="bi bi-share"></i>
             </button>
             <small class="text-muted d-block mt-2">
-                Comparte este perfil público con otros para que puedan ver tus certificados recibidos y emitidos.
+                {% trans "Share this public profile with others so they can see your received and issued certificates." %}
             </small>
         </div>
         <!-- Profile Info -->
         <div class="col-md-9">
           <h1 class="display-4 mb-3">{{ profile.name }}</h1>
           <p class="lead text-muted mb-4">
-            <i class="bi bi-building"></i> Emisor de Certificados
+            <i class="bi bi-building"></i> {% trans "Certificate Issuer" %}
           </p>
-          
+
           <div class="row">
             <div class="col-md-6 mb-3">
               <h6 class="text-muted mb-2">
-                <i class="bi bi-envelope"></i> Email
+                <i class="bi bi-envelope"></i> {% trans "Email" %}
               </h6>
               <p>
                 <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>
               </p>
             </div>
-            
+
             {% if profile.website %}
               <div class="col-md-6 mb-3">
                 <h6 class="text-muted mb-2">
-                  <i class="bi bi-globe"></i> Sitio Web
+                  <i class="bi bi-globe"></i> {% trans "Website" %}
                 </h6>
                 <p>
-                  <a href="{{ profile.website }}" target="_blank" rel="noopener">
+                  <a href="{{ profile.website|absolute_url }}" target="_blank" rel="noopener">
                     {{ profile.website }}
                   </a>
                 </p>
               </div>
             {% endif %}
-            
+
             {% if profile.linkedin_link %}
               <div class="col-md-6 mb-3">
                 <h6 class="text-muted mb-2">
                   <i class="bi bi-linkedin"></i> LinkedIn
                 </h6>
                 <p>
-                  <a href="{{ profile.linkedin_link }}" target="_blank" rel="noopener">
-                    Ver perfil de LinkedIn
+                  <a href="{{ profile.linkedin_link|absolute_url }}" target="_blank" rel="noopener">
+                    {% trans "View LinkedIn profile" %}
                   </a>
                 </p>
               </div>
             {% endif %}
-            
+
             {% if phone_numbers %}
               <div class="col-md-6 mb-3">
                 <h6 class="text-muted mb-2">
-                  <i class="bi bi-telephone"></i> Teléfono
+                  <i class="bi bi-telephone"></i> {% trans "Phone" %}
                 </h6>
                 <p>
                   {% for phone in phone_numbers %}
@@ -83,11 +83,11 @@
                 </p>
               </div>
             {% endif %}
-            
+
             {% if languages %}
               <div class="col-12 mb-3">
                 <h6 class="text-muted mb-2">
-                  <i class="bi bi-translate"></i> Idiomas
+                  <i class="bi bi-translate"></i> {% trans "Languages" %}
                 </h6>
                 <p>
                   {% for language in languages %}
@@ -109,7 +109,7 @@
 <div class="card shadow mb-4">
   <div class="card-header bg-success text-white">
     <h5 class="mb-0">
-      <i class="bi bi-patch-check-fill"></i> Certificaciones del Emisor
+      <i class="bi bi-patch-check-fill"></i> {% trans "Issuer Certifications" %}
     </h5>
   </div>
   <div class="card-body py-3">
@@ -117,13 +117,13 @@
       {% if certificates_slides|length > 1 %}
       <div class="carousel-indicators" style="margin-bottom: -15px;">
         {% for slide in certificates_slides %}
-        <button type="button" data-bs-target="#issuerCertificatesCarousel" data-bs-slide-to="{{ forloop.counter0 }}" 
-                {% if forloop.first %}class="active" aria-current="true"{% endif %} 
+        <button type="button" data-bs-target="#issuerCertificatesCarousel" data-bs-slide-to="{{ forloop.counter0 }}"
+                {% if forloop.first %}class="active" aria-current="true"{% endif %}
                 aria-label="Slide {{ forloop.counter }}"></button>
         {% endfor %}
       </div>
       {% endif %}
-      
+
       <div class="carousel-inner py-3">
         {% for slide in certificates_slides %}
         <div class="carousel-item {% if forloop.first %}active{% endif %}">
@@ -134,23 +134,23 @@
                 <!-- Image -->
                 <div class="text-center p-3 bg-light">
                   {% if cert.issuer_certificate_image %}
-                    <img src="{{ cert.issuer_certificate_image.url }}" 
-                         class="img-fluid rounded" 
+                    <img src="{{ cert.issuer_certificate_image.url }}"
+                         class="img-fluid rounded"
                          alt="{{ cert.course_name }}"
                          style="max-height: 150px; object-fit: contain;">
                   {% elif cert.course.validity_institutions.first.official_validity_institution.image %}
-                    <img src="{{ cert.course.validity_institutions.first.official_validity_institution.image.url }}" 
-                         class="img-fluid rounded" 
+                    <img src="{{ cert.course.validity_institutions.first.official_validity_institution.image.url }}"
+                         class="img-fluid rounded"
                          alt="{{ cert.course_name }}"
                          style="max-height: 150px; object-fit: contain;">
                   {% else %}
-                    <img src="{% static 'base/img/badge_default.png' %}" 
-                         class="img-fluid rounded" 
+                    <img src="{% static 'base/img/badge_default.png' %}"
+                         class="img-fluid rounded"
                          alt="{{ cert.course_name }}"
                          style="max-height: 150px; object-fit: contain;">
                   {% endif %}
                 </div>
-                
+
                 <!-- Info -->
                 <div class="card-body p-3">
                   <h6 class="fw-bold mb-2 text-center" style="min-height: 2.8em; line-height: 1.4;">
@@ -163,32 +163,32 @@
                   {% else %}
                     <p class="mb-3" style="min-height: 2.5em;"></p>
                   {% endif %}
-                  
+
                   <!-- Collapsible Description -->
                   <div class="text-center">
-                    <a class="btn btn-sm btn-outline-secondary w-100" data-bs-toggle="collapse" 
-                       href="#collapseCert{{ cert.id }}" role="button" aria-expanded="false" 
+                    <a class="btn btn-sm btn-outline-secondary w-100" data-bs-toggle="collapse"
+                       href="#collapseCert{{ cert.id }}" role="button" aria-expanded="false"
                        aria-controls="collapseCert{{ cert.id }}">
-                      <i class="bi bi-info-circle"></i> Ver detalles
+                      <i class="bi bi-info-circle"></i> {% trans "View details" %}
                     </a>
                   </div>
-                  
+
                   <div class="collapse mt-2" id="collapseCert{{ cert.id }}">
                     <div class="border-top pt-2 mt-2 small">
                       {% if cert.description %}
-                        <p class="mb-2"><strong>Descripción:</strong><br>{{ cert.description|truncatewords:20 }}</p>
+                        <p class="mb-2"><strong>{% trans "Description:" %}</strong><br>{{ cert.description|truncatewords:20 }}</p>
                       {% endif %}
-                      
+
                       {% if cert.issue_date %}
                         <p class="mb-1">
-                          <strong><i class="bi bi-calendar-check"></i> Emisión:</strong> 
+                          <strong><i class="bi bi-calendar-check"></i> {% trans "Issue date:" %}</strong>
                           {{ cert.issue_date|date:"d/m/Y" }}
                         </p>
                       {% endif %}
-                      
+
                       {% if cert.expiration_date %}
                         <p class="mb-0">
-                          <strong><i class="bi bi-calendar-x"></i> Expiración:</strong> 
+                          <strong><i class="bi bi-calendar-x"></i> {% trans "Expiration date:" %}</strong>
                           {{ cert.expiration_date|date:"d/m/Y" }}
                         </p>
                       {% endif %}
@@ -202,33 +202,33 @@
         </div>
         {% endfor %}
       </div>
-      
+
       {% if certificates_slides|length > 1 %}
       <button class="carousel-control-prev" type="button" data-bs-target="#issuerCertificatesCarousel" data-bs-slide="prev" style="width: 5%;">
         <span class="bg-dark rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
           <i class="bi bi-chevron-left text-white"></i>
         </span>
-        <span class="visually-hidden">Anterior</span>
+        <span class="visually-hidden">{% trans "Previous" %}</span>
       </button>
       <button class="carousel-control-next" type="button" data-bs-target="#issuerCertificatesCarousel" data-bs-slide="next" style="width: 5%;">
         <span class="bg-dark rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
           <i class="bi bi-chevron-right text-white"></i>
         </span>
-        <span class="visually-hidden">Siguiente</span>
+        <span class="visually-hidden">{% trans "Next" %}</span>
       </button>
       {% endif %}
     </div>
   </div>
 </div>
 {% endif %}
-  
+
   <!-- Statistics -->
   <div class="row mb-4">
     <div class="col-md-6">
       <div class="card shadow text-center">
         <div class="card-body">
           <h2 class="display-4 text-primary">{{ total_courses }}</h2>
-          <p class="text-muted mb-0">Cursos Creados</p>
+          <p class="text-muted mb-0">{% trans "Courses Created" %}</p>
         </div>
       </div>
     </div>
@@ -236,18 +236,18 @@
       <div class="card shadow text-center">
         <div class="card-body">
           <h2 class="display-4 text-success">{{ total_certificates }}</h2>
-          <p class="text-muted mb-0">Certificados Emitidos</p>
+          <p class="text-muted mb-0">{% trans "Certificates Issued" %}</p>
         </div>
       </div>
     </div>
   </div>
-  
+
   <!-- Courses Section -->
   {% if courses %}
     <div class="card shadow mb-4">
       <div class="card-header bg-primary text-white">
         <h4 class="mb-0">
-          <i class="bi bi-book-half"></i> Cursos Ofrecidos
+          <i class="bi bi-book-half"></i> {% trans "Offered Courses" %}
         </h4>
       </div>
       <div class="card-body">
@@ -273,7 +273,7 @@
                   </p>
                   {% if course.official_validity %}
                     <span class="badge bg-success">
-                      <i class="bi bi-patch-check"></i> Validez Oficial
+                      <i class="bi bi-patch-check"></i> {% trans "Official Validity" %}
                     </span>
                   {% endif %}
                 </div>
@@ -284,12 +284,12 @@
       </div>
     </div>
   {% endif %}
-  
+
   <!-- Member Since -->
   <div class="text-center text-muted mt-5">
     <p>
       <i class="bi bi-calendar-check"></i>
-      Miembro desde {{ profile.creation_date|date:"F Y" }}
+      {% blocktrans with date=profile.creation_date|date:"F Y" %}Member since {{ date }}{% endblocktrans %}
     </p>
   </div>
 </div>

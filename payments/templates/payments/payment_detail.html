@@ -1,5 +1,5 @@
 {% extends 'base/issuer_base.html' %}
-{% load static %}
+{% load static i18n %}
 
 {% block content %}
 <div class="container-fluid">
@@ -8,31 +8,31 @@
             <div class="card card-dark">
                 <div class="card-header">
                     <h3 class="card-title">
-                        <i class="bi bi-file-earmark-text"></i> Detalle de Pago #{{ payment.id }}
+                        <i class="bi bi-file-earmark-text"></i> {% blocktrans with pid=payment.id %}Payment Detail #{{ pid }}{% endblocktrans %}
                     </h3>
                 </div>
                 <div class="card-body">
-                    <!-- Información general -->
+                    <!-- General information -->
                     <div class="row mb-4">
                         <div class="col-md-6">
-                            <h5>Información del Pago</h5>
+                            <h5>{% trans "Payment Information" %}</h5>
                             <table class="table table-sm">
                                 <tr>
-                                    <td><strong>ID:</strong></td>
+                                    <td><strong>{% trans "ID:" %}</strong></td>
                                     <td>#{{ payment.id }}</td>
                                 </tr>
                                 <tr>
-                                    <td><strong>Fecha:</strong></td>
+                                    <td><strong>{% trans "Date:" %}</strong></td>
                                     <td>{{ payment.created_date|date:"d/m/Y H:i" }}</td>
                                 </tr>
                                 {% if payment.paid_date %}
                                 <tr>
-                                    <td><strong>Pagado el:</strong></td>
+                                    <td><strong>{% trans "Paid on:" %}</strong></td>
                                     <td>{{ payment.paid_date|date:"d/m/Y H:i" }}</td>
                                 </tr>
                                 {% endif %}
                                 <tr>
-                                    <td><strong>Estado:</strong></td>
+                                    <td><strong>{% trans "Status:" %}</strong></td>
                                     <td>
                                         {% if payment.status.slug == 'approved' %}
                                             <span class="badge bg-success">{{ payment.status.name }}</span>
@@ -46,45 +46,45 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td><strong>Método:</strong></td>
+                                    <td><strong>{% trans "Method:" %}</strong></td>
                                     <td>{{ payment.payment_method.name }}</td>
                                 </tr>
                             </table>
                         </div>
                         <div class="col-md-6">
-                            <h5>Detalles</h5>
+                            <h5>{% trans "Details" %}</h5>
                             <table class="table table-sm">
                                 {% if payment.payment_id %}
                                 <tr>
-                                    <td><strong>ID MercadoPago:</strong></td>
+                                    <td><strong>{% trans "MercadoPago ID:" %}</strong></td>
                                     <td>{{ payment.payment_id }}</td>
                                 </tr>
                                 {% endif %}
                                 <tr>
-                                    <td><strong>Subtotal:</strong></td>
+                                    <td><strong>{% trans "Subtotal:" %}</strong></td>
                                     <td>${{ payment.subtotal }}</td>
                                 </tr>
                                 <tr>
-                                    <td><strong>Impuestos:</strong></td>
+                                    <td><strong>{% trans "Taxes:" %}</strong></td>
                                     <td>${{ payment.tax }}</td>
                                 </tr>
                                 <tr>
-                                    <td><strong>Total:</strong></td>
+                                    <td><strong>{% trans "Total:" %}</strong></td>
                                     <td><h5>${{ payment.total }} MXN</h5></td>
                                 </tr>
                             </table>
                         </div>
                     </div>
 
-                    <!-- Items del carrito -->
-                    <h5>Items Pagados</h5>
+                    <!-- Paid items -->
+                    <h5>{% trans "Paid Items" %}</h5>
                     <div class="table-responsive">
                         <table class="table table-bordered">
                             <thead>
                                 <tr>
-                                    <th>Descripción</th>
-                                    <th class="text-center">Cantidad</th>
-                                    <th class="text-end">Precio</th>
+                                    <th>{% trans "Description" %}</th>
+                                    <th class="text-center">{% trans "Quantity" %}</th>
+                                    <th class="text-end">{% trans "Price" %}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -99,18 +99,18 @@
                         </table>
                     </div>
 
-                    <!-- Transacciones -->
+                    <!-- Transactions -->
                     {% if payment.transactions.all %}
-                    <h5 class="mt-4">Transacciones</h5>
+                    <h5 class="mt-4">{% trans "Transactions" %}</h5>
                     <div class="table-responsive">
                         <table class="table table-sm">
                             <thead>
                                 <tr>
-                                    <th>ID Externo</th>
-                                    <th>Tipo</th>
-                                    <th>Monto</th>
-                                    <th>Estado</th>
-                                    <th>Fecha</th>
+                                    <th>{% trans "External ID" %}</th>
+                                    <th>{% trans "Type" %}</th>
+                                    <th>{% trans "Amount" %}</th>
+                                    <th>{% trans "Status" %}</th>
+                                    <th>{% trans "Date" %}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -130,7 +130,7 @@
 
                     <div class="mt-4">
                         <a href="{% url 'payment_history' %}" class="btn btn-secondary">
-                            <i class="bi bi-arrow-left"></i> Volver al Historial
+                            <i class="bi bi-arrow-left"></i> {% trans "Back to History" %}
                         </a>
                     </div>
                 </div>

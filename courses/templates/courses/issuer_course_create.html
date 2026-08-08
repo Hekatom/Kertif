@@ -1,29 +1,30 @@
 {% extends "base/issuer_base.html" %}
+{% load i18n %}
 {% block content %}
 <!--begin::Quick Example-->
 <div class="card card-primary card-outline mb-4">
   <!--begin::Header-->
   <div class="card-header">
-    <div class="card-title">Los campos con * son requeridos</div>
+    <div class="card-title">{% trans "Fields marked with * are required" %}</div>
   </div>
   <!--end::Header-->
-  
+
   <!--begin::Form-->
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    
+
     <!--begin::Body-->
     <div class="card-body">
       <div class="row g-3">
-        
+
         <!--begin::Col - Course Name-->
         <div class="col-md-6">
           <div class="mb-3">
-            <label for="name" class="form-label">Nombre del curso *</label>
+            <label for="name" class="form-label">{% trans "Course name *" %}</label>
             <input
               type="text"
               class="form-control"
-              placeholder="Ej: Introducción a la programación"
+              placeholder="{% trans 'E.g.: Introduction to programming' %}"
               id="name"
               name="name"
               required
@@ -31,14 +32,14 @@
           </div>
         </div>
         <!--end::Col - Course Name-->
-        
+
         <!--begin::Col - Language Multi Select-->
         <div class="col-md-6">
           <label class="form-label" for="languages">
-            Idioma(s) del curso *
+            {% trans "Course language(s) *" %}
           </label>
-          <select 
-            class="form-control select2-multi" 
+          <select
+            class="form-control select2-multi"
             name="languages"
             id="languages"
             aria-describedby="languagesHelp"
@@ -49,18 +50,18 @@
             {% endfor %}
           </select>
           <div id="languagesHelp" class="form-text">
-            OBLIGATORIO: Selecciona uno o más idiomas en los que se imparte el curso.
+            {% trans "REQUIRED: Select one or more languages in which the course is taught." %}
           </div>
         </div>
         <!--end::Col Language Multiselect-->
-        
+
         <!--begin::Col - Duration-->
         <div class="col-7">
-          <label for="duration" class="form-label">Duración *</label>
+          <label for="duration" class="form-label">{% trans "Duration *" %}</label>
           <input
             type="number"
             class="form-control"
-            placeholder="Ej: 5"
+            placeholder="{% trans 'E.g.: 5' %}"
             id="duration"
             name="duration"
             min="1"
@@ -68,38 +69,38 @@
             required
           />
           <div id="durationHelp" class="form-text">
-            Ingresa SÓLO la duración del curso, selecciona las horas, días, semanas, etc. en la siguiente opción
+            {% trans "Enter ONLY the duration of the course, then select hours, days, weeks, etc. in the next option." %}
           </div>
         </div>
         <!--end::Col - Duration-->
-        
+
         <!--begin::Col - Duration Units-->
         <div class="col-5">
-          <label for="duration_units" class="form-label">Unidades de duración *</label>
+          <label for="duration_units" class="form-label">{% trans "Duration units *" %}</label>
           <select class="form-select" id="duration_units" name="duration_units" required>
-            <option selected disabled value="">Unidad</option>
+            <option selected disabled value="">{% trans "Unit" %}</option>
             {% for unit in duration_units %}
             <option value="{{ unit.id }}">{{ unit.unit }} ({{ unit.unit_abbreviation }})</option>
             {% endfor %}
           </select>
         </div>
         <!--end::Col - Duration Units-->
-        
+
         <!--begin::Col - Course Type-->
         <div class="col-md-6">
-          <label for="course_type" class="form-label">Tipo de Curso *</label>
+          <label for="course_type" class="form-label">{% trans "Course Type *" %}</label>
           <select class="form-select" id="course_type" name="course_type" required>
-            <option selected disabled value="">Tipo de Curso</option>
+            <option selected disabled value="">{% trans "Course Type" %}</option>
             {% for type in course_types %}
             <option value="{{ type.id }}">{{ type.name }}</option>
             {% endfor %}
           </select>
         </div>
         <!--end::Col - Course Type-->
-        
+
         <!--begin::Col - Course Image-->
         <div class="col-md-6">
-          <label for="image" class="form-label">Imagen de Curso</label>
+          <label for="image" class="form-label">{% trans "Course Image" %}</label>
           <div class="input-group mb-3">
             <input
               type="file"
@@ -109,41 +110,57 @@
               aria-describedby="imageHelp"
               accept="image/png, image/webp, image/jpeg, image/jpg"
             />
-            <label class="input-group-text" for="image">Imagen</label>
+            <label class="input-group-text" for="image">{% trans "Image" %}</label>
           </div>
           <div id="imageHelp" class="form-text">
-            OPCIONAL: Elige la imagen que saldrá en el certificado del curso (png, webp, jpg, jpeg)
+            {% trans "OPTIONAL: Choose the image that will appear on the course certificate (png, webp, jpg, jpeg)." %}
           </div>
         </div>
         <!--end::Col - Course Image-->
-        
+
+<!--begin::Col - Course Description-->
+<div class="col-12">
+  <div class="mb-3">
+    <label for="description" class="form-label">{% trans "Description *" %}</label>
+    <textarea
+      class="form-control"
+      placeholder="{% trans 'E.g.: In this course, participants learned about comprehensive high-impact project management.' %}"
+      id="description"
+      name="description"
+      rows="4">
+</textarea>
+  </div>
+</div>
+<!--end::Col - Course Description-->
+
+
         <!--begin::Col - Official Validity Checkbox-->
         <div class="col-12">
           <div class="form-check">
-            <input 
-              class="form-check-input" 
-              type="checkbox" 
-              id="official_validity" 
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="official_validity"
               name="official_validity"
               onchange="toggleOfficialValidityFields()"
             >
             <label class="form-check-label" for="official_validity">
-              Tiene validez oficial
+              {% trans "Has official validity" %}
             </label>
           </div>
         </div>
         <!--end::Col - Official Validity Checkbox-->
-        
+
         <!--begin::Col - Official Validity Institutions Multi Select-->
         <div class="col-md-6" id="institutions_wrapper" style="display: none;">
           <label class="form-label" for="official_validity_institutions">
-            Instituciones que otorgan validez oficial
+            {% trans "Institutions granting official validity" %}
           </label>
-          <select 
-            class="form-control select2-multi" 
+          <select
+            class="form-control select2-multi"
             name="official_validity_institutions"
             id="official_validity_institutions"
-            placeholder="Seleccione las instituciones del curso:" 
+            placeholder="{% trans 'Select the course institutions:' %}"
             aria-describedby="institutionsHelp"
             multiple>
             {% for institution in official_validity_institutions %}
@@ -151,68 +168,68 @@
             {% endfor %}
           </select>
           <div id="institutionsHelp" class="form-text">
-            OPCIONAL: Puedes seleccionar más de una institución, en caso de requerirlo.
+            {% trans "OPTIONAL: You can select more than one institution if required." %}
           </div>
           <div class="form-text">
-            Si no está la institución que otorga validez oficial en la lista, selecciona "Otra institución" y agrega el nombre en el campo correspondiente más abajo.
+            {% trans "If the institution granting official validity is not in the list, select \"Other institution\" and add the name in the corresponding field below." %}
           </div>
         </div>
         <!--end::Col - Official Validity Institutions Multi Select-->
-        
+
         <!--begin::Col - Official Validity Number-->
         <div class="col-md-6" id="validity_number_wrapper" style="display: none;">
-          <label for="official_validity_number" class="form-label">Número o ID de validez oficial</label>
+          <label for="official_validity_number" class="form-label">{% trans "Official validity number or ID" %}</label>
           <input
             type="text"
             class="form-control"
-            placeholder="Ej, número de REVOE: N0301-00000001"
+            placeholder="{% trans 'E.g., REVOE number: N0301-00000001' %}"
             id="official_validity_number"
             name="official_validity_number"
             aria-describedby="officialValidityNumberHelp"
           />
           <div id="officialValidityNumberHelp" class="form-text">
-            OPCIONAL: En caso que la institución que otorga validez oficial te haya proporcionado un número o ID de validez oficial, ingrésalo aquí.
+            {% trans "OPTIONAL: If the institution granting official validity provided you with a number or ID, enter it here." %}
           </div>
         </div>
         <!--end::Col - Official Validity Number-->
-        
+
         <!--begin::Col - Override Institution Checkbox-->
         <div class="col-12" id="override_checkbox_wrapper" style="display: none;">
           <div class="form-check">
-            <input 
-              class="form-check-input" 
-              type="checkbox" 
-              id="use_override_institution" 
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="use_override_institution"
               name="use_override_institution"
               onchange="toggleOverrideFields()"
             >
             <label class="form-check-label" for="use_override_institution">
-              Otra institución
+              {% trans "Other institution" %}
             </label>
           </div>
         </div>
         <!--end::Col - Override Institution Checkbox-->
-        
+
         <!--begin::Col - Override Institution Name-->
         <div class="col-md-6" id="override_name_wrapper" style="display: none;">
-          <label for="official_validity_institution_override_name" class="form-label">Nombre de la institución</label>
+          <label for="official_validity_institution_override_name" class="form-label">{% trans "Institution name" %}</label>
           <input
             type="text"
             class="form-control"
-            placeholder="Revisa primero la lista de arriba"
+            placeholder="{% trans 'Check the list above first' %}"
             id="official_validity_institution_override_name"
             name="official_validity_institution_override_name"
             aria-describedby="overrideNameHelp"
           />
           <div id="overrideNameHelp" class="form-text">
-            OPCIONAL: Sólo en caso de que la institución que otorga validez oficial no esté en la lista de arriba, ingresa el nombre de la institución aquí, debes marcar la casilla "Otra institución".
+            {% trans "OPTIONAL: Only if the institution granting official validity is not in the list above. You must check the \"Other institution\" checkbox." %}
           </div>
         </div>
         <!--end::Col - Override Institution Name-->
-        
+
         <!--begin::Col - Override Institution Logo-->
         <div class="col-md-6" id="override_image_wrapper" style="display: none;">
-          <label for="official_validity_institution_override_image" class="form-label">Logo de Otra Institución</label>
+          <label for="official_validity_institution_override_image" class="form-label">{% trans "Other Institution Logo" %}</label>
           <div class="input-group mb-3">
             <input
               type="file"
@@ -222,21 +239,21 @@
               aria-describedby="overrideImageHelp"
               accept="image/png, image/webp, image/jpeg, image/jpg"
             />
-            <label class="input-group-text" for="official_validity_institution_override_image">Imagen</label>
+            <label class="input-group-text" for="official_validity_institution_override_image">{% trans "Image" %}</label>
           </div>
           <div id="overrideImageHelp" class="form-text">
-            OPCIONAL: Elige el logo de la institución que NO está en la lista (png, webp, jpg, jpeg)
+            {% trans "OPTIONAL: Choose the logo of the institution that is NOT in the list (png, webp, jpg, jpeg)." %}
           </div>
         </div>
         <!--end::Col - Override Institution Logo-->
-        
+
       </div>
     </div>
     <!--end::Body-->
-    
+
     <!--begin::Footer-->
     <div class="card-footer">
-      <button type="submit" class="btn btn-primary">Guardar Curso</button>
+      <button type="submit" class="btn btn-primary">{% trans "Save Course" %}</button>
     </div>
     <!--end::Footer-->
   </form>
@@ -266,14 +283,14 @@ function toggleOfficialValidityFields() {
         'validity_number_wrapper',
         'override_checkbox_wrapper'
     ];
-    
+
     fieldsToToggle.forEach(function(fieldId) {
         const field = document.getElementById(fieldId);
         if (field) {
             field.style.display = isChecked ? 'block' : 'none';
         }
     });
-    
+
     // If unchecking, also hide override fields
     if (!isChecked) {
         document.getElementById('use_override_institution').checked = false;
@@ -288,7 +305,7 @@ function toggleOverrideFields() {
         'override_name_wrapper',
         'override_image_wrapper'
     ];
-    
+
     fieldsToToggle.forEach(function(fieldId) {
         const field = document.getElementById(fieldId);
         if (field) {

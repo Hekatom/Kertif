@@ -1,5 +1,5 @@
 {% extends "base/base.html" %}
-{% load static %}
+{% load static i18n url_filters %}
 
 {% block content %}
 <div class="container-fluid py-5">
@@ -28,16 +28,18 @@
 
                 <!-- Post Header -->
                 <article class="card shadow-sm mb-4">
-                    <img src="{{ post.featured_image.url }}" 
-                         class="card-img-top" 
+                    {% if post.featured_image %}
+                    <img src="{{ post.featured_image.url }}"
+                         class="card-img-top"
                          alt="{{ post.featured_image_alt }}"
                          style="max-height: 400px; object-fit: cover;">
-                    
+                    {% endif %}
+
                     <div class="card-body">
                         <!-- Category and Tags -->
                         <div class="mb-3">
                             {% if post.category %}
-                            <a href="{% url 'blog_category' post.category.slug %}" 
+                            <a href="{% url 'blog_category' post.category.slug %}"
                                class="badge bg-primary text-decoration-none">
                                 {% if post.category.icon %}
                                 <i class="bi {{ post.category.icon }}"></i>
@@ -47,7 +49,7 @@
                             {% endif %}
                             {% if post.is_featured %}
                             <span class="badge bg-warning">
-                                <i class="bi bi-star-fill"></i> Destacado
+                                <i class="bi bi-star-fill"></i> {% trans "Featured" %}
                             </span>
                             {% endif %}
                         </div>
@@ -67,11 +69,11 @@
                             </span>
                             <span>
                                 <i class="bi bi-clock"></i>
-                                {{ post.reading_time }} min de lectura
+                                {% blocktrans with time=post.reading_time %}{{ time }} min read{% endblocktrans %}
                             </span>
                             <span>
                                 <i class="bi bi-eye"></i>
-                                {{ post.views_count }} vistas
+                                {% blocktrans with count=post.views_count %}{{ count }} views{% endblocktrans %}
                             </span>
                         </div>
 
@@ -84,11 +86,11 @@
                         {% if post.tags.all %}
                         <div class="mt-4 pt-4 border-top">
                             <h6 class="text-muted mb-3">
-                                <i class="bi bi-tags"></i> Etiquetas:
+                                <i class="bi bi-tags"></i> {% trans "Tags:" %}
                             </h6>
                             <div class="d-flex flex-wrap gap-2">
                                 {% for tag in post.tags.all %}
-                                <a href="{% url 'blog_tag' tag.slug %}" 
+                                <a href="{% url 'blog_tag' tag.slug %}"
                                    class="badge text-decoration-none"
                                    style="background-color: {{ tag.color }}; font-size: 0.9rem; padding: 0.5rem 0.75rem;">
                                     {{ tag.name }}
@@ -101,20 +103,20 @@
                         <!-- Share Buttons -->
                         <div class="mt-4 pt-4 border-top">
                             <h6 class="text-muted mb-3">
-                                <i class="bi bi-share"></i> Compartir:
+                                <i class="bi bi-share"></i> {% trans "Share:" %}
                             </h6>
                             <div class="d-flex gap-2">
-                                <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri }}" 
+                                <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri }}"
                                    target="_blank"
                                    class="btn btn-outline-primary">
                                     <i class="bi bi-linkedin"></i> LinkedIn
                                 </a>
-                                <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ post.title }}" 
+                                <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ post.title }}"
                                    target="_blank"
                                    class="btn btn-outline-info">
                                     <i class="bi bi-twitter"></i> Twitter
                                 </a>
-                                <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" 
+                                <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}"
                                    target="_blank"
                                    class="btn btn-outline-primary">
                                     <i class="bi bi-facebook"></i> Facebook
@@ -129,19 +131,21 @@
                 <div class="card shadow-sm mb-4">
                     <div class="card-body">
                         <h4 class="card-title mb-4">
-                            <i class="bi bi-journal-text text-primary"></i> Artículos Relacionados
+                            <i class="bi bi-journal-text text-primary"></i> {% trans "Related Articles" %}
                         </h4>
                         <div class="row">
                             {% for related in related_posts %}
                             <div class="col-md-4 mb-3">
                                 <div class="card h-100">
-                                    <img src="{{ related.featured_image.url }}" 
-                                         class="card-img-top" 
+                                    {% if related.featured_image %}
+                                    <img src="{{ related.featured_image.url }}"
+                                         class="card-img-top"
                                          alt="{{ related.featured_image_alt }}"
                                          style="height: 120px; object-fit: cover;">
+                                    {% endif %}
                                     <div class="card-body">
                                         <h6 class="card-title">
-                                            <a href="{% url 'blog_post_detail' related.slug %}" 
+                                            <a href="{% url 'blog_post_detail' related.slug %}"
                                                class="text-decoration-none">
                                                 {{ related.title|truncatewords:8 }}
                                             </a>
@@ -163,14 +167,14 @@
                 <div class="card shadow-sm">
                     <div class="card-body">
                         <h4 class="card-title mb-4">
-                            <i class="bi bi-chat-left-text text-success"></i> 
-                            Comentarios ({{ comments.count }})
+                            <i class="bi bi-chat-left-text text-success"></i>
+                            {% blocktrans with count=comments.count %}Comments ({{ count }}){% endblocktrans %}
                         </h4>
 
                         <!-- Comment Form -->
                         <div class="card bg-light mb-4">
                             <div class="card-body">
-                                <h5 class="card-title">Deja un comentario</h5>
+                                <h5 class="card-title">{% trans "Leave a comment" %}</h5>
                                 {% if messages %}
                                     {% for message in messages %}
                                     <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
@@ -183,24 +187,24 @@
                                     {% csrf_token %}
                                     <div class="row">
                                         <div class="col-md-6 mb-3">
-                                            <label for="name" class="form-label">Nombre *</label>
+                                            <label for="name" class="form-label">{% trans "Name" %} *</label>
                                             <input type="text" class="form-control" id="name" name="name" required>
                                         </div>
                                         <div class="col-md-6 mb-3">
-                                            <label for="email" class="form-label">Email *</label>
+                                            <label for="email" class="form-label">{% trans "Email" %} *</label>
                                             <input type="email" class="form-control" id="email" name="email" required>
                                         </div>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="website" class="form-label">Sitio web (opcional)</label>
+                                        <label for="website" class="form-label">{% trans "Website (optional)" %}</label>
                                         <input type="url" class="form-control" id="website" name="website">
                                     </div>
                                     <div class="mb-3">
-                                        <label for="content" class="form-label">Comentario *</label>
+                                        <label for="content" class="form-label">{% trans "Comment" %} *</label>
                                         <textarea class="form-control" id="content" name="content" rows="4" required></textarea>
                                     </div>
                                     <button type="submit" class="btn btn-primary">
-                                        <i class="bi bi-send"></i> Enviar Comentario
+                                        <i class="bi bi-send"></i> {% trans "Submit Comment" %}
                                     </button>
                                 </form>
                             </div>
@@ -216,7 +220,7 @@
                                         <div>
                                             <strong>{{ comment.name }}</strong>
                                             {% if comment.website %}
-                                            <a href="{{ comment.website }}" target="_blank" class="text-decoration-none small">
+                                            <a href="{{ comment.website|absolute_url }}" target="_blank" class="text-decoration-none small">
                                                 <i class="bi bi-link-45deg"></i>
                                             </a>
                                             {% endif %}
@@ -226,9 +230,9 @@
                                         </small>
                                     </div>
                                     <p class="mb-2">{{ comment.content }}</p>
-                                    <button class="btn btn-sm btn-outline-secondary" 
+                                    <button class="btn btn-sm btn-outline-secondary"
                                             onclick="showReplyForm({{ comment.id }})">
-                                        <i class="bi bi-reply"></i> Responder
+                                        <i class="bi bi-reply"></i> {% trans "Reply" %}
                                     </button>
 
                                     <!-- Reply Form -->
@@ -238,26 +242,26 @@
                                             <input type="hidden" name="parent_id" value="{{ comment.id }}">
                                             <div class="row">
                                                 <div class="col-md-6 mb-2">
-                                                    <input type="text" class="form-control form-control-sm" 
-                                                           name="name" placeholder="Nombre *" required>
+                                                    <input type="text" class="form-control form-control-sm"
+                                                           name="name" placeholder="{% trans 'Name' %} *" required>
                                                 </div>
                                                 <div class="col-md-6 mb-2">
-                                                    <input type="email" class="form-control form-control-sm" 
-                                                           name="email" placeholder="Email *" required>
+                                                    <input type="email" class="form-control form-control-sm"
+                                                           name="email" placeholder="{% trans 'Email' %} *" required>
                                                 </div>
                                             </div>
                                             <div class="mb-2">
-                                                <textarea class="form-control form-control-sm" 
-                                                          name="content" rows="2" 
-                                                          placeholder="Tu respuesta *" required></textarea>
+                                                <textarea class="form-control form-control-sm"
+                                                          name="content" rows="2"
+                                                          placeholder="{% trans 'Your reply' %} *" required></textarea>
                                             </div>
                                             <div class="d-flex gap-2">
                                                 <button type="submit" class="btn btn-sm btn-primary">
-                                                    Enviar
+                                                    {% trans "Send" %}
                                                 </button>
-                                                <button type="button" class="btn btn-sm btn-secondary" 
+                                                <button type="button" class="btn btn-sm btn-secondary"
                                                         onclick="hideReplyForm({{ comment.id }})">
-                                                    Cancelar
+                                                    {% trans "Cancel" %}
                                                 </button>
                                             </div>
                                         </form>
@@ -288,7 +292,7 @@
                         {% else %}
                         <p class="text-muted">
                             <i class="bi bi-chat-square-dots"></i>
-                            Sé el primero en comentar este artículo
+                            {% trans "Be the first to comment on this article" %}
                         </p>
                         {% endif %}
                     </div>
@@ -298,40 +302,15 @@
 
             <!-- Sidebar -->
             <div class="col-lg-4">
-                <!-- Newsletter -->
-                <div class="card shadow-sm mb-4">
-                    <div class="card-body">
-                        <h5 class="card-title">
-                            <i class="bi bi-envelope-heart text-danger"></i> Newsletter
-                        </h5>
-                        <p class="card-text text-muted">
-                            Recibe los últimos artículos en tu correo
-                        </p>
-                        <form id="newsletterForm">
-                            {% csrf_token %}
-                            <div class="mb-3">
-                                <input type="text" class="form-control" name="name" placeholder="Tu nombre (opcional)">
-                            </div>
-                            <div class="mb-3">
-                                <input type="email" class="form-control" name="email" placeholder="Tu email" required>
-                            </div>
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="bi bi-send"></i> Suscribirme
-                            </button>
-                        </form>
-                        <div id="newsletterMessage" class="mt-3"></div>
-                    </div>
-                </div>
-
                 <!-- Author Info -->
                 <div class="card shadow-sm mb-4">
                     <div class="card-body">
                         <h5 class="card-title">
-                            <i class="bi bi-person-circle text-primary"></i> Autor
+                            <i class="bi bi-person-circle text-primary"></i> {% trans "Author" %}
                         </h5>
                         <h6>{{ post.author.username }}</h6>
                         <p class="text-muted small mb-0">
-                            Publicado el {{ post.published_date|date:"d/m/Y" }}
+                            {% blocktrans with date=post.published_date|date:"d/m/Y" %}Published on {{ date }}{% endblocktrans %}
                         </p>
                     </div>
                 </div>
@@ -339,7 +318,7 @@
                 <!-- Back to Blog -->
                 <div class="d-grid">
                     <a href="{% url 'blog_home' %}" class="btn btn-outline-primary">
-                        <i class="bi bi-arrow-left"></i> Volver al Blog
+                        <i class="bi bi-arrow-left"></i> {% trans "Back to Blog" %}
                     </a>
                 </div>
             </div>
@@ -371,41 +350,5 @@ function showReplyForm(commentId) {
 function hideReplyForm(commentId) {
     document.getElementById('reply-form-' + commentId).style.display = 'none';
 }
-
-// Newsletter subscription
-document.getElementById('newsletterForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    const formData = new FormData(this);
-    const messageDiv = document.getElementById('newsletterMessage');
-    const submitBtn = this.querySelector('button[type="submit"]');
-    
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Enviando...';
-    
-    fetch('{% url "newsletter_subscribe" %}', {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'X-CSRFToken': formData.get('csrfmiddlewaretoken')
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            messageDiv.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
-            this.reset();
-        } else {
-            messageDiv.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
-        }
-    })
-    .catch(error => {
-        messageDiv.innerHTML = '<div class="alert alert-danger">Error al procesar la solicitud.</div>';
-    })
-    .finally(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="bi bi-send"></i> Suscribirme';
-    });
-});
 </script>
 {% endblock content %}

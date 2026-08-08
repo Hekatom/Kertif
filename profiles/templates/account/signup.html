@@ -1,8 +1,8 @@
 {% extends "account/base_auth.html" %}
-{% load static %}
 {% load socialaccount %}
+{% load static i18n %}
 
-{% block title %}Registrarse{% endblock %}
+{% block title %}{% trans "Sign Up" %}{% endblock %}
 
 {% block content %}
 <div class="login-box">
@@ -11,11 +11,11 @@
             <img src="{% static 'base/img/logo.png' %}" alt="Kertif Logo" style="max-width: 200px;" />
         </a>
     </div>
-    
+
     <div class="card">
         <div class="card-body login-card-body">
-            <p class="login-box-msg">Crea tu cuenta en Kertif</p>
-            
+            <p class="login-box-msg">{% trans "Create your Kertif account" %}</p>
+
             {% if messages %}
                 {% for message in messages %}
                     <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
@@ -24,55 +24,55 @@
                     </div>
                 {% endfor %}
             {% endif %}
-            
+
             {% if form.non_field_errors %}
                 <div class="alert alert-danger alert-dismissible fade show">
                     {{ form.non_field_errors }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             {% endif %}
-            
-            <!-- Social Signup Buttons (RECOMENDADO) -->
+
+            <!-- Social Signup Buttons (RECOMMENDED) -->
             <div class="social-auth-links text-center mb-3 d-grid gap-2">
-                <p class="mb-2"><strong>Regístrate con:</strong></p>
-                
+                <p class="mb-2"><strong>{% trans "Sign up with:" %}</strong></p>
+
                 <!-- Google -->
                 <a href="{% provider_login_url 'google' %}" class="btn btn-outline-danger">
                     <i class="bi bi-google me-2"></i> Google
                 </a>
-                
-                <!-- LinkedIn (descomentar cuando lo configures) -->
+
+                <!-- LinkedIn (uncomment when configured) -->
                 {% comment %}
                 <a href="{% provider_login_url 'linkedin_oauth2' %}" class="btn btn-outline-primary">
                     <i class="bi bi-linkedin me-2"></i> LinkedIn
                 </a>
                 {% endcomment %}
-                
-                <!-- Microsoft (descomentar cuando lo configures) -->
+
+                <!-- Microsoft (uncomment when configured) -->
                 {% comment %}
                 <a href="{% provider_login_url 'microsoft' %}" class="btn btn-outline-info">
                     <i class="bi bi-microsoft me-2"></i> Microsoft
                 </a>
                 {% endcomment %}
             </div>
-            
+
             <div class="text-center my-3">
-                <span class="text-muted">— O con tu correo —</span>
+                <span class="text-muted">— {% trans "Or with your email" %} —</span>
             </div>
-            
+
             <!-- Email/Password Signup Form -->
             <form method="post" action="{% url 'account_signup' %}">
                 {% csrf_token %}
-                
+
                 <div class="mb-3">
-                    <label for="id_email" class="form-label">Correo electrónico</label>
+                    <label for="id_email" class="form-label">{% trans "Email address" %}</label>
                     <div class="input-group">
                         <input
                             type="email"
                             name="email"
                             id="id_email"
                             class="form-control {% if form.email.errors %}is-invalid{% endif %}"
-                            placeholder="tu@correo.com"
+                            placeholder="{% trans 'your@email.com' %}"
                             value="{{ form.email.value|default:'' }}"
                             required
                         />
@@ -84,16 +84,16 @@
                         {% endif %}
                     </div>
                 </div>
-                
+
                 <div class="mb-3">
-                    <label for="id_password1" class="form-label">Contraseña</label>
+                    <label for="id_password1" class="form-label">{% trans "Password" %}</label>
                     <div class="input-group">
                         <input
                             type="password"
                             name="password1"
                             id="id_password1"
                             class="form-control {% if form.password1.errors %}is-invalid{% endif %}"
-                            placeholder="Mínimo 8 caracteres"
+                            placeholder="{% trans 'Minimum 8 characters' %}"
                             required
                         />
                         <div class="input-group-text">
@@ -104,16 +104,16 @@
                         {% endif %}
                     </div>
                 </div>
-                
+
                 <div class="mb-3">
-                    <label for="id_password2" class="form-label">Confirmar contraseña</label>
+                    <label for="id_password2" class="form-label">{% trans "Confirm password" %}</label>
                     <div class="input-group">
                         <input
                             type="password"
                             name="password2"
                             id="id_password2"
                             class="form-control {% if form.password2.errors %}is-invalid{% endif %}"
-                            placeholder="Repite tu contraseña"
+                            placeholder="{% trans 'Repeat your password' %}"
                             required
                         />
                         <div class="input-group-text">
@@ -124,20 +124,20 @@
                         {% endif %}
                     </div>
                 </div>
-                
+
                 <div class="d-grid gap-2">
-                    <button type="submit" class="btn btn-primary">Crear cuenta</button>
+                    <button type="submit" class="btn btn-primary">{% trans "Create account" %}</button>
                 </div>
-                
+
                 {% if redirect_field_value %}
                     <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
                 {% endif %}
             </form>
-            
+
             <hr class="my-3">
-            
+
             <p class="mb-0 text-center">
-                ¿Ya tienes cuenta? <a href="{% url 'account_login' %}">Inicia sesión</a>
+                {% trans "Already have an account?" %} <a href="{% url 'account_login' %}">{% trans "Sign in" %}</a>
             </p>
         </div>
     </div>

@@ -1,4 +1,5 @@
 {% extends "base/issuer_base.html" %}
+{% load i18n %}
 
 {% block content %}
 
@@ -6,15 +7,15 @@
     <!--begin::Header-->
     <div class="card-header">
         <div class="row align-items-center g-2">
-            
+
             <!--begin::Search-->
             <div class="col-12 col-md-4 py-1">
                 <div class="input-group">
-                    <input 
-                        type="text" 
-                        id="searchInput" 
+                    <input
+                        type="text"
+                        id="searchInput"
                         class="form-control"
-                        placeholder="Buscar por ID, nombre, tipo..."
+                        placeholder="{% trans 'Search by ID, name, type...' %}"
                         value="{{ q }}">
                     <span class="input-group-text">
                         <i class="bi bi-search"></i>
@@ -22,12 +23,12 @@
                 </div>
             </div>
             <!--end::Search-->
-            
+
             <!--begin::Filters-->
             <div class="col-12 col-md-4 py-1">
-                <label class="form-label mb-1 small" for="courseTypeFilter">Filtrar por tipo</label>
-                <select 
-                    class="form-control" 
+                <label class="form-label mb-1 small" for="courseTypeFilter">{% trans "Filter by type" %}</label>
+                <select
+                    class="form-control"
                     name="course_types"
                     id="courseTypeFilter"
                     multiple>
@@ -39,38 +40,38 @@
                 </select>
             </div>
             <!--end::Filters-->
-            
+
             <!--begin::Sort & Button-->
             <div class="col-12 col-md-4 py-1 d-flex justify-content-md-end align-items-center gap-2">
                 <select id="sortSelect" class="form-select w-auto">
-                    <option value="" {% if not sort %}selected{% endif %}>Más recientes</option>
-                    <option value="name_asc" {% if sort == "name_asc" %}selected{% endif %}>Nombre A-Z</option>
-                    <option value="name_desc" {% if sort == "name_desc" %}selected{% endif %}>Nombre Z-A</option>
-                    <option value="certificates_desc" {% if sort == "certificates_desc" %}selected{% endif %}>Más certificados</option>
-                    <option value="certificates_asc" {% if sort == "certificates_asc" %}selected{% endif %}>Menos certificados</option>
+                    <option value="" {% if not sort %}selected{% endif %}>{% trans "Most recent" %}</option>
+                    <option value="name_asc" {% if sort == "name_asc" %}selected{% endif %}>{% trans "Name A-Z" %}</option>
+                    <option value="name_desc" {% if sort == "name_desc" %}selected{% endif %}>{% trans "Name Z-A" %}</option>
+                    <option value="certificates_desc" {% if sort == "certificates_desc" %}selected{% endif %}>{% trans "Most certificates" %}</option>
+                    <option value="certificates_asc" {% if sort == "certificates_asc" %}selected{% endif %}>{% trans "Fewer certificates" %}</option>
                 </select>
                 <a href="{% url 'issuer_course_create' %}" class="btn btn-primary">
-                    <i class="bi bi-plus-circle"></i> Nuevo Curso
+                    <i class="bi bi-plus-circle"></i> {% trans "New Course" %}
                 </a>
             </div>
             <!--end::Sort & Button-->
-            
+
         </div>
     </div>
     <!--end::Header-->
-    
+
     <!--begin::Body-->
     <div class="card-body p-0">
         {% if page_obj %}
         <table class="table table-bordered table-hover mb-0">
             <thead>
                 <tr>
-                    <th style="width: 20px" class="text-center">Acciones</th>
+                    <th style="width: 20px" class="text-center">{% trans "Actions" %}</th>
                     <th style="width: 20px">ID</th>
-                    <th style="width: 20px">Nombre del Curso</th>
-                    <th style="width: 20px">Tipo</th>
-                    <th style="width: 20px">Duración</th>
-                    <th style="width: 20px">Certificados</th>
+                    <th style="width: 20px">{% trans "Course Name" %}</th>
+                    <th style="width: 20px">{% trans "Type" %}</th>
+                    <th style="width: 20px">{% trans "Duration" %}</th>
+                    <th style="width: 20px">{% trans "Certificates" %}</th>
                 </tr>
             </thead>
             <tbody>
@@ -84,33 +85,33 @@
                           <ul class="dropdown-menu">
                             <li>
                                 <a class="dropdown-item" href="{% url 'issuer_course_detail' course.id %}">
-                                    <i class="bi bi-eye"></i> Ver detalles
+                                    <i class="bi bi-eye"></i> {% trans "View details" %}
                                 </a>
                             </li>
                             <li>
                                 <a class="dropdown-item" href="{% url 'issuer_course_edit' course.id %}">
-                                    <i class="bi bi-pencil"></i> Editar
+                                    <i class="bi bi-pencil"></i> {% trans "Edit" %}
                                 </a>
                             </li>
                             <li>
                                 <a class="dropdown-item" href="{% url 'issuer_certificate_create_single_from_course' course.id %}">
-                                    <i class="bi bi-award"></i> Emitir un sólo certificado
+                                    <i class="bi bi-award"></i> {% trans "Issue a single certificate" %}
                                 </a>
                             </li>
                             <li>
                                 <a class="dropdown-item" href="{% url 'issuer_certificate_create_bulk_from_course' course.id %}">
-                                    <i class="bi bi-award"></i> Emitir varios certificados
+                                    <i class="bi bi-award"></i> {% trans "Issue multiple certificates" %}
                                 </a>
                             </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <a 
-                                    class="dropdown-item text-danger" 
+                                <a
+                                    class="dropdown-item text-danger"
                                     href="#"
-                                    data-bs-toggle="modal" 
+                                    data-bs-toggle="modal"
                                     data-bs-target="#deleteModal{{ course.id }}"
                                     onclick="event.stopPropagation();">
-                                    <i class="bi bi-trash text-danger"></i> Eliminar
+                                    <i class="bi bi-trash text-danger"></i> {% trans "Delete" %}
                                 </a>
                             </li>
                         </ul>
@@ -121,7 +122,7 @@
                         <strong>{{ course.name }}</strong>
                         {% if course.official_validity %}
                         <br><span class="badge bg-success badge-sm">
-                            <i class="bi bi-patch-check"></i> Validez Oficial
+                            <i class="bi bi-patch-check"></i> {% trans "Official Validity" %}
                         </span>
                         {% endif %}
                     </td>
@@ -140,13 +141,13 @@
                     </td>
                 </tr>
 
-                <!-- Modal para eliminar curso -->
+                <!-- Modal to delete course -->
                 <div class="modal fade" id="deleteModal{{ course.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ course.id }}" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header bg-danger text-white">
                                 <h5 class="modal-title" id="deleteModalLabel{{ course.id }}">
-                                    <i class="bi bi-exclamation-triangle-fill"></i> Confirmar Eliminación
+                                    <i class="bi bi-exclamation-triangle-fill"></i> {% trans "Confirm Deletion" %}
                                 </h5>
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
@@ -155,31 +156,35 @@
                                 <div class="modal-body">
                                     <div class="alert alert-danger" role="alert">
                                         <i class="bi bi-exclamation-circle"></i>
-                                        <strong>¡Atención!</strong> Esta acción es permanente y no se puede deshacer.
+                                        <strong>{% trans "Attention!" %}</strong> {% trans "This action is permanent and cannot be undone." %}
                                     </div>
-                                    
+
                                     <p class="mb-3">
-                                        <strong>Curso:</strong> {{ course.name }}<br>
-                                        <strong>ID:</strong> #{{ course.id }}<br>
-                                        <strong>Certificados emitidos:</strong> {{ course.certificates_count }}
+                                        <strong>{% trans "Course:" %}</strong> {{ course.name }}<br>
+                                        <strong>{% trans "ID:" %}</strong> #{{ course.id }}<br>
+                                        <strong>{% trans "Issued certificates:" %}</strong> {{ course.certificates_count }}
                                     </p>
-                                    
+
                                     <div class="alert alert-info" role="alert">
                                         <i class="bi bi-info-circle"></i>
-                                        Los <strong>{{ course.certificates_count }} certificado{{ course.certificates_count|pluralize }}</strong> emitido{{ course.certificates_count|pluralize }} 
-                                        para este curso <strong>seguirán existiendo</strong> y permanecerán válidos.
+                                        {% blocktrans with count=course.certificates_count %}
+                                        The <strong>{{ count }} certificate{{ count|pluralize }}</strong> issued
+                                        for this course <strong>will continue to exist</strong> and will remain valid.
+                                        {% endblocktrans %}
                                     </div>
-                                    
+
                                     <p class="mb-0">
-                                        ¿Estás seguro que deseas eliminar el curso <strong>"{{ course.name }}"</strong>?
+                                        {% blocktrans with name=course.name %}
+                                        Are you sure you want to delete the course <strong>"{{ name }}"</strong>?
+                                        {% endblocktrans %}
                                     </p>
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                        <i class="bi bi-x-circle"></i> Cancelar
+                                        <i class="bi bi-x-circle"></i> {% trans "Cancel" %}
                                     </button>
                                     <button type="submit" class="btn btn-danger">
-                                        <i class="bi bi-trash"></i> Confirmar Eliminación
+                                        <i class="bi bi-trash"></i> {% trans "Confirm Deletion" %}
                                     </button>
                                 </div>
                             </form>
@@ -192,7 +197,7 @@
                 <tr>
                     <td colspan="6" class="text-center text-muted p-5">
                         <i class="bi bi-inbox" style="font-size: 3rem;"></i>
-                        <p class="mt-3 mb-0">No se encontraron cursos.</p>
+                        <p class="mt-3 mb-0">{% trans "No courses found." %}</p>
                     </td>
                 </tr>
                 {% endfor %}
@@ -203,38 +208,42 @@
             <i class="bi bi-inbox" style="font-size: 3rem;"></i>
             <p class="mt-3 mb-0">
                 {% if q %}
-                    No se encontraron cursos que coincidan con tu búsqueda.
+                    {% trans "No courses matching your search were found." %}
                 {% else %}
-                    Aún no has registrado ningún curso.
+                    {% trans "You have not registered any courses yet." %}
                 {% endif %}
             </p>
             {% if not q %}
             <a href="{% url 'issuer_course_create' %}" class="btn btn-primary mt-3">
-                <i class="bi bi-plus-circle"></i> Registrar Primer Curso
+                <i class="bi bi-plus-circle"></i> {% trans "Register First Course" %}
             </a>
             {% endif %}
         </div>
         {% endif %}
     </div>
     <!--end::Body-->
-    
+
     <!--begin::Footer-->
     <div class="card-footer text-center">
         <div class="mb-2">
-            Mostrando <strong>{{ start_index }}-{{ end_index }}</strong> de <strong>{{ total_courses }}</strong> resultado{{ total_courses|pluralize }}
+            {% blocktrans with start=start_index end=end_index total=total_courses %}
+            Showing <strong>{{ start }}-{{ end }}</strong> of <strong>{{ total }}</strong> result{{ total|pluralize }}
+            {% endblocktrans %}
         </div>
         <div>
             {% if page_obj.has_previous %}
-                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-secondary btn-sm">Anterior</a>
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-secondary btn-sm">{% trans "Previous" %}</a>
             {% endif %}
-            <span class="mx-2">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+            {% blocktrans with number=page_obj.number num_pages=page_obj.paginator.num_pages %}
+            <span class="mx-2">Page {{ number }} of {{ num_pages }}</span>
+            {% endblocktrans %}
             {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-secondary btn-sm">Siguiente</a>
+                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-secondary btn-sm">{% trans "Next" %}</a>
             {% endif %}
         </div>
     </div>
     <!--end::Footer-->
-    
+
 </div>
 
 {% endblock content %}
@@ -246,47 +255,47 @@ jQuery(document).ready(function() {
     jQuery('#courseTypeFilter').select2({
         allowClear: true,
         width: '100%',
-        placeholder: 'Todos los tipos',
+        placeholder: '{% trans "All types" %}',
         closeOnSelect: false
     });
-    
+
     const searchInput = document.getElementById("searchInput");
     const typeSelect = jQuery('#courseTypeFilter');
     const sortSelect = document.getElementById("sortSelect");
-    
+
     // Clickable rows
     document.querySelectorAll(".clickable-row").forEach(row => {
         row.addEventListener("click", function() {
             window.location = this.dataset.href;
         });
     });
-    
+
     // Rebuild URL with filters
     function applyFilters() {
         const q = searchInput.value;
         const types = typeSelect.val() || [];
         const sort = sortSelect.value;
-        
+
         const params = new URLSearchParams();
         if (q) params.append("q", q);
         types.forEach(t => params.append("course_types[]", t));
         if (sort) params.append("sort", sort);
-        
+
         window.location.href = `?${params.toString()}`;
     }
-    
+
     // Event listeners
     let searchTimeout;
     searchInput.addEventListener("input", () => {
         clearTimeout(searchTimeout);
         searchTimeout = setTimeout(() => applyFilters(), 500);
     });
-    
+
     // Select2 change event
     typeSelect.on('change', function() {
         applyFilters();
     });
-    
+
     sortSelect.addEventListener("change", () => applyFilters());
 });
 </script>

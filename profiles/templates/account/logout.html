@@ -1,7 +1,7 @@
 {% extends "account/base_auth.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Cerrar Sesión{% endblock %}
+{% block title %}{% trans "Sign Out" %}{% endblock %}
 
 {% block content %}
 <div class="login-box">
@@ -10,25 +10,25 @@
             <img src="{% static 'base/img/logo.png' %}" alt="Kertif Logo" style="max-width: 200px;" />
         </a>
     </div>
-    
+
     <div class="card">
         <div class="card-body login-card-body">
-            <p class="login-box-msg">¿Estás seguro que deseas cerrar sesión?</p>
-            
+            <p class="login-box-msg">{% trans "Are you sure you want to sign out?" %}</p>
+
             <form method="post" action="{% url 'account_logout' %}">
                 {% csrf_token %}
                 <div class="d-grid gap-2 mb-3">
                     <button type="submit" class="btn btn-danger">
                         <i class="bi bi-box-arrow-right me-2"></i>
-                        Sí, cerrar sesión
+                        {% trans "Yes, sign out" %}
                     </button>
                 </div>
             </form>
-            
+
             <div class="text-center">
                 <a href="javascript:history.back()" class="text-muted">
                     <i class="bi bi-arrow-left me-1"></i>
-                    Volver atrás
+                    {% trans "Go back" %}
                 </a>
             </div>
         </div>

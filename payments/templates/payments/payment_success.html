@@ -1,5 +1,5 @@
 {% extends 'base/issuer_base.html' %}
-{% load static %}
+{% load static i18n %}
 
 {% block content %}
 <div class="container-fluid">
@@ -8,85 +8,85 @@
             <div class="card card-success">
                 <div class="card-header">
                     <h3 class="card-title">
-                        <i class="bi bi-check-circle-fill"></i> ¡Pago Exitoso!
+                        <i class="bi bi-check-circle-fill"></i> {% trans "Payment Successful!" %}
                     </h3>
                 </div>
-                
+
                 <div class="card-body text-center">
                     <div class="mb-4">
                         <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
                     </div>
-                    
-                    <h3 class="mb-3">¡Tu pago ha sido procesado exitosamente!</h3>
-                    <p class="text-muted mb-4">Gracias por tu pago. Tu transacción se ha completado correctamente.</p>
-                    
+
+                    <h3 class="mb-3">{% trans "Your payment has been processed successfully!" %}</h3>
+                    <p class="text-muted mb-4">{% trans "Thank you for your payment. Your transaction has been completed correctly." %}</p>
+
                     <div class="alert alert-success">
-                        <h5><i class="bi bi-info-circle"></i> ¿Qué sigue?</h5>
+                        <h5><i class="bi bi-info-circle"></i> {% trans "What's next?" %}</h5>
                         <ul class="list-unstyled mb-0 text-start">
                             {% if payment.includes_activation_fee %}
                             <li class="mb-2">
                                 <i class="bi bi-check-circle text-success"></i>
-                                <strong>Tu cuenta de emisor ha sido activada</strong> - Ya puedes emitir certificados
+                                <strong>{% trans "Your issuer account has been activated" %}</strong> - {% trans "You can now issue certificates" %}
                             </li>
                             {% endif %}
                             {% if payment.certificates_count > 0 %}
                             <li class="mb-2">
                                 <i class="bi bi-check-circle text-success"></i>
-                                <strong>{{ payment.certificates_count }} certificado(s) activado(s)</strong> - Los destinatarios recibirán sus certificados por email
+                                <strong>{% blocktrans with count=payment.certificates_count %}{{ count }} certificate(s) activated{% endblocktrans %}</strong> - {% trans "Recipients can view and claim them from their Kertif account." %}
                             </li>
                             {% endif %}
                             <li>
                                 <i class="bi bi-check-circle text-success"></i>
-                                Recibirás un comprobante de pago en tu correo electrónico
+                                {% trans "This payment is available anytime in your Payment History." %}
                             </li>
                         </ul>
                     </div>
-                    
-                    <!-- Detalles del pago -->
+
+                    <!-- Transaction details -->
                     <div class="card mb-4">
                         <div class="card-header bg-light">
-                            <h5 class="mb-0">Detalles de la Transacción</h5>
+                            <h5 class="mb-0">{% trans "Transaction Details" %}</h5>
                         </div>
                         <div class="card-body">
                             <table class="table table-borderless">
                                 <tr>
-                                    <td class="text-end"><strong>ID de Pago:</strong></td>
+                                    <td class="text-end"><strong>{% trans "Payment ID:" %}</strong></td>
                                     <td class="text-start">#{{ payment.id }}</td>
                                 </tr>
                                 {% if payment.order_id %}
                                 <tr>
-                                    <td class="text-end"><strong>ID de Orden:</strong></td>
+                                    <td class="text-end"><strong>{% trans "Order ID:" %}</strong></td>
                                     <td class="text-start">{{ payment.order_id }}</td>
                                 </tr>
                                 {% endif %}
                                 <tr>
-                                    <td class="text-end"><strong>Monto Total:</strong></td>
+                                    <td class="text-end"><strong>{% trans "Total Amount:" %}</strong></td>
                                     <td class="text-start"><strong class="text-success">${{ payment.total }} MXN</strong></td>
                                 </tr>
                                 <tr>
-                                    <td class="text-end"><strong>Fecha:</strong></td>
+                                    <td class="text-end"><strong>{% trans "Date:" %}</strong></td>
                                     <td class="text-start">{{ payment.paid_date|default:payment.created_date|date:"d/m/Y H:i" }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-end"><strong>Estado:</strong></td>
+                                    <td class="text-end"><strong>{% trans "Status:" %}</strong></td>
                                     <td class="text-start"><span class="badge bg-success">{{ payment.status.name }}</span></td>
                                 </tr>
                             </table>
                         </div>
                     </div>
-                    
-                    <!-- Items pagados -->
+
+                    <!-- Paid items -->
                     <div class="card mb-4">
                         <div class="card-header bg-light">
-                            <h5 class="mb-0">Items Pagados</h5>
+                            <h5 class="mb-0">{% trans "Paid Items" %}</h5>
                         </div>
                         <div class="card-body">
                             <table class="table table-sm">
                                 <thead>
                                     <tr>
-                                        <th>Descripción</th>
-                                        <th class="text-center">Cantidad</th>
-                                        <th class="text-end">Subtotal</th>
+                                        <th>{% trans "Description" %}</th>
+                                        <th class="text-center">{% trans "Quantity" %}</th>
+                                        <th class="text-end">{% trans "Subtotal" %}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -101,17 +101,17 @@
                             </table>
                         </div>
                     </div>
-                    
-                    <!-- Botones de acción -->
+
+                    <!-- Action buttons -->
                     <div class="d-grid gap-2">
                         <a href="{% url 'payment_detail' payment.id %}" class="btn btn-primary btn-lg">
-                            <i class="bi bi-file-earmark-text"></i> Ver Detalles Completos
+                            <i class="bi bi-file-earmark-text"></i> {% trans "View Full Details" %}
                         </a>
                         <a href="{% url 'issuer_dashboard' %}" class="btn btn-success">
-                            <i class="bi bi-speedometer"></i> Ir al Dashboard
+                            <i class="bi bi-speedometer"></i> {% trans "Go to Dashboard" %}
                         </a>
                         <a href="{% url 'payment_history' %}" class="btn btn-outline-secondary">
-                            <i class="bi bi-clock-history"></i> Ver Historial de Pagos
+                            <i class="bi bi-clock-history"></i> {% trans "View Payment History" %}
                         </a>
                     </div>
                 </div>

@@ -1,5 +1,5 @@
 {% extends 'base/issuer_base.html' %}
-{% load static %}
+{% load static i18n %}
 
 {% block content %}
 <div class="container-fluid">
@@ -9,54 +9,53 @@
             <div class="card card-dark">
                 <div class="card-header">
                     <h3 class="card-title">
-                        <i class="bi bi-shield-check"></i> Proceso de Verificación de Emisor
+                        <i class="bi bi-shield-check"></i> {% trans "Issuer Verification Process" %}
                     </h3>
                 </div>
                 <div class="card-body">
                     <!-- Información introductoria -->
                     <div class="alert alert-info">
-                        <h5><i class="bi bi-info-circle"></i> Bienvenido al Programa de Emisores</h5>
+                        <h5><i class="bi bi-info-circle"></i> {% trans "Welcome to the Issuers Program" %}</h5>
                         <p class="mb-0">
-                            Para comenzar a emitir certificados en Kertif, debes completar el proceso de admisión.
-                            El <strong>costo es el mismo</strong> independientemente de si eliges ser verificado o no.
+                            {% trans "To start issuing certificates on Kertif, you must complete the admission process." %}
+                            {% trans "The" %} <strong>{% trans "cost is the same" %}</strong> {% trans "regardless of whether you choose to be verified or not." %}
                         </p>
                     </div>
 
                     <form method="post" enctype="multipart/form-data" id="verificationForm">
                         {% csrf_token %}
-                        
+
                         <!-- Paso 1: Elegir tipo de emisor -->
                         <div class="card mb-4">
                             <div class="card-header bg-primary">
-                                <h4 class="mb-0">Paso 1: Elige tu Tipo de Emisor</h4>
+                                <h4 class="mb-0">{% trans "Step 1: Choose Your Issuer Type" %}</h4>
                             </div>
                             <div class="card-body">
                                 <div class="form-group">
                                     <label class="d-block mb-3">
-                                        <strong>¿Deseas ser un Emisor Verificado?</strong>
+                                        <strong>{% trans "Do you want to be a Verified Issuer?" %}</strong>
                                     </label>
-                                    
+
                                     <div class="form-check mb-3">
-                                        <input class="form-check-input" type="radio" name="wants_verification" 
+                                        <input class="form-check-input" type="radio" name="wants_verification"
                                                id="verifiedYes" value="yes" checked>
                                         <label class="form-check-label" for="verifiedYes">
-                                            <strong>Sí, quiero ser Emisor Verificado</strong>
+                                            <strong>{% trans "Yes, I want to be a Verified Issuer" %}</strong>
                                             <i class="bi bi-patch-check-fill text-success"></i>
                                             <p class="text-muted mb-0">
-                                                Además de emitir certificados, aparecerá un ícono de verificación 
-                                                <i class="bi bi-patch-check-fill text-success"></i> junto a tus certificaciones 
-                                                y las de tus representantes legales o maestros.
+                                                {% trans "In addition to issuing certificates, a verification icon" %}
+                                                <i class="bi bi-patch-check-fill text-success"></i> {% trans "will appear next to your certifications and those of your legal representatives or teachers." %}
                                             </p>
                                         </label>
                                     </div>
-                                    
+
                                     <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="wants_verification" 
+                                        <input class="form-check-input" type="radio" name="wants_verification"
                                                id="verifiedNo" value="no">
                                         <label class="form-check-label" for="verifiedNo">
-                                            <strong>No, solo quiero emitir certificados</strong>
+                                            <strong>{% trans "No, I just want to issue certificates" %}</strong>
                                             <p class="text-muted mb-0">
-                                                Podrás emitir certificados sin el proceso de verificación adicional.
+                                                {% trans "You will be able to issue certificates without the additional verification process." %}
                                             </p>
                                         </label>
                                     </div>
@@ -67,56 +66,55 @@
                         <!-- Paso 2: Información de verificación (solo si elige verificado) -->
                         <div class="card mb-4" id="verificationInfo" style="display: block;">
                             <div class="card-header bg-success">
-                                <h4 class="mb-0">Paso 2: Información de Verificación</h4>
+                                <h4 class="mb-0">{% trans "Step 2: Verification Information" %}</h4>
                             </div>
                             <div class="card-body">
                                 <div class="alert alert-secondary">
                                     <i class="bi bi-shield-lock"></i>
-                                    <strong>Protección de Datos:</strong> Toda tu información estará protegida 
-                                    bajo la Ley de Protección de Datos Personales.
+                                    <strong>{% trans "Data Protection:" %}</strong> {% trans "All your information will be protected under the Personal Data Protection Law." %}
                                 </div>
 
                                 <!-- Nombre completo -->
                                 <div class="form-group mb-3">
-                                    <label for="full_name" class="required">Nombre Completo</label>
-                                    <input type="text" class="form-control" id="full_name" name="full_name" 
-                                           placeholder="Nombre completo como aparece en tu identificación" required>
+                                    <label for="full_name" class="required">{% trans "Full Name" %}</label>
+                                    <input type="text" class="form-control" id="full_name" name="full_name"
+                                           placeholder="{% trans 'Full name as it appears on your ID' %}" required>
                                 </div>
 
                                 <!-- Imagen de identificación -->
                                 <div class="form-group mb-3">
                                     <label for="identification_document" class="required">
-                                        Imagen de Identificación Oficial
+                                        {% trans "Official ID Image" %}
                                     </label>
-                                    <input type="file" class="form-control" id="identification_document" 
-                                           name="identification_document" 
+                                    <input type="file" class="form-control" id="identification_document"
+                                           name="identification_document"
                                            accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" required>
                                     <small class="form-text text-muted">
-                                        Formatos aceptados: PDF, DOC, DOCX, PNG, JPG, JPEG, WEBP
+                                        {% trans "Accepted formats: PDF, DOC, DOCX, PNG, JPG, JPEG, WEBP" %}
                                     </small>
                                 </div>
 
                                 <!-- Comprobante de domicilio -->
                                 <div class="form-group mb-3">
                                     <label for="address_proof" class="required">
-                                        Comprobante de Domicilio
+                                        {% trans "Proof of Address" %}
                                     </label>
-                                    <input type="file" class="form-control" id="address_proof" 
-                                           name="address_proof" 
+                                    <input type="file" class="form-control" id="address_proof"
+                                           name="address_proof"
                                            accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" required>
                                     <small class="form-text text-muted">
-                                        Formatos aceptados: PDF, DOC, DOCX, PNG, JPG, JPEG, WEBP
+                                        {% trans "Accepted formats: PDF, DOC, DOCX, PNG, JPG, JPEG, WEBP" %}
                                     </small>
                                 </div>
 
                                 <!-- Política de privacidad -->
                                 <div class="form-group mb-3">
                                     <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" id="privacy_policy" 
+                                        <input class="form-check-input" type="checkbox" id="privacy_policy"
                                                name="privacy_policy" required>
                                         <label class="form-check-label required" for="privacy_policy">
-                                            He leído y acepto la 
-                                            <a href="#" target="_blank">Política de Privacidad y Uso de Datos</a>
+                                            {% trans "I have read and accept the" %}
+                                            <a href="#" target="_blank">{% trans "Privacy and Data Use Policy" %}</a>
                                         </label>
                                     </div>
                                 </div>
@@ -126,12 +124,11 @@
                         <!-- Paso 3: Certificaciones (solo si elige verificado) -->
                         <div class="card mb-4" id="certificationsInfo" style="display: block;">
                             <div class="card-header bg-info">
-                                <h4 class="mb-0">Paso 3: Tus Certificaciones (Opcional)</h4>
+                                <h4 class="mb-0">{% trans "Step 3: Your Certifications (Optional)" %}</h4>
                             </div>
                             <div class="card-body">
                                 <p class="text-muted">
-                                    Agrega las certificaciones que posees. Esto ayudará a validar tu experiencia 
-                                    como emisor de certificados.
+                                    {% trans "Add the certifications you hold. This will help validate your experience as a certificate issuer." %}
                                 </p>
 
                                 <div id="certificationsContainer">
@@ -139,9 +136,9 @@
                                 </div>
 
                                 <button type="button" class="btn btn-secondary" id="addCertification">
-                                    <i class="bi bi-plus-circle"></i> Agregar Certificación
+                                    <i class="bi bi-plus-circle"></i> {% trans "Add Certification" %}
                                 </button>
-                                
+
                                 <input type="hidden" name="cert_count" id="cert_count" value="0">
                             </div>
                         </div>
@@ -150,10 +147,10 @@
                         <div class="card">
                             <div class="card-body text-center">
                                 <button type="submit" class="btn btn-primary btn-lg">
-                                    <i class="bi bi-send"></i> Enviar Solicitud
+                                    <i class="bi bi-send"></i> {% trans "Submit Application" %}
                                 </button>
                                 <a href="{% url 'issuer_profile' %}" class="btn btn-secondary btn-lg">
-                                    <i class="bi bi-arrow-left"></i> Cancelar
+                                    <i class="bi bi-arrow-left"></i> {% trans "Cancel" %}
                                 </a>
                             </div>
                         </div>
@@ -201,69 +198,69 @@
     document.getElementById('addCertification').addEventListener('click', function() {
         const container = document.getElementById('certificationsContainer');
         const certIndex = certificationCount;
-        
+
         const certCard = document.createElement('div');
         certCard.className = 'card mb-3 certification-card';
         certCard.setAttribute('data-cert-index', certIndex);
         certCard.innerHTML = `
             <div class="card-header bg-secondary d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-award"></i> Certificación #${certIndex + 1}</span>
+                <span><i class="bi bi-award"></i> {% trans "Certification" %} #${certIndex + 1}</span>
                 <button type="button" class="btn btn-sm btn-danger remove-cert" data-cert-index="${certIndex}">
-                    <i class="bi bi-trash"></i> Eliminar
+                    <i class="bi bi-trash"></i> {% trans "Remove" %}
                 </button>
             </div>
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label for="cert_name_${certIndex}">Nombre de la Certificación</label>
-                        <input type="text" class="form-control" id="cert_name_${certIndex}" 
-                               name="cert_name_${certIndex}" 
-                               placeholder="Ej: Certificación en Gestión de Proyectos">
+                        <label for="cert_name_${certIndex}">{% trans "Certification Name" %}</label>
+                        <input type="text" class="form-control" id="cert_name_${certIndex}"
+                               name="cert_name_${certIndex}"
+                               placeholder="{% trans "e.g.: Project Management Certification" %}">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="cert_organization_${certIndex}">Organización Emisora</label>
-                        <input type="text" class="form-control" id="cert_organization_${certIndex}" 
-                               name="cert_organization_${certIndex}" 
-                               placeholder="Ej: PMI, IEEE, etc.">
+                        <label for="cert_organization_${certIndex}">{% trans "Issuing Organization" %}</label>
+                        <input type="text" class="form-control" id="cert_organization_${certIndex}"
+                               name="cert_organization_${certIndex}"
+                               placeholder="{% trans "e.g.: PMI, IEEE, etc." %}">
                     </div>
                 </div>
-                
+
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label for="cert_issue_date_${certIndex}">Fecha de Emisión</label>
-                        <input type="date" class="form-control" id="cert_issue_date_${certIndex}" 
+                        <label for="cert_issue_date_${certIndex}">{% trans "Issue Date" %}</label>
+                        <input type="date" class="form-control" id="cert_issue_date_${certIndex}"
                                name="cert_issue_date_${certIndex}">
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="cert_expiration_date_${certIndex}">Fecha de Vencimiento (Opcional)</label>
-                        <input type="date" class="form-control" id="cert_expiration_date_${certIndex}" 
+                        <label for="cert_expiration_date_${certIndex}">{% trans "Expiration Date (Optional)" %}</label>
+                        <input type="date" class="form-control" id="cert_expiration_date_${certIndex}"
                                name="cert_expiration_date_${certIndex}">
                     </div>
                 </div>
-                
+
                 <div class="form-group mb-3">
-                    <label for="cert_image_${certIndex}">Imagen del Diploma o Evidencia</label>
-                    <input type="file" class="form-control" id="cert_image_${certIndex}" 
-                           name="cert_image_${certIndex}" 
+                    <label for="cert_image_${certIndex}">{% trans "Diploma or Evidence Image" %}</label>
+                    <input type="file" class="form-control" id="cert_image_${certIndex}"
+                           name="cert_image_${certIndex}"
                            accept=".png,.jpg,.jpeg,.webp,.pdf">
                     <small class="form-text text-muted">
-                        Formatos aceptados: PNG, JPG, JPEG, WEBP, PDF
+                        {% trans "Accepted formats: PNG, JPG, JPEG, WEBP, PDF" %}
                     </small>
                 </div>
-                
+
                 <div class="form-group mb-0">
-                    <label for="cert_description_${certIndex}">Descripción (Opcional)</label>
-                    <textarea class="form-control" id="cert_description_${certIndex}" 
-                              name="cert_description_${certIndex}" rows="3" 
-                              placeholder="Breve descripción de la certificación..."></textarea>
+                    <label for="cert_description_${certIndex}">{% trans "Description (Optional)" %}</label>
+                    <textarea class="form-control" id="cert_description_${certIndex}"
+                              name="cert_description_${certIndex}" rows="3"
+                              placeholder="{% trans "Brief description of the certification..." %}"></textarea>
                 </div>
             </div>
         `;
-        
+
         container.appendChild(certCard);
         certificationCount++;
         document.getElementById('cert_count').value = certificationCount;
-        
+
         // Agregar evento para eliminar
         certCard.querySelector('.remove-cert').addEventListener('click', function() {
             certCard.remove();
@@ -275,7 +272,7 @@
     function updateCertificationNumbers() {
         const cards = document.querySelectorAll('.certification-card');
         cards.forEach((card, index) => {
-            card.querySelector('.card-header span').textContent = `Certificación #${index + 1}`;
+            card.querySelector('.card-header span').textContent = `{% trans "Certification" %} #${index + 1}`;
         });
         document.getElementById('cert_count').value = cards.length;
     }
@@ -283,12 +280,12 @@
     // Validación del formulario
     document.getElementById('verificationForm').addEventListener('submit', function(e) {
         const wantsVerification = document.querySelector('input[name="wants_verification"]:checked').value;
-        
+
         if (wantsVerification === 'yes') {
             const privacyAccepted = document.getElementById('privacy_policy').checked;
             if (!privacyAccepted) {
                 e.preventDefault();
-                alert('Debes aceptar la Política de Privacidad para continuar.');
+                alert('{% trans "You must accept the Privacy Policy to continue." %}');
                 return false;
             }
         }
@@ -300,11 +297,11 @@
         content: " *";
         color: red;
     }
-    
+
     .certification-card {
         border-left: 4px solid #17a2b8;
     }
-    
+
     .form-control:focus {
         border-color: #17a2b8;
         box-shadow: 0 0 0 0.2rem rgba(23, 162, 184, 0.25);

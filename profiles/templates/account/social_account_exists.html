@@ -1,51 +1,51 @@
 {% extends "account/base_auth.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Cuenta Existente{% endblock %}
+{% block title %}{% trans "Existing Account" %}{% endblock %}
 
 {% block content %}
 <div class="login-box">
     <div class="login-logo">
         <a href="{% url 'home' %}">
-            <img src="{% static 'base/img/logo.png' %}" alt="Kertif Logo" style="max-width: 200px;" />
+            <img src="{% static 'base/img/logo.png' %}" alt="{% trans 'Kertif Logo' %}" style="max-width: 200px;" />
         </a>
     </div>
-    
+
     <div class="card">
         <div class="card-body login-card-body">
             <div class="text-center mb-4">
                 <i class="bi bi-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
             </div>
-            
-            <h4 class="text-center mb-3">Cuenta Existente</h4>
-            
+
+            <h4 class="text-center mb-3">{% trans "Existing Account" %}</h4>
+
             <div class="alert alert-warning">
                 {{ message|safe }}
             </div>
-            
+
             <div class="provider-info mb-4">
-                <p class="mb-2"><strong>Tu correo:</strong> {{ email }}</p>
-                <p class="mb-2"><strong>Intentaste con:</strong> {{ current_provider }}</p>
-                <p class="mb-0"><strong>Debes usar:</strong> 
+                <p class="mb-2"><strong>{% trans "Your email:" %}</strong> {{ email }}</p>
+                <p class="mb-2"><strong>{% trans "You tried with:" %}</strong> {{ current_provider }}</p>
+                <p class="mb-0"><strong>{% trans "You must use:" %}</strong>
                     {% for provider in existing_providers %}
                         <span class="badge bg-primary">{{ provider }}</span>
                     {% endfor %}
                 </p>
             </div>
-            
+
             <div class="d-grid gap-2">
                 <a href="{% url 'account_login' %}" class="btn btn-primary">
                     <i class="bi bi-arrow-left me-2"></i>
-                    Volver a Iniciar Sesión
+                    {% trans "Back to Sign In" %}
                 </a>
             </div>
-            
+
             <hr class="my-4">
-            
+
             <div class="text-center">
                 <p class="text-muted small mb-0">
                     <i class="bi bi-info-circle me-1"></i>
-                    Esto ayuda a mantener tu cuenta segura y evita duplicados.
+                    {% trans "This helps keep your account secure and prevents duplicates." %}
                 </p>
             </div>
         </div>
@@ -59,7 +59,7 @@
         border-radius: 0.5rem;
         border-left: 4px solid #ffc107;
     }
-    
+
     .badge {
         font-size: 0.9rem;
         padding: 0.4rem 0.8rem;

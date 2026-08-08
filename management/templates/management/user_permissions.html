@@ -1,0 +1,176 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% blocktrans with username=target.username %}Permissions: {{ username }} — Kertif Management{% endblocktrans %}{% endblock %}
+{% block topbar_title %}{% trans "User Permissions" %}{% endblock %}
+{% block breadcrumb %}
+  <i class="bi bi-chevron-right" style="font-size:10px;"></i>
+  <a href="{% url 'management_user_list' %}">{% trans "Users" %}</a>
+  <i class="bi bi-chevron-right" style="font-size:10px;"></i> {{ target.username }}
+{% endblock %}
+{% block topbar_actions %}<a href="{% url 'management_user_list' %}" class="btn-back"><i class="bi bi-arrow-left"></i> {% trans "Back" %}</a>{% endblock %}
+{% block extra_head %}
+<style>
+.perm-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px; }
+.perm-item { display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;padding:3px 0; }
+.perm-item input { flex-shrink:0; }
+.app-section { margin-bottom:18px; }
+.app-label {
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+  color:var(--text-muted);border-bottom:1px solid var(--border);
+  padding-bottom:4px;margin-bottom:8px;
+  display:flex;align-items:center;gap:8px;
+}
+</style>
+{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+  <div style="width:44px;height:44px;border-radius:50%;background:var(--accent-lo);border:2px solid var(--accent);
+              display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--accent);">
+    {{ target.username|first|upper }}
+  </div>
+  <div>
+    <div style="font-size:18px;font-weight:700;">{{ target.get_full_name|default:target.username }}</div>
+    <div style="font-size:12px;color:var(--text-muted);">{{ target.email }}</div>
+  </div>
+  {% if target.is_superuser %}<span class="badge purple">{% trans "Superuser" %}</span>{% endif %}
+  {% if target.is_staff %}<span class="badge blue">{% trans "Staff" %}</span>{% endif %}
+  {% if not target.is_active %}<span class="badge red">{% trans "Inactive" %}</span>{% endif %}
+</div>
+
+<div class="detail-grid" style="margin-bottom:20px;align-items:start;">
+  <!-- Account Flags -->
+  <div class="card">
+    <div class="card-header"><i class="bi bi-person-gear" style="color:var(--accent);"></i><div class="card-title">{% trans "Account Flags" %}</div></div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="set_staff">
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px;">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;">
+            <input type="checkbox" name="is_staff" {% if target.is_staff %}checked{% endif %}
+                   style="width:16px;height:16px;">
+            <div>
+              <strong>{% trans "Is Staff" %}</strong>
+              <div style="font-size:11px;color:var(--text-muted);">{% trans "Can log into this management console" %}</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;">
+            <input type="checkbox" name="is_superuser" {% if target.is_superuser %}checked{% endif %}
+                   style="width:16px;height:16px;">
+            <div>
+              <strong>{% trans "Is Superuser" %}</strong>
+              <div style="font-size:11px;color:var(--text-muted);">{% trans "Full access to everything; bypasses permission checks" %}</div>
+            </div>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">
+          <i class="bi bi-check-lg"></i> {% trans "Save Flags" %}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Grants -->
+  <div class="card">
+    <div class="card-header"><i class="bi bi-lightning-fill" style="color:var(--amber);"></i><div class="card-title">{% trans "Quick Grants" %}</div></div>
+    <div class="card-body">
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+        {% trans "Add a predefined permission set for a management section." %}
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+        {% for sec in section_keys %}
+        <form method="post" style="display:inline;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_management_access">
+          <input type="hidden" name="section" value="{{ sec }}">
+          <button type="submit" class="btn btn-ghost btn-sm">
+            <i class="bi bi-plus"></i> {{ sec|title }}
+          </button>
+        </form>
+        {% endfor %}
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="clear_permissions">
+        <button type="submit" class="btn btn-danger btn-sm"
+                onclick="return confirm('{% blocktrans with username=target.username %}Clear ALL permissions for {{ username }}?{% endblocktrans %}')">
+          <i class="bi bi-trash"></i> {% trans "Clear All Permissions" %}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Full permissions grid -->
+<div class="card">
+  <div class="card-header">
+    <i class="bi bi-shield-check" style="color:var(--green);"></i>
+    <div class="card-title">{% trans "Granular Permissions" %}</div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+      <input type="text" id="perm-search" placeholder="{% trans 'Filter permissions…' %}"
+             style="padding:5px 10px;background:var(--bg);border:1px solid var(--border);
+                    border-radius:6px;color:var(--text);font-size:12px;outline:none;"
+             oninput="filterPerms(this.value)">
+    </div>
+  </div>
+  <div class="card-body">
+    <form method="post" id="perms-form">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="set_permissions">
+      {% for app_label, perms in perms_by_app.items %}
+      <div class="app-section" data-app="{{ app_label }}">
+        <div class="app-label">
+          <label style="cursor:pointer;display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" class="select-all-app" data-app="{{ app_label }}"
+                   onchange="toggleAll(this)">
+            {{ app_label }}
+          </label>
+        </div>
+        <div class="perm-grid">
+          {% for perm in perms %}
+          <label class="perm-item perm-row" data-name="{{ perm.codename }} {{ perm.name }}">
+            <input type="checkbox" name="permissions" value="{{ perm.id }}"
+                   {% if perm.id in current_perm_ids %}checked{% endif %}>
+            <span>
+              <span style="font-family:var(--mono);font-size:11px;color:var(--text-muted);">{{ perm.codename }}</span>
+              <span style="color:var(--text-dim);">— {{ perm.name }}</span>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+      <div style="margin-top:20px;">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-check-lg"></i> {% trans "Save Permissions" %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterPerms(q) {
+  const lower = q.toLowerCase();
+  document.querySelectorAll('.perm-row').forEach(row => {
+    const match = row.dataset.name.toLowerCase().includes(lower);
+    row.style.display = match ? '' : 'none';
+  });
+  // hide empty app sections
+  document.querySelectorAll('.app-section').forEach(sec => {
+    const visible = [...sec.querySelectorAll('.perm-row')].some(r => r.style.display !== 'none');
+    sec.style.display = visible ? '' : 'none';
+  });
+}
+
+function toggleAll(cb) {
+  const app = cb.dataset.app;
+  const section = document.querySelector(`.app-section[data-app="${app}"]`);
+  section.querySelectorAll('input[type=checkbox][name=permissions]').forEach(i => {
+    i.checked = cb.checked;
+  });
+}
+</script>
+{% endblock %}

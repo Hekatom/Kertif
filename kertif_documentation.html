@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kertif — Complete Technical Documentation</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+  <style>
+    :root { --navy:#0f2d6e; --accent-light:#eff6ff; }
+    body { font-family:'Segoe UI',system-ui,sans-serif; color:#1e293b; }
+    a { color:var(--navy); }
+    #sidebar {
+      position:fixed; top:0; left:0; width:300px; height:100vh;
+      overflow-y:auto; background:#0f172a; color:#94a3b8;
+      padding:1rem 0; z-index:100; font-size:.82rem;
+    }
+    #sidebar .brand { padding:.5rem 1.2rem 1rem; font-size:1rem; font-weight:700; color:#e2e8f0; }
+    #sidebar .brand span { color:#60a5fa; }
+    #sidebar ul { list-style:none; padding:0; margin:0; }
+    #sidebar ul li a { display:block; padding:.35rem 1.2rem; color:#94a3b8; text-decoration:none; }
+    #sidebar ul li a:hover, #sidebar ul li a.active { background:#1e293b; color:#e2e8f0; }
+    #sidebar .nav-section { font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:#475569; padding:1rem 1.2rem .3rem; }
+    #sidebar ul li.indent a { padding-left:2rem; font-size:.78rem; }
+    #main { margin-left:300px; padding:2rem 2.5rem; max-width:1200px; }
+    h1.pt { font-size:1.9rem; font-weight:700; color:#0f172a; }
+    h2.st { font-size:1.4rem; font-weight:700; color:#0f172a; border-bottom:3px solid var(--navy); padding-bottom:.4rem; margin-top:3rem; margin-bottom:1.2rem; }
+    h3.sub { font-size:1.1rem; font-weight:600; margin-top:1.8rem; color:#1e293b; }
+    h4.subsub { font-size:.95rem; font-weight:600; margin-top:1.3rem; color:#334155; }
+    .lead-t { font-size:1rem; color:#475569; margin-bottom:1.5rem; }
+    pre, code.b { background:#1e1e2e; color:#cdd6f4; border-radius:7px; padding:.9rem 1.1rem; font-size:.8rem; overflow-x:auto; display:block; margin:.7rem 0; }
+    code { background:#f1f5f9; color:#be185d; padding:.1rem .3rem; border-radius:4px; font-size:.87em; }
+    .dt { width:100%; border-collapse:collapse; font-size:.85rem; margin:.8rem 0; }
+    .dt th { background:#0f172a; color:#e2e8f0; padding:.6rem .85rem; text-align:left; font-weight:600; }
+    .dt td { padding:.55rem .85rem; border-bottom:1px solid #e2e8f0; vertical-align:top; }
+    .dt tr:hover td { background:#f8fafc; }
+    .pk  { background:#fef3c7; color:#92400e; border-radius:4px; padding:.1rem .4rem; font-size:.72rem; font-weight:700; }
+    .fk  { background:#dbeafe; color:#1e40af; border-radius:4px; padding:.1rem .4rem; font-size:.72rem; font-weight:700; }
+    .m2m { background:#d1fae5; color:#065f46; border-radius:4px; padding:.1rem .4rem; font-size:.72rem; font-weight:700; }
+    .uq  { background:#ede9fe; color:#5b21b6; border-radius:4px; padding:.1rem .4rem; font-size:.72rem; font-weight:700; }
+    .new { background:#dcfce7; color:#166534; border-radius:4px; padding:.1rem .4rem; font-size:.72rem; font-weight:700; }
+    .dep { background:#fee2e2; color:#991b1b; border-radius:4px; padding:.1rem .4rem; font-size:.72rem; font-weight:700; }
+    .note { background:#eff6ff; border-left:4px solid var(--navy); padding:.7rem 1rem; border-radius:0 7px 7px 0; margin:.8rem 0; font-size:.88rem; }
+    .warn { background:#fff7ed; border-left:4px solid #f97316; padding:.7rem 1rem; border-radius:0 7px 7px 0; margin:.8rem 0; font-size:.88rem; }
+    li.warn-inline { background:#fff7ed; border-left:3px solid #f97316; padding:.4rem .6rem; border-radius:0 5px 5px 0; list-style-position:inside; }
+    .flow-step { display:flex; gap:.85rem; align-items:flex-start; margin-bottom:.7rem; }
+    .fn { min-width:1.8rem; height:1.8rem; background:var(--navy); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.8rem; flex-shrink:0; }
+    .template-card { border:1px solid #e2e8f0; border-radius:9px; padding:1rem 1.2rem; margin-bottom:.8rem; background:#fafafa; }
+    .template-card .tname { font-weight:700; color:var(--navy); font-size:.9rem; font-family:monospace; }
+    .template-card .textends { font-size:.78rem; color:#64748b; margin-top:.2rem; }
+    .rev-card { border:2px solid #22c55e; border-radius:9px; padding:1rem; background:#f0fdf4; margin-bottom:.8rem; }
+    .rev-card .amt { font-size:1.5rem; font-weight:800; color:#166534; }
+    @media(max-width:800px){ #sidebar{display:none;} #main{margin-left:0;padding:1rem;} }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="brand">Kertif<span>.</span>docs <small style="font-size:.65rem;color:#475569;display:block;">Complete Technical Reference</small></div>
+  <ul>
+    <li class="nav-section">Overview</li>
+    <li><a href="#overview">What is Kertif</a></li>
+    <li><a href="#revenue">Revenue Model</a></li>
+    <li><a href="#stack">Tech Stack</a></li>
+    <li><a href="#structure">Project Structure</a></li>
+    <li class="nav-section">Architecture</li>
+    <li><a href="#signals">Signals</a></li>
+    <li><a href="#middleware">Middleware</a></li>
+    <li><a href="#context-processors">Context Processors</a></li>
+    <li><a href="#decorators">Decorators</a></li>
+    <li><a href="#template-tags">Template Tags</a></li>
+    <li><a href="#settings">Settings & Config</a></li>
+    <li class="nav-section">Database</li>
+    <li><a href="#db-overview">Schema Overview</a></li>
+    <li><a href="#db-base">base tables</a></li>
+    <li><a href="#db-profiles">profiles tables</a></li>
+    <li><a href="#db-courses">courses tables</a></li>
+    <li><a href="#db-certificates">certificates tables</a></li>
+    <li><a href="#db-cart">cart tables</a></li>
+    <li><a href="#db-payments">payments tables</a></li>
+    <li><a href="#db-digitization">digitization tables</a></li>
+    <li><a href="#db-notifications">notifications tables</a></li>
+    <li><a href="#db-verifications">verifications tables</a></li>
+    <li><a href="#db-blog">blog tables</a></li>
+    <li><a href="#db-static">static_pages tables</a></li>
+    <li class="nav-section">Apps & Views</li>
+    <li><a href="#app-base">base</a></li>
+    <li><a href="#app-profiles">profiles</a></li>
+    <li><a href="#app-courses">courses</a></li>
+    <li><a href="#app-certificates">certificates</a></li>
+    <li><a href="#app-cart">cart</a></li>
+    <li><a href="#app-payments">payments</a></li>
+    <li><a href="#app-digitization">digitization</a></li>
+    <li><a href="#app-notifications">notifications</a></li>
+    <li><a href="#app-verifications">verifications</a></li>
+    <li><a href="#app-blog">blog</a></li>
+    <li><a href="#app-static_pages">static_pages</a></li>
+    <li><a href="#app-management">management</a></li>
+    <li class="nav-section">Templates</li>
+    <li><a href="#tpl-landing">Landing Page</a></li>
+    <li><a href="#tpl-issuer">Issuer UI</a></li>
+    <li><a href="#tpl-recipient">Recipient UI</a></li>
+    <li><a href="#tpl-certificates">Certificates</a></li>
+    <li><a href="#tpl-payments">Payments</a></li>
+    <li><a href="#tpl-digitization">Digitization</a></li>
+    <li><a href="#tpl-notifications">Notifications</a></li>
+    <li><a href="#tpl-management">Management</a></li>
+    <li><a href="#tpl-auth">Auth (allauth)</a></li>
+    <li class="nav-section">Business Flows</li>
+    <li><a href="#flow-registration">Registration & Activation</a></li>
+    <li><a href="#flow-certificate">Certificate Issuance</a></li>
+    <li><a href="#flow-digitization">Cert Digitization</a></li>
+    <li><a href="#flow-payment">Payment Processing</a></li>
+    <li><a href="#flow-unlink">Unlink & Relink</a></li>
+    <li><a href="#flow-notifications">Notification Flow</a></li>
+    <li class="nav-section">Platform & Quality</li>
+    <li><a href="#i18n">Internationalization (i18n)</a></li>
+    <li><a href="#testing">Automated Testing</a></li>
+    <li><a href="#test-cards">MercadoPago Test Cards</a></li>
+    <li><a href="#open-badges">Open Badges 3.0</a></li>
+    <li class="nav-section">Reference & Roadmap</li>
+    <li><a href="#codebase-map">Codebase Map (LLM)</a></li>
+    <li><a href="#recommendations">Recommendations & Roadmap</a></li>
+  </ul>
+</nav>
+
+<div id="main">
+<h1 class="pt">Kertif — Complete Technical Documentation</h1>
+<p class="lead-t">Full reference for every model, view, URL, template, and business flow. Last updated: June 2026. Intended audience: developers starting a new session with zero prior context.</p>
+
+<!-- ══════════════════════════════ OVERVIEW ══════════════════════════════ -->
+<h2 class="st" id="overview">What is Kertif</h2>
+<p>Kertif is a <strong>digital certificate SaaS platform</strong> for the Mexican market (MXN currency, Spanish UI). It connects three types of users:</p>
+<ul>
+  <li><strong>Issuers</strong> — institutions or individuals who create and emit digital certificates for their courses/programs. Must pay a one-time activation fee. All issuer UI is under <code>/</code> with AdminLTE sidebar.</li>
+  <li><strong>Recipients</strong> — people who receive, display, and share digital certificates. Also can digitize physical certificates. Same AdminLTE sidebar in recipient mode.</li>
+  <li><strong>Staff/Superusers</strong> — Kertif employees who manage the platform via <code>/management/</code>. Dashboard in English with custom light theme.</li>
+</ul>
+<div class="note"><strong>Critical:</strong> Every user has <em>both</em> an IssuerProfile and a RecipientProfile. Both are auto-created by a <code>post_save</code> signal the moment any User is created. Profile completion middleware enforces that both profiles are filled before accessing the platform.</div>
+
+<!-- ══════════════════════════════ REVENUE ══════════════════════════════ -->
+<h2 class="st" id="revenue">Revenue Model</h2>
+<div class="row g-3">
+  <div class="col-md-4"><div class="rev-card"><div class="amt">$499 MXN</div><strong>Issuer Activation Fee</strong> — one-time<br><small class="text-muted">Setting: <code>ACTIVATION_FEE</code>. Paid before issuer can emit any certificate. Sets <code>issuer.is_active=True</code> on approval.</small></div></div>
+  <div class="col-md-4"><div class="rev-card"><div class="amt">$35 MXN</div><strong>Certificate Emission</strong> — per cert<br><small class="text-muted">Setting: <code>CERTIFICATE_EMISSION_FEE</code>. Per certificate created. Overrideable per issuer via <code>IssuerPricing</code> model.</small></div></div>
+  <div class="col-md-4"><div class="rev-card"><div class="amt">$40 / $350 MXN</div><strong>Cert Digitization</strong> — recipient product<br><small class="text-muted">Settings: <code>DIGITIZATION_INDIVIDUAL_FEE</code> ($40/cert) or <code>DIGITIZATION_BUNDLE_FEE</code> ($350/10 certs). Paid by recipients to digitize physical certificates.</small></div></div>
+</div>
+<p class="mt-2">All prices are <strong>snapshotted at checkout/cart-add time</strong>. Never read live from settings when displaying payment totals.</p>
+
+<!-- ══════════════════════════════ STACK ══════════════════════════════ -->
+<h2 class="st" id="stack">Tech Stack</h2>
+<table class="dt">
+  <thead><tr><th>Layer</th><th>Technology</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Backend</td><td>Django 5.2.7, Python 3.14</td><td>Function-based views only. No CBV. No forms.py.</td></tr>
+    <tr><td>Auth</td><td>django-allauth</td><td>Email-only (no usernames). Google OAuth + LinkedIn OpenID Connect. Custom adapters for email-account linking.</td></tr>
+    <tr><td>Database (dev)</td><td>SQLite 3 — WAL mode</td><td>WAL disabled during tests (<code>'test' in sys.argv</code> → empty OPTIONS). Production: PostgreSQL target.</td></tr>
+    <tr><td>Payments</td><td>MercadoPago Orders API</td><td>Card Payment Brick (JS frontend). Webhook for async status. UUID idempotency keys.</td></tr>
+    <tr><td>Rich Text</td><td>CKEditor 4 + ckeditor_uploader</td><td>Only for Blog.Post.content and StaticPage.content.</td></tr>
+    <tr><td>Frontend — landing/management</td><td>Bootstrap 5 + Vanilla JS + fetch()</td><td>No framework. Dark-navy blue accent (#0f2d6e). Light theme on both.</td></tr>
+    <tr><td>Frontend — issuer/recipient</td><td>AdminLTE 4 + Bootstrap 5 + jQuery + Select2</td><td>Dark sidebar. jQuery/Select2 available in extra_js blocks. Profile images pre-processed client-side (500×500).</td></tr>
+    <tr><td>User Display</td><td><code>ACCOUNT_USER_DISPLAY = 'profiles.utils.get_user_display_name'</code></td><td>Shows profile name (not username) in allauth messages. Priority: issuer name → recipient name → email.</td></tr>
+    <tr><td>QR Codes</td><td>qrcodejs via CDN</td><td>Used on public/issuer/recipient certificate detail pages. Points to current URL (auto-detects domain via <code>window.location.href</code>).</td></tr>
+    <tr><td>Locale</td><td>es-mx / America/Mexico_City</td><td>USE_TZ=True. All datetimes timezone-aware.</td></tr>
+  </tbody>
+</table>
+
+<!-- ══════════════════════════════ STRUCTURE ══════════════════════════════ -->
+<h2 class="st" id="structure">Project Structure</h2>
+<pre>Kertif/                    ← Django config (settings.py, urls.py, wsgi.py)
+base/                      ← Landing page, dashboards, reference data, ContactRequest
+  templatetags/
+    url_filters.py         ← absolute_url filter for URLFields in templates
+blog/                      ← Blog posts, categories, tags, comments (newsletter REMOVED)
+cart/                      ← Issuer shopping cart (activation fee + cert emissions)
+certificates/              ← Full cert lifecycle: create, issue, link, unlink, public view
+  management/commands/
+    update_certificate_types.py  ← Seeds CertificateType records (idempotent)
+courses/                   ← Issuer course catalog (soft-deleted with deleted=True)
+digitization/              ← Recipient-facing cert digitization product
+management/                ← Staff-only admin dashboard (light theme, English)
+notifications/             ← In-app notification system (badges in both sidebars)
+payments/                  ← MercadoPago integration, coupons, IssuerPricing, PaymentCertificateRel
+  management/commands/
+    backfill_payment_rels.py     ← Creates PaymentCertificateRel from cart_snapshot; supersedes stale payments
+    update_certificate_types.py  ← Same as certificates app
+profiles/                  ← IssuerProfile, RecipientProfile, middleware, signals, allauth adapters
+  templates/
+    account/messages/
+      logged_in.txt        ← Override: "¡Bienvenido, {profile_name}!" instead of "UserX"
+  utils.py                 ← get_user_display_name() for ACCOUNT_USER_DISPLAY
+static_pages/              ← FAQ, Privacy, Terms (CKEditor-managed content)
+verifications/             ← Issuer KYC-lite verification workflow
+media/                     ← Uploaded files (dev, gitignored)
+staticfiles/               ← Collected statics
+db.sqlite3                 ← Development database</pre>
+
+<!-- ══════════════════════════════ ARCHITECTURE ══════════════════════════════ -->
+<h2 class="st" id="signals">Signals (<code>profiles/signals.py</code>)</h2>
+<p>Registered in <code>profiles/apps.py</code> via <code>ProfilesConfig.ready()</code>.</p>
+<table class="dt">
+  <thead><tr><th>Signal</th><th>Sender</th><th>Trigger</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code>create_user_profiles</code></td><td>User post_save</td><td>created=True</td><td>Auto-creates <strong>both</strong> IssuerProfile and RecipientProfile with <code>is_completed=False</code>. This means profiles ALWAYS exist for every user. Never create them manually in tests.</td></tr>
+    <tr><td><code>sync_user_email_to_profiles</code></td><td>User post_save</td><td>created=False</td><td>Keeps email field in sync between User and both profiles when User is updated.</td></tr>
+    <tr><td><code>populate_profile_from_social</code></td><td>allauth user_signed_up</td><td>after social login</td><td>Populates linkedin_link from social account extra_data if available.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="st" id="middleware">Middleware Stack</h2>
+<p>Ordered as configured in <code>settings.py MIDDLEWARE</code>:</p>
+<table class="dt">
+  <thead><tr><th>#</th><th>Middleware</th><th>Purpose</th><th>Exemptions</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>SecurityMiddleware</td><td>HTTPS redirect, HSTS, XSS headers in production</td><td>—</td></tr>
+    <tr><td>2</td><td>SessionMiddleware</td><td>Session management</td><td>—</td></tr>
+    <tr><td>3</td><td>CommonMiddleware</td><td>URL normalisation, APPEND_SLASH</td><td>—</td></tr>
+    <tr><td>4</td><td>CsrfViewMiddleware</td><td>CSRF token enforcement</td><td>@csrf_exempt on webhook views</td></tr>
+    <tr><td>5</td><td>AuthenticationMiddleware</td><td>Attaches request.user</td><td>—</td></tr>
+    <tr><td>6</td><td>MessageMiddleware</td><td>Django messages framework</td><td>—</td></tr>
+    <tr><td>7</td><td>XFrameOptionsMiddleware</td><td>Clickjacking protection</td><td>—</td></tr>
+    <tr><td>8</td><td>allauth AccountMiddleware</td><td>OAuth state handling</td><td>—</td></tr>
+    <tr><td>9</td><td><strong>ProfileCompletionMiddleware</strong></td><td>Forces all non-staff authenticated users to <code>/profiles/complete/</code> until both profiles have <code>is_completed=True</code></td><td>/profiles/complete/, /, /accounts/*, /admin/*, /static/*, /media/*</td></tr>
+    <tr><td>10</td><td><strong>IssuerActivationMiddleware</strong></td><td>For issuer-only paths checks <code>issuer.is_active=True</code>; redirects to activation page if not</td><td>Profile editing, home, auth, /admin/</td></tr>
+    <tr><td>11</td><td><strong>EmptyCartCheckoutMiddleware</strong></td><td>Prevents accessing <code>/payments/checkout/</code> with empty cart</td><td>All other URLs</td></tr>
+  </tbody>
+</table>
+
+<h2 class="st" id="context-processors">Context Processors</h2>
+<p>All registered in <code>settings.py TEMPLATES[0].OPTIONS.context_processors</code>. Available in every template:</p>
+<table class="dt">
+  <thead><tr><th>Processor</th><th>Injects</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>profiles.context_processors.issuer_context</code></td><td><code>issuer</code> (IssuerProfile|None), <code>issuer_is_active</code> (bool), <code>unread_notifications_count</code> (int)</td><td>unread_notifications_count uses try/except — graceful if notifications app not loaded</td></tr>
+    <tr><td><code>profiles.context_processors.recipient_context</code></td><td><code>recipient</code> (RecipientProfile|None), <code>unread_notifications_count</code> (int)</td><td>Same graceful handling</td></tr>
+    <tr><td><code>cart.context_processors.cart_processor</code></td><td><code>cart_items_count</code> (int)</td><td>For nav badge in issuer sidebar</td></tr>
+    <tr><td><code>base.context_processors.mercadopago_settings</code></td><td><code>MERCADOPAGO_PUBLIC_KEY</code>, <code>MERCADOPAGO_ENABLED</code></td><td>Used by MercadoPago Brick init in checkout templates</td></tr>
+    <tr><td><code>management.context_processors.management_context</code></td><td><code>pending_verifications_count</code>, <code>unread_contact_requests_count</code></td><td>Staff/superuser only — for management sidebar badges</td></tr>
+  </tbody>
+</table>
+
+<h2 class="st" id="decorators">Custom Decorators</h2>
+<table class="dt">
+  <thead><tr><th>Decorator</th><th>File</th><th>Checks</th><th>On failure</th></tr></thead>
+  <tbody>
+    <tr><td><code>@issuer_active_required</code></td><td>profiles/decorators.py</td><td>auth + IssuerProfile exists + is_active=True</td><td>→ login / profile_completion / issuer_profile</td></tr>
+    <tr><td><code>@issuer_profile_required</code></td><td>profiles/decorators.py</td><td>auth + IssuerProfile exists (no active check)</td><td>→ login / profile_completion</td></tr>
+    <tr><td><code>@staff_required</code></td><td>management/decorators.py</td><td>is_staff or is_superuser</td><td>→ login / home</td></tr>
+    <tr><td><code>@superuser_required</code></td><td>management/decorators.py</td><td>is_superuser only</td><td>→ login / management_dashboard</td></tr>
+  </tbody>
+</table>
+
+<h2 class="st" id="template-tags">Template Tag Library: <code>url_filters</code></h2>
+<p>File: <code>base/templatetags/url_filters.py</code>. Registered filter: <code>absolute_url</code>.</p>
+<p><strong>Purpose:</strong> Users may save website/LinkedIn URLs without protocol (e.g. <code>qomparto.com</code>). Without this filter, browsers treat them as relative paths, producing broken URLs. The filter adds <code>https://</code> when no protocol is present.</p>
+<pre>{% load url_filters %}
+&lt;a href="{{ profile.website|absolute_url }}"&gt;Website&lt;/a&gt;
+&lt;a href="{{ profile.linkedin_link|absolute_url }}"&gt;LinkedIn&lt;/a&gt;</pre>
+<div class="warn">After creating the <code>base/templatetags/</code> directory for the first time, the dev server requires a <strong>manual restart</strong> (Ctrl+C + relaunch). Auto-reload only watches already-known files.</div>
+
+<!-- ══════════════════════════════ SETTINGS ══════════════════════════════ -->
+<h2 class="st" id="settings">Settings & Configuration</h2>
+<h3 class="sub">Pricing Constants (settings.py)</h3>
+<pre>ACTIVATION_FEE              = Decimal('499.00')   # MXN — one-time issuer activation
+CERTIFICATE_EMISSION_FEE    = Decimal('35.00')    # MXN — per cert (overrideable via IssuerPricing)
+DIGITIZATION_INDIVIDUAL_FEE = Decimal('40.00')    # MXN — single physical cert digitization
+DIGITIZATION_BUNDLE_FEE     = Decimal('350.00')   # MXN — bundle of 10
+DIGITIZATION_BUNDLE_COUNT   = 10                   # items in a bundle</pre>
+
+<h3 class="sub">Key Environment Variables (.env)</h3>
+<table class="dt">
+  <thead><tr><th>Variable</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>SECRET_KEY</code></td><td>Django secret key</td></tr>
+    <tr><td><code>DEBUG</code></td><td>Boolean, default True</td></tr>
+    <tr><td><code>SITE_URL</code></td><td>Base URL for webhook callbacks (e.g. https://kertif.com)</td></tr>
+    <tr><td><code>ALLOWED_HOSTS</code></td><td>Comma-separated</td></tr>
+    <tr><td><code>GOOGLE_CLIENT_ID</code> / <code>GOOGLE_CLIENT_SECRET</code></td><td>Google OAuth app credentials</td></tr>
+    <tr><td><code>LINKEDIN_CLIENT_ID</code> / <code>LINKEDIN_CLIENT_SECRET</code></td><td>LinkedIn OpenID Connect</td></tr>
+    <tr><td><code>MERCADOPAGO_PUBLIC_KEY</code></td><td>Frontend public key (injected via context processor)</td></tr>
+    <tr><td><code>MERCADOPAGO_ACCESS_TOKEN</code></td><td>Server-side only — never expose to browser</td></tr>
+    <tr><td><code>MERCADOPAGO_ENABLED</code></td><td>Feature flag boolean</td></tr>
+    <tr><td><code>EMAIL_HOST</code>, <code>EMAIL_PORT</code>, etc.</td><td>SMTP config (production only; dev uses console backend)</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub">Allauth Key Settings</h3>
+<table class="dt">
+  <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>ACCOUNT_LOGIN_METHODS</td><td>{'email'} (no usernames)</td></tr>
+    <tr><td>ACCOUNT_SIGNUP_FIELDS</td><td>['email*', 'password1*', 'password2*']</td></tr>
+    <tr><td>ACCOUNT_EMAIL_VERIFICATION</td><td>'none' in dev — set 'mandatory' before prod launch</td></tr>
+    <tr><td>LOGIN_REDIRECT_URL</td><td>'/profiles/complete/'</td></tr>
+    <tr><td>ACCOUNT_USER_DISPLAY</td><td>'profiles.utils.get_user_display_name'</td></tr>
+    <tr><td>SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT</td><td>True — links social accounts to existing email</td></tr>
+    <tr><td>SOCIALACCOUNT_ADAPTER</td><td>profiles.adapters.CustomSocialAccountAdapter</td></tr>
+    <tr><td>ACCOUNT_ADAPTER</td><td>profiles.adapters.CustomAccountAdapter</td></tr>
+  </tbody>
+</table>
+
+<!-- ══════════════════════════════ DATABASE ══════════════════════════════ -->
+<h2 class="st" id="db-overview">Database Schema Overview</h2>
+<p>SQLite in development (WAL mode). Every app's models create separate tables. Cross-app relationships:</p>
+<pre style="font-size:.76rem;line-height:1.7;">
+User (django.contrib.auth)
+ ├─1:1─► IssuerProfile  (auto-created by signal)
+ │         ├─1:1─► IssuerPricing         (custom cert price)
+ │         ├─1:N─► Course
+ │         ├─1:N─► Cart ──1:N──► CartItem ──FK──► Certificate
+ │         ├─1:N─► Payment ──1:N──► Transaction
+ │         │         └─1:N──► PaymentCertificateRel ──FK──► Certificate
+ │         ├─M:N─► Coupon (allowed_profiles)
+ │         ├─1:N─► Verification ──M:N──► Certificate (VerificationCertificateRel)
+ │         ├─1:N─► ProfileLanguageRel ──FK──► Language
+ │         └─1:N─► ProfilePhoneNumberRel ──FK──► PhoneNumber ──FK──► Country
+ │
+ └─1:1─► RecipientProfile (auto-created by signal)
+           ├─1:N─► DigitizationPayment ──1:N──► DigitizedCertificate
+           ├─1:N─► ProfileLanguageRel
+           └─1:N─► ProfilePhoneNumberRel
+
+Certificate
+ ├─FK──► CertificateType   (regular-certificate | issuer-certificate | kertif-issued-certificate)
+ ├─FK──► CertificateStatus (Active | Pending Payment | …)
+ ├─FK──► Course
+ ├─FK──► User              (recipient — null until claimed)
+ ├─FK──► Country           (recipient_phone_country)
+ ├─FK──► IssuerProfile     (unlink_issuer)
+ ├─FK──► RecipientProfile  (unlink_recipient)
+ ├─1:N──► CertificateIssuerRel ──FK──► User (issuer)
+ ├─1:N──► CertificateRenewal
+ ├─1:N──► CertificateRelinkRequest
+ ├─1:N──► PaymentCertificateRel ──FK──► Payment
+ └─1:N──► Notification (related_certificate)
+
+Payment (self-FK superseded_by)
+ ├─FK──► User / IssuerProfile / PaymentStatus / PaymentMethod / Coupon
+ └─1:N──► PaymentCertificateRel ──FK──► Certificate
+</pre>
+
+<!-- ══════════ DATABASE TABLES: BASE ══════════ -->
+<h2 class="st" id="db-base">DB Tables: <code>base</code> app</h2>
+
+<h3 class="sub">Table: <code>base_language</code></h3>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>BigAutoField</td><td><span class="pk">PK</span></td><td></td></tr>
+    <tr><td><code>name</code></td><td>VARCHAR(100)</td><td>NOT NULL</td><td>Local name e.g. "Español"</td></tr>
+    <tr><td><code>english_name</code></td><td>VARCHAR(100)</td><td>NULL</td><td></td></tr>
+    <tr><td><code>name_iso_639_1</code></td><td>VARCHAR(2)</td><td>NOT NULL, <span class="uq">UNIQUE</span></td><td>e.g. "es", "en"</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub">Table: <code>base_country</code></h3>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>BigAutoField</td><td><span class="pk">PK</span></td><td></td></tr>
+    <tr><td><code>name</code></td><td>VARCHAR(100)</td><td>NOT NULL</td><td></td></tr>
+    <tr><td><code>english_name</code></td><td>VARCHAR(100)</td><td>NULL</td><td></td></tr>
+    <tr><td><code>code</code></td><td>VARCHAR(2)</td><td>NOT NULL, <span class="uq">UNIQUE</span></td><td>ISO 3166-1 alpha-2 e.g. "MX"</td></tr>
+    <tr><td><code>phone_code</code></td><td>VARCHAR(10)</td><td>NOT NULL</td><td>e.g. "+52". Method <code>get_phone_code_display()</code> prepends "+" if absent</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub">Table: <code>base_phonenumber</code></h3>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>BigAutoField</td><td><span class="pk">PK</span></td><td></td></tr>
+    <tr><td><code>country_id</code></td><td>BigInt</td><td><span class="fk">FK</span> → base_country PROTECT</td><td></td></tr>
+    <tr><td><code>phone_number</code></td><td>VARCHAR(20)</td><td>NOT NULL</td><td>Local number only, no country code</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub">Table: <code>base_contactrequest</code> <span class="new">NEW</span></h3>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>BigAutoField</td><td><span class="pk">PK</span></td><td></td></tr>
+    <tr><td><code>name</code></td><td>VARCHAR(255)</td><td>NOT NULL</td><td></td></tr>
+    <tr><td><code>company</code></td><td>VARCHAR(255)</td><td>blank</td><td>Optional</td></tr>
+    <tr><td><code>email</code></td><td>EmailField</td><td>NOT NULL</td><td></td></tr>
+    <tr><td><code>phone</code></td><td>VARCHAR(30)</td><td>blank</td><td>Stored as "{country_code} {number}" e.g. "+52 5512345678"</td></tr>
+    <tr><td><code>request_type</code></td><td>VARCHAR(30)</td><td>default='general'</td><td>custom_pricing / digitization / general / other</td></tr>
+    <tr><td><code>message</code></td><td>TextField</td><td>NOT NULL</td><td></td></tr>
+    <tr><td><code>is_read</code></td><td>Boolean</td><td>default=False</td><td>Method <code>mark_as_read()</code> — idempotent</td></tr>
+    <tr><td><code>read_at</code></td><td>DateTimeField</td><td>NULL</td><td></td></tr>
+    <tr><td><code>created_at</code></td><td>DateTimeField</td><td>default=now</td><td>ordered by -created_at</td></tr>
+  </tbody>
+</table>
+
+<!-- ══════════ DATABASE TABLES: PROFILES ══════════ -->
+<h2 class="st" id="db-profiles">DB Tables: <code>profiles</code> app</h2>
+
+<h3 class="sub">Table: <code>profiles_issuerprofile</code></h3>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Type</th><th>Constraints</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>BigAutoField</td><td><span class="pk">PK</span></td><td></td></tr>
+    <tr><td><code>user_id</code></td><td>BigInt</td><td><span class="fk">FK</span> → auth_user CASCADE, <span class="uq">UNIQUE</span></td><td>Auto-created by signal on User creation</td></tr>
+    <tr><td><code>name</code></td><td>VARCHAR(255)</td><td>NOT NULL</td><td>Organization or individual name</td></tr>
+    <tr><td><code>profile_picture</code></td><td>ImageField</td><td>NULL</td><td>upload_to='profiles/issuers/'</td></tr>
+    <tr><td><code>website</code></td><td>URLField(500)</td><td>NULL</td><td>Always apply <code>|absolute_url</code> filter when used as href</td></tr>
+    <tr><td><code>email</code></td><td>EmailField(255)</td><td>NOT NULL, <span class="uq">UNIQUE</span></td><td>Kept in sync with User.email via signal</td></tr>
+    <tr><td><code>linkedin_link</code></td><td>URLField(500)</td><td>NULL</td><td>Always apply <code>|absolute_url</code> filter</td></tr>
+    <tr><td><code>creation_date</code></td><td>DateTimeField</td><td>default=now</td><td></td></tr>
+    <tr><td><code>is_completed</code></td><td>Boolean</td><td>default=False</td><td>Set True when profile form is submitted</td></tr>
+    <tr><td><code>is_active</code></td><td>Boolean</td><td>default=False</td><td><strong>Payment gate</strong> — True only after activation fee paid. Controls access to issuer features.</td></tr>
+    <tr><td><code>has_been_deactivated</code></td><td>Boolean</td><td>default=False</td><td>Historical flag, never reset</td></tr>
+    <tr><td><code>deactivation_date</code></td><td>DateTimeField</td><td>NULL</td><td></td></tr>
+    <tr><td><code>deactivation_reason</code></td><td>TextField</td><td>NULL</td><td></td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub">Table: <code>profiles_recipientprofile</code></h3>
+<p>Same structure as IssuerProfile but: no <code>is_active</code> field; adds <code>last_name</code> field; upload_to='profiles/recipients/'.</p>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code>, <code>user_id</code>, <code>name</code>, <code>profile_picture</code>, <code>website</code>, <code>email</code>, <code>linkedin_link</code>, <code>creation_date</code>, <code>is_completed</code>, <code>has_been_deactivated</code>, <code>deactivation_date</code>, <code>deactivation_reason</code></td><td>—</td><td>Same as IssuerProfile</td></tr>
+    <tr><td><code>last_name</code></td><td>VARCHAR(255)</td><td>NULL — personal last name</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub">Table: <code>profiles_profilelanguagerel</code></h3>
+<p>Links either an IssuerProfile OR a RecipientProfile to a Language. DB CheckConstraint ensures exactly one profile FK is non-null.</p>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>BigAutoField <span class="pk">PK</span></td><td></td></tr>
+    <tr><td><code>issuer_profile_id</code></td><td><span class="fk">FK</span> → IssuerProfile CASCADE, NULL</td><td>Exactly one of issuer/recipient must be set</td></tr>
+    <tr><td><code>recipient_profile_id</code></td><td><span class="fk">FK</span> → RecipientProfile CASCADE, NULL</td><td></td></tr>
+    <tr><td><code>language_id</code></td><td><span class="fk">FK</span> → Language CASCADE</td><td></td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub">Table: <code>profiles_profilephonenumberrel</code></h3>
+<p>Same pattern as ProfileLanguageRel but links to PhoneNumber instead of Language.</p>
+
+<!-- ══════════ DATABASE TABLES: COURSES ══════════ -->
+<h2 class="st" id="db-courses">DB Tables: <code>courses</code> app</h2>
+
+<h3 class="sub">Table: <code>courses_course</code></h3>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>BigAutoField <span class="pk">PK</span></td><td></td></tr>
+    <tr><td><code>user_id</code></td><td><span class="fk">FK</span> → auth_user CASCADE</td><td></td></tr>
+    <tr><td><code>issuer_profile_id</code></td><td><span class="fk">FK</span> → IssuerProfile CASCADE</td><td></td></tr>
+    <tr><td><code>name</code></td><td>VARCHAR(255)</td><td>Course title</td></tr>
+    <tr><td><code>description</code></td><td>TextField, NULL</td><td></td></tr>
+    <tr><td><code>duration</code></td><td>PositiveIntegerField</td><td>Numeric value</td></tr>
+    <tr><td><code>duration_units_id</code></td><td><span class="fk">FK</span> → DurationUnit SET_NULL, NULL</td><td></td></tr>
+    <tr><td><code>course_type_id</code></td><td><span class="fk">FK</span> → CourseType SET_NULL, NULL</td><td></td></tr>
+    <tr><td><code>image</code></td><td>ImageField, NULL</td><td>upload_to='courses/images/'</td></tr>
+    <tr><td><code>creation_date</code></td><td>DateTimeField</td><td>default=now</td></tr>
+    <tr><td><code>official_validity</code></td><td>Boolean</td><td>default=False — has government-issued validity?</td></tr>
+    <tr><td><code>official_validity_number</code></td><td>VARCHAR(100), NULL</td><td>SEP/registry number</td></tr>
+    <tr><td><code>official_validity_institution_override_name</code></td><td>VARCHAR(255), NULL</td><td>Custom institution name if not in pre-loaded list</td></tr>
+    <tr><td><code>official_validity_institution_override_image</code></td><td>ImageField, NULL</td><td></td></tr>
+    <tr><td><code>deleted</code></td><td>Boolean</td><td>default=False — <strong>soft delete flag</strong>, never hard-delete</td></tr>
+    <tr><td><code>deletion_date</code></td><td>DateTimeField, NULL</td><td>Set on soft delete. <strong>NOT</strong> <code>deleted_date</code> (historical bug fixed)</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub">Related lookup tables: DurationUnit, CourseType, OfficialValidityInstitution</h3>
+<p>Reference data. <strong>DurationUnit</strong>: unit name, abbreviation, plural abbreviation, language FK, seconds_in_unit. <strong>CourseType</strong>: name, language FK, description. <strong>OfficialValidityInstitution</strong>: name, display_name, jurisdiction, image.</p>
+<h3 class="sub">Junction tables: CourseLanguageRel, CourseOfficialValidityInstitutionRel</h3>
+<p>Both have <code>unique_together('course', 'language/institution')</code>. Accessed via <code>course.languages.all()</code> and <code>course.validity_institutions.all()</code>.</p>
+
+<!-- ══════════ DATABASE TABLES: CERTIFICATES ══════════ -->
+<h2 class="st" id="db-certificates">DB Tables: <code>certificates</code> app</h2>
+
+<h3 class="sub">Table: <code>certificates_certificate</code></h3>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>BigAutoField <span class="pk">PK</span></td><td></td></tr>
+    <tr><td><code>certificate_type_id</code></td><td><span class="fk">FK</span> → CertificateType PROTECT, NULL</td><td>Slug: regular-certificate | issuer-certificate | kertif-issued-certificate</td></tr>
+    <tr><td><code>status_id</code></td><td><span class="fk">FK</span> → CertificateStatus SET_NULL, NULL</td><td>null = unpaid/pending. Active = paid and live.</td></tr>
+    <tr><td><code>issuer_certificate_image</code></td><td>ImageField, NULL</td><td>For issuer-type certs (credential scan submitted during verification)</td></tr>
+    <tr><td><code>creation_date</code></td><td>DateTimeField</td><td>default=now</td></tr>
+    <tr><td><code>issue_date</code></td><td>DateField, NULL</td><td>When the course/event was held</td></tr>
+    <tr><td><code>expiration_date</code></td><td>DateField, NULL</td><td></td></tr>
+    <tr><td><code>renewal_date</code></td><td>DateField, NULL</td><td></td></tr>
+    <tr><td><code>renewal_required</code></td><td>Boolean</td><td>default=False</td></tr>
+    <tr><td><code>description</code></td><td>TextField, NULL</td><td>Course-level description on the diploma</td></tr>
+    <tr><td><code>individual_certificate_notes</code></td><td>TextField, NULL</td><td>Per-recipient internal notes</td></tr>
+    <tr><td><code>unlinked_certificate</code></td><td>Boolean</td><td>default=False — soft removed from both views</td></tr>
+    <tr><td><code>unlinked_certificate_reason</code></td><td>TextField, NULL</td><td><strong>NOT</strong> <code>unlink_reason</code> (historical bug fixed)</td></tr>
+    <tr><td><code>unlinked_certificate_date</code></td><td>DateField, NULL</td><td><strong>NOT</strong> <code>unlink_date</code> (historical bug fixed). Set to <code>timezone.now().date()</code></td></tr>
+    <tr><td><code>unlink_user_id</code></td><td><span class="fk">FK</span> → User SET_NULL, NULL</td><td>Generic user FK who triggered the unlink</td></tr>
+    <tr><td><code>unlink_issuer_id</code></td><td><span class="fk">FK</span> → IssuerProfile SET_NULL, NULL</td><td>Set when issuer unlinks</td></tr>
+    <tr><td><code>unlink_recipient_id</code></td><td><span class="fk">FK</span> → RecipientProfile SET_NULL, NULL</td><td>Set when recipient unlinks</td></tr>
+    <tr><td><code>recipient_id</code></td><td><span class="fk">FK</span> → User SET_NULL, NULL</td><td>Null until a registered user claims the cert via their email</td></tr>
+    <tr><td><code>recipient_name</code></td><td>VARCHAR(255), NULL</td><td></td></tr>
+    <tr><td><code>recipient_last_name</code></td><td>VARCHAR(255), NULL</td><td></td></tr>
+    <tr><td><code>recipient_phone_country_id</code></td><td><span class="fk">FK</span> → Country SET_NULL, NULL</td><td></td></tr>
+    <tr><td><code>recipient_phone_number</code></td><td>VARCHAR(20), NULL</td><td></td></tr>
+    <tr><td><code>recipient_email</code></td><td>EmailField</td><td><strong>Required.</strong> Used to match recipient accounts. Editable by issuer only while recipient_id is null.</td></tr>
+    <tr><td><code>recipient_government_id</code></td><td>VARCHAR(40), NULL</td><td></td></tr>
+    <tr><td><code>override_recipient_picture</code></td><td>ImageField, NULL</td><td>Issuer-provided photo override</td></tr>
+    <tr><td><code>course_id</code></td><td><span class="fk">FK</span> → Course SET_NULL, NULL</td><td></td></tr>
+    <tr><td><code>course_name</code></td><td>VARCHAR(255)</td><td>Required. Auto-copied from <code>course.name</code> on save() if blank.</td></tr>
+    <tr><td><code>diploma_file</code></td><td>FileField, NULL</td><td>upload_to='certificates/diplomas/'</td></tr>
+  </tbody>
+</table>
+<p><strong>Model methods:</strong> <code>is_regular_certificate()</code> (slug='regular-certificate'), <code>is_issuer_certificate()</code> (slug='issuer-certificate'), <code>is_kertif_issued_certificate()</code> (slug='kertif-issued-certificate'), <code>save()</code> (auto-copies course.name).</p>
+
+<h3 class="sub">Table: <code>certificate_issuer_rel</code></h3>
+<p>Custom db_table name. Links a Certificate to its issuing User. <code>unique_together('certificate','issuer')</code>. A certificate can have multiple issuers.</p>
+
+<h3 class="sub">Table: <code>certificates_certificaterenewal</code></h3>
+<p>Fields: certificate FK, renewal_count, renewal_date, renewal_expiration_date. <code>unique_together('certificate','renewal_count')</code>.</p>
+
+<h3 class="sub">Table: <code>certificates_certificaterelinkrequest</code> <span class="new">NEW</span></h3>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>BigAutoField <span class="pk">PK</span></td><td></td></tr>
+    <tr><td><code>certificate_id</code></td><td><span class="fk">FK</span> → Certificate CASCADE</td><td></td></tr>
+    <tr><td><code>initiated_by_id</code></td><td><span class="fk">FK</span> → User CASCADE</td><td>The issuer who created the request</td></tr>
+    <tr><td><code>initiated_at</code></td><td>DateTimeField auto_now_add</td><td></td></tr>
+    <tr><td><code>status</code></td><td>VARCHAR(20)</td><td>pending → accepted OR ignored. Ignored requests are <strong>never deleted</strong> (audit trail).</td></tr>
+    <tr><td><code>message</code></td><td>TextField, blank</td><td>Optional message from issuer to recipient</td></tr>
+    <tr><td><code>resolved_at</code></td><td>DateTimeField, NULL</td><td>Set when recipient acts</td></tr>
+    <tr><td><code>resolved_by_id</code></td><td><span class="fk">FK</span> → User SET_NULL, NULL</td><td>Recipient who accepted or ignored</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub">Reference tables: CertificateType, CertificateStatus</h3>
+<p><strong>CertificateType</strong>: name, slug (<span class="uq">UNIQUE</span>), description, is_active. Canonical slugs: <code>regular-certificate</code>, <code>issuer-certificate</code>, <code>kertif-issued-certificate</code>. Seeded by <code>python manage.py update_certificate_types</code>.</p>
+<p><strong>CertificateStatus</strong>: name (<span class="uq">UNIQUE</span>). Created via <code>get_or_create</code>. Known values: "Active", "Pending Payment".</p>
+
+<!-- ══════════ DATABASE TABLES: CART ══════════ -->
+<h2 class="st" id="db-cart">DB Tables: <code>cart</code> app</h2>
+
+<h3 class="sub">Table: <code>cart_cart</code></h3>
+<p>OneToOneField → User (CASCADE). FK → IssuerProfile. Methods: <code>get_total()</code>, <code>has_activation_fee()</code>, <code>get_certificates_count()</code>, <code>clear()</code> (deletes all items).</p>
+
+<h3 class="sub">Table: <code>cart_cartitem</code></h3>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>cart_id</code></td><td><span class="fk">FK</span> → Cart CASCADE</td></tr>
+    <tr><td><code>item_type_id</code></td><td><span class="fk">FK</span> → CartItemType PROTECT. Slugs: activation_fee, certificate_emission</td></tr>
+    <tr><td><code>is_activation_fee</code></td><td>Boolean — shorthand flag</td></tr>
+    <tr><td><code>is_deletable</code></td><td>Boolean — activation_fee items are False (non-removable)</td></tr>
+    <tr><td><code>activation_price</code></td><td>Decimal(10,2), NULL — snapshotted from settings.ACTIVATION_FEE. Custom pricing via IssuerPricing.</td></tr>
+    <tr><td><code>certificate_id</code></td><td><span class="fk">FK</span> → Certificate CASCADE, NULL</td></tr>
+    <tr><td><code>certificate_price</code></td><td>Decimal(10,2), NULL — snapshotted. Reads IssuerPricing first, then settings fallback.</td></tr>
+    <tr><td><code>quantity</code></td><td>PositiveIntegerField, default=1</td></tr>
+  </tbody>
+</table>
+
+<!-- ══════════ DATABASE TABLES: PAYMENTS ══════════ -->
+<h2 class="st" id="db-payments">DB Tables: <code>payments</code> app</h2>
+
+<h3 class="sub">Table: <code>payments_payment</code></h3>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>BigAutoField <span class="pk">PK</span></td><td></td></tr>
+    <tr><td><code>user_id</code></td><td><span class="fk">FK</span> → User CASCADE</td><td></td></tr>
+    <tr><td><code>issuer_profile_id</code></td><td><span class="fk">FK</span> → IssuerProfile CASCADE</td><td></td></tr>
+    <tr><td><code>cart_snapshot</code></td><td>JSONField</td><td><strong>Immutable audit record</strong> — never modify. Format: {items[], subtotal, discount_amount, total, timestamp}</td></tr>
+    <tr><td><code>subtotal</code>, <code>tax</code>, <code>total</code></td><td>Decimal(10,2)</td><td>tax always 0.00 currently</td></tr>
+    <tr><td><code>status_id</code></td><td><span class="fk">FK</span> → PaymentStatus PROTECT</td><td>Slugs: pending, approved, rejected, superseded. Always reference by slug.</td></tr>
+    <tr><td><code>payment_method_id</code></td><td><span class="fk">FK</span> → PaymentMethod PROTECT</td><td>Slug: mercadopago</td></tr>
+    <tr><td><code>order_id</code></td><td>VARCHAR(255), <span class="uq">UNIQUE</span>, NULL</td><td>MercadoPago Orders API ID</td></tr>
+    <tr><td><code>payment_id</code></td><td>VARCHAR(255), NULL</td><td>MercadoPago transaction ID</td></tr>
+    <tr><td><code>idempotency_key</code></td><td>VARCHAR(255), <span class="uq">UNIQUE</span></td><td>Format: "{user_id}-{uuid4}". Prevents duplicate charges.</td></tr>
+    <tr><td><code>created_date</code></td><td>DateTimeField auto_now_add</td><td></td></tr>
+    <tr><td><code>paid_date</code></td><td>DateTimeField, NULL</td><td>Set when approved</td></tr>
+    <tr><td><code>includes_activation_fee</code></td><td>Boolean</td><td>When True + approved → issuer.is_active=True</td></tr>
+    <tr><td><code>certificates_count</code></td><td>PositiveIntegerField</td><td></td></tr>
+    <tr><td><code>coupon_id</code></td><td><span class="fk">FK</span> → Coupon SET_NULL, NULL</td><td></td></tr>
+    <tr><td><code>coupon_code</code></td><td>VARCHAR(50), blank</td><td>Snapshot — survives coupon deletion</td></tr>
+    <tr><td><code>discount_amount</code></td><td>Decimal(10,2)</td><td></td></tr>
+    <tr><td><code>superseded_by_id</code></td><td><span class="fk">FK</span> → Payment (self) SET_NULL, NULL</td><td><span class="new">NEW</span> Points to the approved payment that rendered this one unnecessary</td></tr>
+  </tbody>
+</table>
+<p><strong>Indexes:</strong> order_id, idempotency_key, (status, created_date).</p>
+<p><strong>Methods:</strong> <code>mark_as_paid()</code> (idempotent), <code>generate_idempotency_key()</code>.</p>
+
+<h3 class="sub">Table: <code>payments_paymentcertificaterel</code> <span class="new">NEW</span></h3>
+<p>Explicit FK between a Payment and each Certificate it covers. Created at checkout for every cert item. Used by <code>_supersede_duplicate_payments()</code> to find other pending payments covering the same certs.</p>
+<p>Fields: payment_id <span class="fk">FK</span>, certificate_id <span class="fk">FK</span>, amount Decimal(10,2). <code>unique_together('payment','certificate')</code>.</p>
+
+<h3 class="sub">Table: <code>payments_coupon</code></h3>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>code</code></td><td>VARCHAR(50), <span class="uq">UNIQUE</span>, db_index. Always stored/matched uppercase.</td></tr>
+    <tr><td><code>discount_type</code></td><td>fixed | percentage</td></tr>
+    <tr><td><code>discount_value</code></td><td>Decimal(10,2)</td></tr>
+    <tr><td><code>valid_from</code> / <code>valid_until</code></td><td>DateTimeField. valid_until=null means no expiry.</td></tr>
+    <tr><td><code>max_uses</code></td><td>PositiveIntegerField, null=unlimited</td></tr>
+    <tr><td><code>times_used</code></td><td>PositiveIntegerField, editable=False. <strong>Must only be incremented via F()</strong> atomically.</td></tr>
+    <tr><td><code>allowed_profiles</code></td><td><span class="m2m">M2M</span> → IssuerProfile. Empty=all issuers can use it.</td></tr>
+    <tr><td><code>is_public</code></td><td>Boolean — show on landing page /blog/coupons/</td></tr>
+    <tr><td><code>show_message</code>, <code>message_text</code>, <code>message_color</code></td><td>Custom banner shown when coupon is applied at checkout</td></tr>
+  </tbody>
+</table>
+<p>Methods: <code>is_valid(issuer_profile)</code> → (bool, error_str); <code>calculate_discount(subtotal)</code>; <code>uses_remaining()</code>.</p>
+
+<h3 class="sub">Table: <code>payments_issuerpicing</code></h3>
+<p>OneToOne → IssuerProfile. <code>certificate_price</code> Decimal(10,2), null = use settings default. Method <code>get_certificate_price()</code> returns custom price or <code>settings.CERTIFICATE_EMISSION_FEE</code>. Managed from <code>/management/pricing/</code>.</p>
+
+<h3 class="sub">Table: <code>payments_transaction</code></h3>
+<p>Fields: payment FK, transaction_type (charge/refund/chargeback), amount, status, external_id (MP ID), raw_response JSON, created_date.</p>
+
+<!-- ══════════ DATABASE TABLES: DIGITIZATION ══════════ -->
+<h2 class="st" id="db-digitization">DB Tables: <code>digitization</code> app <span class="new">NEW</span></h2>
+
+<h3 class="sub">Table: <code>digitization_digitizationordertype</code></h3>
+<p>Reference data. Seeded by migration <code>0002_seed_order_types.py</code>. Slugs: <code>individual</code> ($40, max_items=1) and <code>bundle</code> ($350, max_items=10).</p>
+
+<h3 class="sub">Table: <code>digitization_digitizationpayment</code></h3>
+<p>Mirrors the issuer <code>Payment</code> model structure but for recipients. FK: user, recipient_profile, order_type, status (reuses PaymentStatus), payment_method. Extra: idempotency_key (format: "dig-{user_id}-{uuid4}"), paid_at. Static method <code>generate_idempotency_key(user_id)</code>.</p>
+
+<h3 class="sub">Table: <code>digitization_digitizedcertificate</code></h3>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>user_id</code>, <code>recipient_profile_id</code></td><td><span class="fk">FK</span> CASCADE</td></tr>
+    <tr><td><code>payment_id</code></td><td><span class="fk">FK</span> → DigitizationPayment SET_NULL, NULL. Null until paid.</td></tr>
+    <tr><td><code>title</code></td><td>VARCHAR(255) — name of course/certification on the physical cert</td></tr>
+    <tr><td><code>issuer_name</code></td><td>VARCHAR(255) — institution that issued the physical cert</td></tr>
+    <tr><td><code>file</code></td><td>FileField — PDF, image, HTML, etc. upload_to='digitization/certificates/'</td></tr>
+    <tr><td><code>contact_email</code></td><td>EmailField — for staff follow-up if better quality needed. NOT the original issuer.</td></tr>
+    <tr><td><code>contact_phone</code></td><td>VARCHAR(30) — stored as "{code} {number}" e.g. "+52 5512345678"</td></tr>
+    <tr><td><code>is_published</code></td><td>Boolean, default=False. Set True by <code>publish()</code> method on payment approval.</td></tr>
+    <tr><td><code>review_status</code></td><td>pending_review → reviewed | needs_resubmission. Managed by staff.</td></tr>
+    <tr><td><code>staff_notes</code></td><td>TextField — internal, not shown to recipient</td></tr>
+    <tr><td><code>published_at</code></td><td>DateTimeField, NULL — set by <code>publish()</code></td></tr>
+  </tbody>
+</table>
+
+<!-- ══════════ DATABASE TABLES: NOTIFICATIONS ══════════ -->
+<h2 class="st" id="db-notifications">DB Tables: <code>notifications</code> app <span class="new">NEW</span></h2>
+
+<h3 class="sub">Table: <code>notifications_notification</code></h3>
+<table class="dt">
+  <thead><tr><th>Column</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>user_id</code></td><td><span class="fk">FK</span> → User CASCADE — who receives this notification</td></tr>
+    <tr><td><code>notification_type</code></td><td>cert_unlinked_by_issuer | cert_unlinked_by_recipient | cert_relink_requested | cert_relink_accepted | cert_relink_ignored | cert_accepted</td></tr>
+    <tr><td><code>title</code></td><td>VARCHAR(255)</td></tr>
+    <tr><td><code>message</code></td><td>TextField — full body</td></tr>
+    <tr><td><code>related_certificate_id</code></td><td><span class="fk">FK</span> → Certificate SET_NULL, NULL</td></tr>
+    <tr><td><code>related_relink_request_id</code></td><td><span class="fk">FK</span> → CertificateRelinkRequest SET_NULL, NULL</td></tr>
+    <tr><td><code>is_read</code></td><td>Boolean, default=False. Auto-marked True when notification list page is opened.</td></tr>
+    <tr><td><code>read_at</code></td><td>DateTimeField, NULL</td></tr>
+    <tr><td><code>created_at</code></td><td>DateTimeField auto_now_add</td></tr>
+  </tbody>
+</table>
+<p><strong>Index:</strong> (user, is_read, created_at). <strong>Created via:</strong> <code>notifications.utils.create_notification()</code> — always in try/except, never blocks main flow. Badge count injected by both context processors as <code>unread_notifications_count</code>.</p>
+
+<!-- ══════════ DATABASE TABLES: VERIFICATIONS ══════════ -->
+<h2 class="st" id="db-verifications">DB Tables: <code>verifications</code> app</h2>
+<p><strong>VerificationStatus</strong>: reference data — pending, approved, rejected slugs. <strong>Verification</strong>: user FK, issuer_profile FK, full_name, identification_document FileField, address_proof FileField, privacy_policy_accepted, status FK, is_verified, wants_verification, creation_date, verification_date. <strong>VerificationCertificateRel</strong>: links issuer-type Certificates to their Verification. <code>unique_together('verification','certificate')</code>.</p>
+
+<!-- ══════════ DATABASE TABLES: BLOG ══════════ -->
+<h2 class="st" id="db-blog">DB Tables: <code>blog</code> app</h2>
+<div class="warn"><strong>NewsletterSubscriber model was permanently removed</strong> — migration <code>blog/0002_remove_newslettersubscriber.py</code>. Do not re-add.</div>
+<p><strong>PostCategory</strong>: name (unique), slug (auto), description, icon (Bootstrap class), order, is_active. Method: <code>get_post_count()</code>.</p>
+<p><strong>PostTag</strong>: name (unique), slug (auto), color (hex, default #3498db). Method: <code>get_post_count()</code>.</p>
+<p><strong>Post</strong>: title, slug (auto, unique), excerpt, content (RichTextField/CKEditor), featured_image (ImageField <strong>required</strong>), featured_image_alt, author, category FK, tags M2M, status (draft/published/archived), is_featured, allow_comments, meta_title/description/keywords (SEO), views_count, reading_time (auto-calculated word_count/200), published_date (auto-set on status→published). Methods: <code>increment_views()</code>, <code>get_approved_comments()</code>, <code>get_related_posts()</code>.</p>
+<p><strong>PostComment</strong>: post FK, name, email, website, content, parent (self-FK for nesting), is_approved (default=False), ip_address. Method: <code>get_replies()</code>.</p>
+
+<!-- ══════════ DATABASE TABLES: STATIC_PAGES ══════════ -->
+<h2 class="st" id="db-static">DB Tables: <code>static_pages</code> app</h2>
+<p><strong>StaticPage</strong>: slug (unique), title, content (RichTextField/CKEditor). Managed via Django admin. Rendered by views: faq_view, privacy_view, terms_view, policy_view.</p>
+
+<!-- ══════════════════════════════ APPS & VIEWS ══════════════════════════════ -->
+<h2 class="st" id="app-base">App: <code>base</code></h2>
+<p>Landing page, issuer/recipient base layouts, foundational reference data (Language, Country, PhoneNumber), contact form handling.</p>
+
+<h3 class="sub">Views</h3>
+<table class="dt">
+  <thead><tr><th>View</th><th>Method</th><th>Auth</th><th>Purpose & Key Context</th><th>Template</th></tr></thead>
+  <tbody>
+    <tr><td><code>index()</code></td><td>GET</td><td>Public</td><td>Landing page. Context: landing_coupons (≤3), all_countries, user_phone_country_id (auth only), user_phone_number (auth only)</td><td>base/index.html</td></tr>
+    <tr><td><code>contact_request_create()</code></td><td>POST</td><td>Public</td><td>Saves ContactRequest. Reads phone_country_code + phone_number → combines to phone string. Returns JSON.</td><td>—</td></tr>
+    <tr><td><code>issuer_base()</code></td><td>GET</td><td>Public</td><td>Renders AdminLTE issuer shell</td><td>base/issuer_base.html</td></tr>
+    <tr><td><code>recipient_base()</code></td><td>GET</td><td>Public</td><td>Renders AdminLTE recipient shell</td><td>base/recipient_base.html</td></tr>
+    <tr><td><code>issuer_dashboard()</code></td><td>GET</td><td>Login + active issuer</td><td>Context: total_certificates, total_unlinked_certificates, total_courses, total_recipients</td><td>base/issuer_dashboard.html</td></tr>
+  </tbody>
+</table>
+<h3 class="sub">URLs (base/urls.py)</h3>
+<pre>''              → home
+issuer_base/    → issuer_base
+recipient_base/ → recipient_base
+issuer_dashboard/ → issuer_dashboard
+contacto/       → contact_request_create   [POST only]</pre>
+
+<h2 class="st" id="app-profiles">App: <code>profiles</code></h2>
+<p>User profile management for both roles. Contains critical signal, middleware, decorators, adapters, and context processors.</p>
+<h3 class="sub">Views</h3>
+<table class="dt">
+  <thead><tr><th>View</th><th>Auth</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>profile_completion()</code></td><td>@login_required</td><td>Multi-step form for both profiles. POST creates/updates both atomically. Handles base64 image upload (crop). After completion: redirects to certificate_relation if pending certs, else issuer_dashboard.</td></tr>
+    <tr><td><code>issuer_profile()</code></td><td>@issuer_profile_required</td><td>Edit issuer profile. Supports remove_picture, URL normalization (adds https://).</td></tr>
+    <tr><td><code>recipient_profile()</code></td><td>@login_required</td><td>Edit recipient profile. Same URL normalization.</td></tr>
+    <tr><td><code>public_issuer_profile(profile_id)</code></td><td>Public</td><td>Shows issuer: languages, phones, latest 10 courses, total cert count, issuer-type certs in slides.</td></tr>
+    <tr><td><code>public_recipient_profile(profile_id)</code></td><td>Public</td><td>Shows recipient: languages, phones, latest 10 received certificates.</td></tr>
+    <tr><td><code>account_settings()</code></td><td>@login_required</td><td>Password/email change, social accounts.</td></tr>
+    <tr><td><code>deactivate_account()</code></td><td>@login_required @require_POST</td><td>Accepts JSON body. Marks both profiles deactivated. Clears website, linkedin_link, languages, phones. Preserves name/email/picture for cert integrity.</td></tr>
+    <tr><td><code>instant_logout()</code></td><td>@login_required @require_POST</td><td>Immediate logout → redirect home. <strong>POST only — GET returns 405.</strong></td></tr>
+  </tbody>
+</table>
+<h3 class="sub">URLs (profiles/urls.py)</h3>
+<pre>profiles/
+  complete/                 → profile_completion
+  issuer/&lt;id&gt;/             → public_issuer_profile
+  recipient/&lt;id&gt;/          → public_recipient_profile
+  issuer/edit/              → issuer_profile
+  recipient/edit/           → recipient_profile
+  settings/                 → account_settings
+  deactivate/               → deactivate_account
+  logout/                   → instant_logout           [POST only]</pre>
+
+<h2 class="st" id="app-certificates">App: <code>certificates</code></h2>
+<p>Core product. Full lifecycle: create (single/bulk), link, unlink, relink, public view, diploma download.</p>
+<h3 class="sub">Views</h3>
+<table class="dt">
+  <thead><tr><th>View</th><th>Auth</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>issuer_certificate_list()</code></td><td>@issuer_active_required</td><td>Lists issued certs. Receptor column: green icon if linked (shows profile name), warning icon if not. Actions: View, Share, Update Email (if unlinked), Unlink.</td></tr>
+    <tr><td><code>recipient_certificate_list()</code></td><td>@login_required</td><td>Shows linked Active certs + "Certificados por relacionar" section (Active certs with matching email but recipient=null).</td></tr>
+    <tr><td><code>issuer_certificate_create()</code></td><td>@issuer_active_required</td><td>Mode selector: single / bulk / from course.</td></tr>
+    <tr><td><code>issuer_certificate_create_single()</code></td><td>@issuer_active_required</td><td>Single cert form. AJAX email check auto-fills recipient data.</td></tr>
+    <tr><td><code>issuer_certificate_create_bulk()</code></td><td>@issuer_active_required</td><td>Excel upload — one row per cert.</td></tr>
+    <tr><td><code>check_recipient_email()</code></td><td>@login_required GET</td><td>AJAX — returns {exists, first_name, last_name, phone data} for auto-fill.</td></tr>
+    <tr><td><code>unlink_certificate(certificate_id)</code></td><td>@login_required POST</td><td>Sets unlinked_certificate=True, saves <code>unlinked_certificate_reason</code> + <code>unlinked_certificate_date</code>. Creates notifications for the other party.</td></tr>
+    <tr><td><code>recipient_accept_certificate(certificate_id)</code></td><td>@login_required POST</td><td>Links a pending cert (recipient_email match, recipient=null) to the user.</td></tr>
+    <tr><td><code>issuer_update_recipient_email(certificate_id)</code></td><td>@issuer_active_required POST</td><td>Corrects recipient_email on an unlinked cert. Only while recipient=null.</td></tr>
+    <tr><td><code>issuer_unlinked_list()</code></td><td>@issuer_active_required</td><td>History of issuer's unlinked certs + relink request button per cert.</td></tr>
+    <tr><td><code>recipient_unlinked_list()</code></td><td>@login_required</td><td>Shows (1) pending relink requests to accept/ignore; (2) unlinked cert history; (3) ignored/archived relink requests.</td></tr>
+    <tr><td><code>issuer_request_relink(certificate_id)</code></td><td>@issuer_active_required POST</td><td>Creates CertificateRelinkRequest(pending). Notifies recipient. One pending request per cert max.</td></tr>
+    <tr><td><code>recipient_accept_relink(request_id)</code></td><td>@login_required POST</td><td>Restores cert: unlinked_certificate=False, clears unlink fields, recipient=user. Notifies issuer.</td></tr>
+    <tr><td><code>recipient_ignore_relink(request_id)</code></td><td>@login_required POST</td><td>Marks request ignored (archived). Notifies issuer. Request stays in DB forever.</td></tr>
+    <tr><td><code>issuer_certificate_detail(certificate_id)</code></td><td>@issuer_active_required</td><td>Full issuer view. Shows linked account name (RecipientProfile.name, not username), QR pointing to public URL, admin data sections.</td></tr>
+    <tr><td><code>recipient_certificate_detail(certificate_id)</code></td><td>@login_required</td><td>Recipient view with QR pointing to public URL. LinkedIn share button.</td></tr>
+    <tr><td><code>public_certificate_detail(certificate_id)</code></td><td>Public</td><td>Standalone Bootstrap page. QR auto-detects domain via window.location.href. LinkedIn share. Official validity chip only shows if validity_institutions are actually linked.</td></tr>
+    <tr><td><code>download_diploma(certificate_id)</code></td><td>@login_required</td><td>Serves diploma file as FileResponse.</td></tr>
+  </tbody>
+</table>
+<h3 class="sub">Key internal function: <code>process_approved_payment(payment)</code></h3>
+<p>Idempotent (skips if already approved). In <code>transaction.atomic()</code>: sets status=approved + paid_date → activates issuer (if includes_activation_fee) → sets each certificate status=Active (select_for_update) → increments Coupon.times_used via F() → calls <code>_supersede_duplicate_payments()</code> → clears cart.</p>
+<h3 class="sub">Key internal function: <code>_supersede_duplicate_payments(approved_payment)</code></h3>
+<p>Finds other pending payments by the same user that cover any of the same certificates (via PaymentCertificateRel) OR are activation payments for the same issuer. Sets them to status=superseded + superseded_by=approved_payment.</p>
+<h3 class="sub">Management Command: <code>update_certificate_types</code></h3>
+<p>Seeds/updates the 3 canonical CertificateType records. Idempotent (<code>update_or_create</code> by slug).</p>
+
+<h2 class="st" id="app-payments">App: <code>payments</code></h2>
+<h3 class="sub">Key Views</h3>
+<table class="dt">
+  <thead><tr><th>View</th><th>Auth</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>checkout()</code></td><td>@login_required GET</td><td>Creates pending Payment + PaymentCertificateRel for each cert. Resolves coupon from session. Sets is_free when total=$0. Passes payment.id to template for Brick.</td></tr>
+    <tr><td><code>apply_coupon()</code></td><td>@login_required POST</td><td>Validates coupon, stores code in session['applied_coupon_code']. Returns JSON with discount details.</td></tr>
+    <tr><td><code>remove_coupon()</code></td><td>@login_required POST</td><td>Pops coupon from session.</td></tr>
+    <tr><td><code>process_order()</code></td><td>@csrf_exempt POST</td><td>Receives Card Payment Brick data. Calls MercadoPagoService.create_order(). On success: calls process_approved_payment(). Returns JSON redirect_url.</td></tr>
+    <tr><td><code>process_free_order()</code></td><td>@login_required POST</td><td>For total=$0 (100% coupon). Directly calls process_approved_payment().</td></tr>
+    <tr><td><code>payment_webhook()</code></td><td>@csrf_exempt GET/POST</td><td>GET=health check (200). POST=handles MP async notification. Calls process_approved_payment() idempotently.</td></tr>
+    <tr><td><code>payment_history()</code></td><td>@login_required</td><td>Lists all user payments. Superseded payments show gray "Reemplazado" badge + link to superseding payment.</td></tr>
+    <tr><td><code>payment_detail(payment_id)</code></td><td>@login_required</td><td>Single payment detail with Transaction list.</td></tr>
+  </tbody>
+</table>
+<h3 class="sub">Management Command: <code>backfill_payment_rels</code></h3>
+<p>Step 1: Creates PaymentCertificateRel from existing payment cart_snapshot data. Step 2: Supersedes pending payments whose items are already covered by an approved payment. Run once after deploying migration 0004.</p>
+
+<h2 class="st" id="app-digitization">App: <code>digitization</code> <span class="new">NEW</span></h2>
+<p>Recipient-facing product. Upload physical certificate → pay → published immediately with review_status=pending_review.</p>
+<h3 class="sub">Views</h3>
+<table class="dt">
+  <thead><tr><th>View</th><th>Auth</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>digitization_upload(order_type_slug)</code></td><td>@login_required GET/POST</td><td>GET: upload form with cert_range (1 or 10 blocks), all_countries, recipient_phone (auto-fill). POST: creates DigitizedCertificate(s) + stores IDs in session.</td></tr>
+    <tr><td><code>digitization_checkout()</code></td><td>@login_required GET</td><td>Creates DigitizationPayment(pending), links certs. Shows MercadoPago Brick.</td></tr>
+    <tr><td><code>digitization_process_order()</code></td><td>@csrf_exempt POST</td><td>Calls MercadoPagoService. On success: calls _process_approved_digitization().</td></tr>
+    <tr><td><code>_process_approved_digitization(payment)</code></td><td>internal</td><td>Idempotent. Sets payment=approved + calls cert.publish() for all linked certs.</td></tr>
+    <tr><td><code>digitization_webhook()</code></td><td>@csrf_exempt</td><td>Handles async MP notifications for digitization payments.</td></tr>
+    <tr><td><code>digitization_list()</code></td><td>@login_required</td><td>Recipient's published digitized certs.</td></tr>
+    <tr><td><code>digitization_detail(cert_id)</code></td><td>@login_required</td><td>Owner-only cert detail.</td></tr>
+    <tr><td><code>digitization_public_detail(cert_id)</code></td><td>Public</td><td>Public shareable page. Only shows when is_published=True.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="st" id="app-notifications">App: <code>notifications</code> <span class="new">NEW</span></h2>
+<h3 class="sub">Creation helper</h3>
+<pre>from notifications.utils import create_notification
+create_notification(
+    user=target_user,
+    notification_type='cert_unlinked_by_issuer',   # see Notification.TYPE_CHOICES
+    title='Short display title',
+    message='Full message body.',
+    related_certificate=cert_instance,              # optional FK
+    related_relink_request=relink_request,          # optional FK
+)
+# Always in try/except — never blocks main flow</pre>
+<h3 class="sub">Views</h3>
+<table class="dt">
+  <thead><tr><th>View</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>issuer_notification_list()</code></td><td>@issuer_active_required. Auto-marks all unread as read on open. Renders issuer_notifications.html.</td></tr>
+    <tr><td><code>recipient_notification_list()</code></td><td>@login_required. Same behavior. Renders recipient_notifications.html.</td></tr>
+    <tr><td><code>notification_mark_read(id)</code></td><td>@login_required POST. AJAX. Marks single notification as read.</td></tr>
+    <tr><td><code>notification_mark_all_read()</code></td><td>@login_required POST. AJAX. Marks all user's unread notifications as read.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="st" id="app-verifications">App: <code>verifications</code></h2>
+<p><code>issuer_verification()</code> — POST creates Verification record. For full verification: validates id_doc + address_proof + privacy policy, creates issuer-type Certificate records from uploaded credentials (using <code>CertificateType.objects.filter(slug='issuer-certificate').first()</code> — never by id), adds activation fee to cart if absent.</p>
+
+<h2 class="st" id="app-blog">App: <code>blog</code></h2>
+<p>Views: <code>blog_home()</code> (paginated, search), <code>blog_post_detail()</code> (increments views_count), <code>blog_category()</code>, <code>blog_tag()</code>, <code>active_coupons()</code> (public coupon listing). <strong>Newsletter completely removed</strong> — no subscribe/unsubscribe views.</p>
+
+<h2 class="st" id="app-static_pages">App: <code>static_pages</code></h2>
+<p>Views: <code>faq_view()</code>, <code>privacy_view()</code>, <code>terms_view()</code>, <code>policy_view()</code>. All render CKEditor HTML content from StaticPage records.</p>
+
+<h2 class="st" id="app-management">App: <code>management</code></h2>
+<p>All views require <code>@staff_required</code>; settings/env require <code>@superuser_required</code>. Entirely in <strong>English</strong>. Light theme.</p>
+<h3 class="sub">View Groups</h3>
+<table class="dt">
+  <thead><tr><th>Group</th><th>Views</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td>Dashboard</td><td><code>dashboard()</code></td><td>30-day KPIs + charts. Contact Requests count (replaces removed newsletter_subs).</td></tr>
+    <tr><td>Issuers</td><td>list, detail, toggle_active</td><td>Issuer management. Detail page has "Custom Pricing" button → issuer_pricing_edit.</td></tr>
+    <tr><td>Recipients</td><td>list, detail</td><td></td></tr>
+    <tr><td>Certificates</td><td>list, detail, activate</td><td>Manual cert activation by staff.</td></tr>
+    <tr><td>Payments</td><td>list, detail</td><td>Shows superseded status as gray "Superseded" with link to superseding payment.</td></tr>
+    <tr><td>Verifications</td><td>list, detail, approve, reject</td><td>KYC review workflow.</td></tr>
+    <tr><td>Coupons</td><td>list, create, detail, edit, toggle_active</td><td>Coupon CRUD. Placeholder text in English.</td></tr>
+    <tr><td>Contact Requests <span class="new">NEW</span></td><td>list, detail, mark_read</td><td>Landing page contact form submissions. Badge in sidebar for unread.</td></tr>
+    <tr><td>Custom Pricing <span class="new">NEW</span></td><td>issuer_pricing_list, issuer_pricing_edit</td><td>Set custom cert emission price per issuer.</td></tr>
+    <tr><td>Digitization <span class="new">NEW</span></td><td>digitization_cert_list, digitization_cert_detail</td><td>Review queue for digitized certs. Update review_status + staff_notes.</td></tr>
+    <tr><td>Blog</td><td>blog_overview</td><td>Stats + comment moderation queue.</td></tr>
+    <tr><td>Users</td><td>user_list_for_permissions, user_permissions</td><td>Superuser only — assign is_staff/is_superuser.</td></tr>
+    <tr><td>Settings</td><td>platform_settings, save_settings, env_editor, save_env</td><td>Superuser only.</td></tr>
+  </tbody>
+</table>
+
+<!-- ══════════════════════════════ TEMPLATES ══════════════════════════════ -->
+<h2 class="st" id="tpl-landing">Templates: Landing Page</h2>
+
+<div class="template-card">
+  <div class="tname">base/templates/base/index.html</div>
+  <div class="textends">Standalone Bootstrap 5 — no base template</div>
+  <p class="mt-2 mb-1 small"><strong>Context required:</strong> landing_coupons, all_countries, user_phone_country_id (auth), user_phone_number (auth)</p>
+  <p class="small mb-0"><strong>Sections:</strong> Hero (dark, background photo, 3 CTA cards: bg-warning Instituciones / bg-success Profesionales / bg-info Digitalizar), Certificate Preview (100% client-side JS, no server calls), Stats (blue gradient), Blog CTA, Coupons (if any public), Services (3 cards), Pricing (3 tiers + enterprise contact note), Contact Form (AJAX → contact_request_create), Footer.</p>
+  <p class="small mb-0 mt-1"><strong>JS:</strong> Real-time cert preview (updates on input), contact form AJAX (fetch to /contacto/), phone country split (plain select + tel input, auto-fills from user_phone_* context).</p>
+</div>
+
+<h2 class="st" id="tpl-issuer">Templates: Issuer UI</h2>
+
+<div class="template-card">
+  <div class="tname">base/templates/base/issuer_base.html</div>
+  <div class="textends">Standalone full-page (AdminLTE 4 + Bootstrap 5 + jQuery + Select2)</div>
+  <p class="small mt-2 mb-0">Base layout for all issuer views. Dark sidebar with: Tablero, Certificados emitidos, Cursos, Usuarios relacionados, Carrito (with cart_items_count badge), Historial de Pagos, Desvinculados, Notificaciones (with unread_notifications_count badge). Blocks: <code>content</code>, <code>extra_js</code>.</p>
+</div>
+
+<div class="template-card">
+  <div class="tname">base/templates/base/issuer_dashboard.html</div>
+  <div class="textends">extends base/issuer_base.html</div>
+  <p class="small mt-2 mb-0">4 stat cards: total_certificates (→ issuer_certificate_list), total_courses (→ issuer_course_list), total_recipients, total_unlinked_certificates (→ <strong>issuer_unlinked_list</strong>).</p>
+</div>
+
+<h2 class="st" id="tpl-recipient">Templates: Recipient UI</h2>
+
+<div class="template-card">
+  <div class="tname">base/templates/base/recipient_base.html</div>
+  <div class="textends">Standalone full-page (AdminLTE 4)</div>
+  <p class="small mt-2 mb-0">Base layout for all recipient views. Sidebar with: Mis Certificados, Mis Digitalizaciones, Digitalizar Certificado, Desvinculados, Notificaciones (with unread badge). Blocks: <code>content</code>, <code>extra_js</code>.</p>
+</div>
+
+<h2 class="st" id="tpl-certificates">Templates: Certificates</h2>
+
+<div class="template-card">
+  <div class="tname">certificates/templates/certificates/public_certificate_detail.html</div>
+  <div class="textends">Standalone Bootstrap 5 (no AdminLTE)</div>
+  <p class="small mt-2 mb-0"><strong>Context:</strong> certificate, issuers, validity_institutions, is_unlinked, diploma_mime_type, diploma_extension. Sticky top navbar (Kertif brand + Soy Emisor/Receptor CTAs if not auth, or My Panel/My Certs if auth). Certificate card: Playfair Display recipient name, issuer intro row, detail chips, issuers grid, diploma preview. Footer: QR code (qrcodejs, window.location.href), LinkedIn share (encodeURIComponent(url)), copy-link button. Official validity chip only shows when validity_institutions list is non-empty.</p>
+</div>
+
+<div class="template-card">
+  <div class="tname">certificates/templates/certificates/issuer_certificate_detail.html</div>
+  <div class="textends">extends base/issuer_base.html + Google Fonts (Playfair Display + Inter) inline</div>
+  <p class="small mt-2 mb-0"><strong>Context:</strong> certificate, issuers, renewals, is_pending_payment, diploma_mime_type, diploma_extension. Same visual language as public page (cert-preview card, circular photos, Playfair Display). QR injected via JS (block extra_js) pointing to public URL. Admin sections: linked account name from RecipientProfile (not username), update-email modal, two-column data (recipient + course). Action bar: back, view public, update email (if recipient=null), unlink, print.</p>
+</div>
+
+<div class="template-card">
+  <div class="tname">certificates/templates/certificates/recipient_certificate_detail.html</div>
+  <div class="textends">extends base/recipient_base.html + Google Fonts inline</div>
+  <p class="small mt-2 mb-0">Same visual language. QR injected via JS (copy-link button turns green on click). LinkedIn share button if linkedin_url in context. No admin-only data shown. Diploma collapsable (card-success). Unlink modal simplified.</p>
+</div>
+
+<div class="template-card">
+  <div class="tname">certificates/templates/certificates/recipient_certificate_list.html</div>
+  <div class="textends">extends base/recipient_base.html</div>
+  <p class="small mt-2 mb-0"><strong>Context:</strong> certificates, search_query, pending_certificates. Top: Digitization CTA banner (blue gradient). Section "Certificados emitidos a tu dirección de correo electrónico sin relacionar" (card-warning, only if pending_certificates): table with actions View + Vincular (POST to recipient_accept_certificate). Main table: linked Active certs.</p>
+</div>
+
+<div class="template-card">
+  <div class="tname">certificates/templates/certificates/issuer_certificate_list.html</div>
+  <div class="textends">extends base/issuer_base.html</div>
+  <p class="small mt-2 mb-0">Actions dropdown per cert: View, Share, Update Email (if recipient=null → updateEmailModal) OR View Recipient Profile (if recipient has RecipientProfile → public_recipient_profile), Unlink. Receptor column: green person-check icon if linked (shows RecipientProfile.name), warning person-dash if not ("Sin cuenta vinculada — email").</p>
+</div>
+
+<div class="template-card">
+  <div class="tname">certificates/templates/certificates/issuer_unlinked_list.html</div>
+  <div class="textends">extends base/issuer_base.html</div>
+  <p class="small mt-2 mb-0"><strong>Context:</strong> certificates (unlinked=True). Per cert: recipient name/email, unlinked_certificate_date, who unlinked, unlinked_certificate_reason. Relink requests history. Button "Solicitar revinculación" (disabled if pending request exists) → modal (optional message field → POST to issuer_request_relink).</p>
+</div>
+
+<div class="template-card">
+  <div class="tname">certificates/templates/certificates/recipient_unlinked_list.html</div>
+  <div class="textends">extends base/recipient_base.html</div>
+  <p class="small mt-2 mb-0"><strong>Context:</strong> certificates, pending_relinks, archived_relinks. Section 1: Pending relinks — table with Accept (POST to recipient_accept_relink) + Archive (POST to recipient_ignore_relink) buttons. Section 2: Unlinked cert history. Section 3: Ignored/archived requests (audit).</p>
+</div>
+
+<h2 class="st" id="tpl-payments">Templates: Payments</h2>
+
+<div class="template-card">
+  <div class="tname">payments/templates/payments/checkout.html</div>
+  <div class="textends">extends base/issuer_base.html</div>
+  <p class="small mt-2 mb-0"><strong>Context:</strong> payment, amount, subtotal, discount_amount, applied_coupon, coupon_error, is_free, issuer. If is_free: shows free-order button (POST to process_free_order). If not: MercadoPago Card Payment Brick. Coupon apply/remove AJAX. MERCADOPAGO_PUBLIC_KEY from context processor.</p>
+</div>
+
+<div class="template-card">
+  <div class="tname">payments/templates/payments/payment_history.html</div>
+  <div class="textends">extends base/issuer_base.html</div>
+  <p class="small mt-2 mb-0">Table with status badges: approved=green, pending=amber, rejected=red, superseded=gray ("Reemplazado") + link "por #X" to the superseding payment.</p>
+</div>
+
+<h2 class="st" id="tpl-digitization">Templates: Digitization</h2>
+
+<div class="template-card">
+  <div class="tname">digitization/templates/digitization/upload.html</div>
+  <div class="textends">extends base/recipient_base.html</div>
+  <p class="small mt-2 mb-0"><strong>Context:</strong> order_type, max_items, cert_range, recipient, all_countries, recipient_phone. Card card-primary card-outline (same pattern as issuer cert creation). Contact info section: country selector (select2-country-dig, Select2 via jQuery) + tel input auto-filled from recipient_phone. Cert forms: 1 or 10 blocks (iterates cert_range), each with title, issuer_name, dates, file upload with JS preview.</p>
+</div>
+
+<div class="template-card">
+  <div class="tname">digitization/templates/digitization/list.html</div>
+  <div class="textends">extends base/recipient_base.html</div>
+  <p class="small mt-2 mb-0">Card grid of published DigitizedCertificates. AdminLTE card-outline colored by review_status (warning=pending, success=reviewed, danger=needs_resubmission). Buttons: Ver + Compartir.</p>
+</div>
+
+<div class="template-card">
+  <div class="tname">digitization/templates/digitization/public_detail.html</div>
+  <div class="textends">Standalone Bootstrap 5 (public — no login required)</div>
+  <p class="small mt-2 mb-0">Shows DigitizedCertificate. If review_status=pending_review: shows amber "en revisión" alert. Certificate card with issuer_name, recipient name from RecipientProfile, title, file download. Only accessible when is_published=True.</p>
+</div>
+
+<h2 class="st" id="tpl-notifications">Templates: Notifications</h2>
+
+<div class="template-card">
+  <div class="tname">notifications/templates/notifications/issuer_notifications.html</div>
+  <div class="textends">extends base/issuer_base.html</div>
+  <p class="small mt-2 mb-0">Lists all notifications for issuer. Unread notifications have card-primary outline. Notification types shown with colored badges. "Mark all read" form button. Link to related certificate detail if applicable.</p>
+</div>
+
+<div class="template-card">
+  <div class="tname">notifications/templates/notifications/recipient_notifications.html</div>
+  <div class="textends">extends base/recipient_base.html</div>
+  <p class="small mt-2 mb-0">Same structure. cert_relink_requested type shows "Responder" button → recipient_unlinked_list.</p>
+</div>
+
+<h2 class="st" id="tpl-management">Templates: Management</h2>
+<p>All management templates extend <code>management/templates/management/base.html</code> which provides the light-theme custom CSS, sidebar navigation (English, light palette), and topbar. Blocks: <code>title</code>, <code>topbar_title</code>, <code>breadcrumb</code>, <code>topbar_actions</code>, <code>content</code>, <code>extra_js</code>.</p>
+
+<div class="template-card"><div class="tname">management/base.html</div><p class="small mt-1 mb-0">CSS variables: white/light-gray palette. Sidebar links include: Dashboard, Issuers, Recipients, Verifications, Certificates, Payments, Coupons, Custom Pricing, Digitization, Contact Requests (with unread badge), Blog, User Permissions, Settings (superuser). Logout uses POST form (instant_logout is @require_POST).</p></div>
+<div class="template-card"><div class="tname">management/dashboard.html</div><p class="small mt-1 mb-0">Stat cards include Contact Requests (total + unread, replacing removed newsletter_subs). Revenue charts. Recent payments, verifications, issuers tables.</p></div>
+<div class="template-card"><div class="tname">management/payment_list.html + coupon_detail.html + issuer_detail.html + payment_detail.html + dashboard.html</div><p class="small mt-1 mb-0">All handle <code>superseded</code> status explicitly: gray badge "Superseded" + link to superseding payment. The <code>else</code> fallback uses <code>{{ p.status.name }}</code> which will now correctly show "Superseded" (English, updated in DB).</p></div>
+<div class="template-card"><div class="tname">management/coupon_form.html</div><p class="small mt-1 mb-0">message_text placeholder translated: "Congratulations! You have a special discount."</p></div>
+<div class="template-card"><div class="tname">management/contact_request_list.html + contact_request_detail.html</div><p class="small mt-1 mb-0">NEW. Lists ContactRequest records. Detail view auto-marks as read via mark_as_read() on load.</p></div>
+<div class="template-card"><div class="tname">management/issuer_pricing_list.html + issuer_pricing_edit.html</div><p class="small mt-1 mb-0">NEW. List shows all issuers with custom pricing. Edit form: decimal price input (blank = use platform default), notes textarea. Shows effective price preview.</p></div>
+<div class="template-card"><div class="tname">management/digitization_list.html + digitization_cert_detail.html</div><p class="small mt-1 mb-0">NEW. Review queue for digitized certificates. Detail allows updating review_status (pending_review/reviewed/needs_resubmission) and staff_notes. File preview/download.</p></div>
+
+<h2 class="st" id="tpl-auth">Templates: Auth (allauth overrides)</h2>
+
+<div class="template-card">
+  <div class="tname">profiles/templates/account/messages/logged_in.txt</div>
+  <div class="textends">Overrides allauth's default</div>
+  <p class="small mt-1 mb-0">Content: <code>{% load account %}{% user_display user as name %}¡Bienvenido, {{ name }}!</code>. Uses ACCOUNT_USER_DISPLAY setting → get_user_display_name() → shows profile name instead of username.</p>
+</div>
+
+<!-- ══════════════════════════════ KEY FLOWS ══════════════════════════════ -->
+<h2 class="st" id="flow-registration">Flow: Registration & Issuer Activation</h2>
+<div class="flow-step"><div class="fn">1</div><div>User registers via email/password or Google OAuth. <code>create_user_profiles</code> signal auto-creates both IssuerProfile and RecipientProfile with is_completed=False.</div></div>
+<div class="flow-step"><div class="fn">2</div><div>ProfileCompletionMiddleware intercepts all requests → redirects to <code>/profiles/complete/</code>.</div></div>
+<div class="flow-step"><div class="fn">3</div><div>User submits profile_completion form (name, email, picture, phone, languages for both profiles). On success: both profiles is_completed=True → redirect to issuer_dashboard.</div></div>
+<div class="flow-step"><div class="fn">4</div><div>User optionally submits issuer_verification() → simple (privacy policy only) or full (ID + address proof + credentials). Adds activation fee CartItem. Creates Verification record.</div></div>
+<div class="flow-step"><div class="fn">5</div><div>User pays $499 MXN via checkout → MercadoPago → process_approved_payment() → issuer.is_active=True. Full issuer access unlocked.</div></div>
+
+<h2 class="st" id="flow-certificate">Flow: Certificate Issuance</h2>
+<div class="flow-step"><div class="fn">1</div><div>Active issuer creates a Course (name, duration, type, languages, optional official validity). Soft-deleted courses use <code>deleted=True + deletion_date</code>.</div></div>
+<div class="flow-step"><div class="fn">2</div><div>Issuer creates Certificate(s) — single form or bulk Excel. Recipient email validated live via AJAX (check_recipient_email). Certificate type set to <code>regular-certificate</code>.</div></div>
+<div class="flow-step"><div class="fn">3</div><div>Certificates added to cart as certificate_emission items. Price reads IssuerPricing first, then settings.CERTIFICATE_EMISSION_FEE. PaymentCertificateRel created at checkout.</div></div>
+<div class="flow-step"><div class="fn">4</div><div>Payment approved → process_approved_payment() → certs status=Active → _supersede_duplicate_payments() marks other pending payments as superseded.</div></div>
+<div class="flow-step"><div class="fn">5</div><div>Recipient with matching email sees cert in "Certificados por relacionar" section. Clicks "Vincular a mi cuenta" → recipient_accept_certificate() → cert.recipient=user. Cert moves to main "Mis Certificados" list.</div></div>
+
+<h2 class="st" id="flow-digitization">Flow: Certificate Digitization</h2>
+<div class="flow-step"><div class="fn">1</div><div>Recipient goes to /digitization/upload/individual/ or /bundle/ (from sidebar or landing page CTA).</div></div>
+<div class="flow-step"><div class="fn">2</div><div>Fills form: title, issuer_name, dates, file upload. Phone auto-filled from profile (country select + number). For bundle: 10 form blocks (cert_range context). Files previewed client-side via JS.</div></div>
+<div class="flow-step"><div class="fn">3</div><div>POST creates DigitizedCertificate(s) with is_published=False. IDs stored in session. Redirects to checkout.</div></div>
+<div class="flow-step"><div class="fn">4</div><div>Checkout creates DigitizationPayment(pending) + links certs. Shows MercadoPago Brick ($40 or $350).</div></div>
+<div class="flow-step"><div class="fn">5</div><div>Payment approved → _process_approved_digitization() → each cert.publish() → is_published=True, review_status=pending_review.</div></div>
+<div class="flow-step"><div class="fn">6</div><div>Staff reviews in management /management/digitization/ → can update review_status + staff_notes. Contacts recipient via contact_email if better file needed. Never contacts original issuer.</div></div>
+
+<h2 class="st" id="flow-payment">Flow: Payment Processing (Issuer)</h2>
+<div class="flow-step"><div class="fn">1</div><div>checkout() creates Payment(pending) + PaymentCertificateRel for each cert. Coupon from session applied. is_free=True when total=$0.</div></div>
+<div class="flow-step"><div class="fn">2</div><div>If total=$0: "Complete free order" button → POST process_free_order() → calls process_approved_payment() directly.</div></div>
+<div class="flow-step"><div class="fn">3</div><div>If total>$0: MercadoPago Card Payment Brick renders (theme:'default', light). User submits card → Brick POSTs to process_order().</div></div>
+<div class="flow-step"><div class="fn">4</div><div>process_order() calls MercadoPagoService.create_order() with idempotency_key. Returns JSON {redirect_url} based on order status.</div></div>
+<div class="flow-step"><div class="fn">5</div><div>If processed: process_approved_payment() → activates issuer (if applicable) → activates certs → supersedes duplicate pending payments → clears cart.</div></div>
+<div class="flow-step"><div class="fn">6</div><div>MercadoPago sends async webhook → payment_webhook() → same process_approved_payment() called idempotently (already-approved payments skipped).</div></div>
+
+<h2 class="st" id="flow-unlink">Flow: Unlink & Relink</h2>
+<div class="flow-step"><div class="fn">1</div><div>Either issuer or recipient submits unlink form (with reason). unlink_certificate() sets: unlinked_certificate=True, unlinked_certificate_reason=reason, unlinked_certificate_date=timezone.now().date(). Creates Notification for the other party.</div></div>
+<div class="flow-step"><div class="fn">2</div><div>Cert disappears from both dashboards. Appears in issuer's /certificates/desvinculados/emisor/ and recipient's /certificates/desvinculados/receptor/.</div></div>
+<div class="flow-step"><div class="fn">3</div><div>Issuer clicks "Solicitar revinculación" → modal (optional message) → POST issuer_request_relink() → creates CertificateRelinkRequest(pending). Notifies recipient. Only one pending request per cert at a time (button disabled if pending exists).</div></div>
+<div class="flow-step"><div class="fn">4a</div><div>Recipient accepts: recipient_accept_relink() → unlinked_certificate=False, clears all unlink fields, recipient=user, request.status=accepted. Notifies issuer. Cert appears in Mis Certificados again.</div></div>
+<div class="flow-step"><div class="fn">4b</div><div>Recipient ignores: recipient_ignore_relink() → request.status=ignored (archived forever). Notifies issuer. Appears in recipient's "Solicitudes ignoradas" section.</div></div>
+
+<h2 class="st" id="flow-notifications">Flow: Notification System</h2>
+<div class="flow-step"><div class="fn">1</div><div>Any view that creates a notification calls <code>create_notification()</code> from notifications/utils.py inside a try/except block — failure never blocks the main action.</div></div>
+<div class="flow-step"><div class="fn">2</div><div>Both context processors inject <code>unread_notifications_count</code> into every template. Sidebar badge shows count (red, Bootstrap).</div></div>
+<div class="flow-step"><div class="fn">3</div><div>User opens notification list (/notifications/emisor/ or /notifications/receptor/) → all unread notifications auto-marked as read via .update(is_read=True, read_at=now()). Badge drops to 0 on next page load.</div></div>
+<div class="flow-step"><div class="fn">4</div><div>For cert_relink_requested notifications: "Responder" button links to /certificates/desvinculados/receptor/ where recipient can accept or ignore.</div></div>
+
+<h2 class="st" id="i18n">Internationalization (i18n)</h2>
+<p>The UI supports <strong>English (source/default)</strong> and <strong>Español (MX)</strong>. Browser language is auto-detected; a dropdown on every page switches and persists the choice via the <code>django_language</code> cookie.</p>
+<ul>
+  <li><strong>Source language is English.</strong> All msgids are English. <code>LANGUAGE_CODE = 'en'</code>. Spanish translations live in <code>locale/es_MX/LC_MESSAGES/django.po</code> (~1,520 entries), compiled to <code>django.mo</code>.</li>
+  <li><strong>No gettext CLI on Windows</strong> — compile with <code>polib</code>: <code>polib.pofile(po).save_as_mofile(mo)</code>. The dev server does NOT auto-reload <code>.mo</code>; restart it. On the server, <code>kill -HUP</code> on gunicorn reloads workers (and the catalog).</li>
+  <li><strong>Templates:</strong> wrap text in <code>{% trans "..." %}</code> / <code>{% blocktrans %}</code>. <code>{% extends %}</code> must be the first tag; <code>{% load i18n %}</code> goes right after it.</li>
+  <li><strong>Server-side strings must also be translated.</strong> Every <code>messages.success/error/info/warning</code>, <code>page_title</code> context value, user-facing <code>raise ValueError</code>, and user-facing <code>JsonResponse</code> value is wrapped in <code>gettext('English source')</code> (≈183 strings across the 10 view modules).</li>
+  <li class="warn-inline"><strong>Import <code>gettext</code> directly — never alias it as <code>_</code></strong>: views use <code>_</code> as a throwaway in <code>obj, _ = ...get_or_create(...)</code>, so the alias would collide. For interpolation use <code>gettext('...%(x)s...') % {'x': val}</code> — never f-strings (gettext can't extract them).</li>
+  <li><strong>Required:</strong> <code>LocaleMiddleware</code> (between Session and Common) and the <code>django.template.context_processors.i18n</code> context processor (without it <code>{{ LANGUAGE_CODE }}</code> is empty).</li>
+  <li><strong>Switcher:</strong> <code>base/templates/base/_language_switcher.html</code> (form POST to <code>set_language</code> → <code>/i18n/setlang/</code>). Included in <code>issuer_base.html</code>, <code>recipient_base.html</code>, and the auth base <code>account/base_auth.html</code> (so <code>/profiles/complete/</code> and login show it). The landing page and management have inline variants. Display names are hardcoded <code>English (US)</code> / <code>Español (MX)</code> (never <code>lang.name_local</code>).</li>
+  <li>The allauth login banner lives in <code>profiles/templates/account/messages/logged_in.txt</code>: <code>{% blocktrans %}Welcome, {{ name }}!{% endblocktrans %}</code>.</li>
+</ul>
+
+<h2 class="st" id="testing">Automated Testing</h2>
+<p>The suite is run with <code>PYTHONUTF8=1 venv/Scripts/python.exe manage.py test</code> — currently <strong>276 tests, all green</strong>. They are predominantly <em>functional/integration</em> tests (Django <code>Client</code> hitting real views → middleware → DB → templates), plus pure unit tests for model methods. WAL is disabled under tests.</p>
+<ul>
+  <li><strong>Conventions:</strong> use the profile helpers (<code>_activate_issuer</code>, <code>_complete_recipient</code>) — never <code>IssuerProfile.objects.create(...)</code> (the <code>post_save</code> signal auto-creates both profiles). Seed reference data per test (CertificateType slugs, CartItemType slugs, PaymentStatus, DigitizationOrderType, StaticPage slugs). Use <code>SimpleUploadedFile</code> for uploads and a temp <code>MEDIA_ROOT</code> for image tests.</li>
+  <li class="warn-inline"><strong>Test language is English.</strong> Under <code>manage.py test</code> the active language is <code>en</code> (LANGUAGE_CODE), so flash messages/titles render in English — assert against English msgids, not Spanish.</li>
+  <li class="warn-inline"><strong>SQLite does not enforce foreign keys</strong>, so bad FK ids don't raise under the test DB. Validate FK existence <em>in the view</em> (backend-agnostic), not just via <code>transaction.atomic()</code> + DB constraints.</li>
+  <li><strong>Language-switcher crawler</strong> (<code>base.tests.LanguageSwitcherCrawlerTest</code>): visits 11 authenticated pages + landing + <code>/profiles/complete/</code> and asserts the switcher (<code>name="language"</code>) is present on each — regression guard so no page ships without it. <code>ProfileCompletionLogoutTest</code> guards the sign-out option there.</li>
+  <li>Full per-app edge-case catalog, the list of real bugs fixed, and the test plan live in <code>claude/testing_audit.md</code>.</li>
+  <li><strong>Deploy + QA:</strong> <code>deploy_and_qa.py</code> uploads the project, runs <code>manage.py check</code> + <code>collectstatic</code>, reloads gunicorn, then runs HTTP QA (homepage, static, language switch EN/ES, login, 500-scan).</li>
+</ul>
+
+<h2 class="st" id="test-cards">MercadoPago Sandbox Test Cards <span class="new">QA</span></h2>
+<p>Use these MercadoPago <strong>test cards only</strong> (México) to exercise the checkout / digitization payment flows without real charges. Real or made-up cards produce errors.</p>
+<p style="background:#dcfce7;border-left:4px solid #16a34a;padding:.6rem .9rem;border-radius:6px;">
+  <strong>⚠ Mandatory:</strong> in the sandbox the buyer e-mail <strong>MUST always include <code>@testuser.com</code></strong> (e.g. <code>buyer@testuser.com</code>). A real e-mail makes the test payment fail.
+</p>
+<table>
+  <thead><tr><th>Card</th><th>Number</th><th>CVV</th><th>Expiry</th></tr></thead>
+  <tbody>
+    <tr><td>Mastercard</td><td><code>5474 9254 3267 0366</code></td><td>123</td><td>11/30</td></tr>
+    <tr><td>Visa</td><td><code>4075 5957 1648 3764</code></td><td>123</td><td>11/30</td></tr>
+    <tr><td>Mastercard Debit</td><td><code>5579 0534 6148 2647</code></td><td>1234</td><td>11/30</td></tr>
+    <tr><td>Visa Debit</td><td><code>4189 1412 2126 7633</code></td><td>123</td><td>11/30</td></tr>
+  </tbody>
+</table>
+<p>To force a specific outcome, type the status code as the <strong>cardholder name</strong>:</p>
+<table>
+  <thead><tr><th>Cardholder name</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td><code>APRO</code></td><td>Payment approved</td></tr>
+    <tr><td><code>OTHE</code></td><td>Rejected — general error</td></tr>
+    <tr><td><code>CONT</code></td><td>Pending payment</td></tr>
+    <tr><td><code>CALL</code></td><td>Rejected — validation required to authorize</td></tr>
+    <tr><td><code>FUND</code></td><td>Rejected — insufficient funds</td></tr>
+    <tr><td><code>SECU</code></td><td>Rejected — invalid security code</td></tr>
+    <tr><td><code>EXPI</code></td><td>Rejected — expiration date issue</td></tr>
+    <tr><td><code>FORM</code></td><td>Rejected — form error</td></tr>
+  </tbody>
+</table>
+
+<h2 class="st" id="open-badges">Open Badges 3.0 <span class="new">IMPLEMENTED (LOCAL)</span></h2>
+<p>Built and fully tested in the isolated <code>openbadges</code> app (49 functional tests; full suite 322 green). Design, <strong>63 edge cases (OB-E01…OB-E63)</strong>, the validation against the live standard, and the implementation map are in <code>claude/open_badges_spec.md</code>. Not yet deployed to production.</p>
+<ul>
+  <li><strong>Goal:</strong> export Kertif certificates as Open Badges 3.0 (W3C Verifiable Credentials) for interoperability with LinkedIn, Credly, Canvas LMS. Cost: <strong>$0</strong> — Ed25519 signing via the already-installed <code>cryptography</code>/<code>PyJWT</code>; no new dependencies, no blockchain, no external service.</li>
+  <li><strong>Decisions (validated June 2026):</strong> context <code>v2 + ob/v3p0/context-3.0.3.json</code>; type <code>["VerifiableCredential","OpenBadgeCredential"]</code>; proof format <strong>VC-JWT (EdDSA/Ed25519)</strong> first, behind a signer abstraction so the certification-grade Data Integrity <code>eddsa-rdfc-2022</code> proof can be added later without re-signing architecture. Issuer identity via <strong><code>did:web</code></strong>; <strong>Model C</strong> default — each issuer gets a unique custodial key under <code>did:web:kertif.com:issuers:{id}</code>, with the platform master key as fallback. Multi-tenant / white-label ready.</li>
+  <li><strong>Retroactive by design:</strong> <code>manage.py generate_open_badges --issuer &lt;id&gt;</code> (and the issuer "enable" endpoint); the badge's <code>validFrom</code> is the certificate's <em>original</em> issue date, never generation time. Only <code>regular-certificate</code> types get a public badge.</li>
+  <li><strong>Lifecycle hooks wired into <code>certificates/views.py</code>:</strong> unlink → revoke; relink → un-revoke/re-sign; recipient email change → regenerate (identity hash refresh); GDPR/LFPDPPP cancellation → <code>scrub_pii()</code> revokes and strips PII from the stored credential.</li>
+  <li><strong>Public endpoints (CORS, JSON 404s):</strong> <code>/.well-known/did.json</code>, <code>/issuers/{id}/did.json</code>, <code>/ob/assertions/{id}</code> (+<code>?format=jwt</code>), <code>/ob/assertions/{id}/status</code>, <code>/ob/issuers/{id}</code>, <code>/ob/achievements/{key}</code>. Authenticated: recipient badge download (json/jwt/baked PNG) + LinkedIn "Add to profile" URL.</li>
+  <li><strong>Setup:</strong> one-time <code>manage.py ob_init_platform_key</code>; private keys encrypted at rest via <code>KERTIF_OB_KEY_SECRET</code> (Fernet) in production, marked <code>plain:</code> in dev.</li>
+</ul>
+
+<h2 class="st" id="codebase-map">Codebase Map (exhaustive, LLM-facing) <span class="new">NEW</span></h2>
+<p>An <strong>exhaustive, machine-readable reference</strong> covering every app, model, view, URL, template, flow, the full integration map, the complete Open Badges section, and the recommendations below lives in <code>claude/codebase_map.md</code>. It is the source of truth for agents and is regenerated from a deep code dive (last: 2026-06-18). This HTML doc is the visual companion; the markdown is the granular per-function reference.</p>
+<ul>
+  <li><strong>Per-app sections:</strong> base, profiles, courses, certificates, cart, payments, verifications, digitization, notifications, blog, static_pages, management, openbadges — each with models, every view, URLs, templates, signals/middleware/decorators, flows, and integration points.</li>
+  <li><strong>§14 Integration map</strong> (issuance→revenue→activation, onboarding, lifecycle→Open Badges, notifications, management overlay).</li>
+  <li><strong>§15 Open Badges</strong> full module/endpoint/UI/test reference. <strong>§16 Recommendations.</strong> <strong>§17 Known-issues catalog.</strong></li>
+</ul>
+
+<h2 class="st" id="recommendations">Recommendations &amp; Roadmap <span class="new">NEW</span></h2>
+
+<h3 class="sub">Fixes — missing or broken (priority order)</h3>
+<ul>
+  <li><strong>K-01 · <code>management.blog_overview</code></strong> <span class="new">✓ FIXED</span> — removed the <code>NewsletterSubscriber</code> block (and the newsletter stat card); page renders again. Test: <code>BlogOverviewK01Test</code>.</li>
+  <li><strong>K-02 · <code>Payment.user</code>/<code>issuer_profile</code></strong> <span class="new">✓ FIXED</span> — changed to <code>on_delete=SET_NULL, null=True</code> (migration <code>payments/0005</code>); deleting a user now keeps the payment record (10-yr SAT retention), identity preserved in <code>metadata</code> (<code>user_email</code>, <code>issuer_name</code>). Test: <code>PaymentUserDeletionTest</code>.</li>
+  <li><strong>Payment error UX</strong> <span class="new">✓ DONE</span> — checkout no longer uses <code>window.alert()</code>. <code>process_order</code> extracts the real MercadoPago reason from <code>transactions.payments[].status_detail</code>, maps it to a friendly message (<code>payments/mp_errors.py</code>, i18n), and the frontend shows it as an in-page <strong>banner</strong> (rejections stay on the page to retry); full <code>console.*</code> debug output included. Tests: <code>ProcessOrderOutcomeTest</code>, <code>MpErrorMappingTest</code>, <code>CheckoutBannerTemplateTest</code>.</li>
+  <li><strong>K-03 · Sensitive data at rest</strong> — <code>recipient_government_id</code> (CURP/RFC/INE) and verification docs (<code>identification_document</code>, <code>address_proof</code>) are stored plaintext; add field/file encryption in prod. <span class="new">HIGH · legal</span></li>
+  <li><strong>K-04 · Verification doc retention</strong> — 12-month deletion is policy-only; add a scheduled cleanup command. <span class="new">MED</span></li>
+  <li><strong>K-05 · GDPR/LFPDPPP deletion is manual</strong> — build a <code>delete_user_data</code> command (anonymize certs, <code>openbadges.services.scrub_pii</code>, delete verification/digitization files, retain payments). <span class="new">MED</span></li>
+  <li><strong>Email delivery</strong> — dev uses console backend; wire SES/SendGrid and actually email recipients their claim link in prod. <span class="new">MED · conversion</span></li>
+  <li><strong>K-06/07/08</strong> — static_pages faq/policy 404 + dead <code>page.html</code>; <code>blog.author</code> CharField vs <code>request.user</code> mismatch; management <code>_date_range_filter</code> dead + env-editor nav highlight bug. <span style="color:#64748b;">LOW</span></li>
+</ul>
+
+<h3 class="sub">Cleanup — excess / dead code</h3>
+<ul>
+  <li>Dead templates: <code>payments/mp_test.html</code>, <code>payments/test_payment.html</code>, <code>certificates/certificate_base.html</code>, <code>courses/_issuer_course_table.html</code>, <code>static_pages/page.html</code>.</li>
+  <li><code>notifications.notification_mark_read</code> endpoint defined but unused — wire per-item AJAX or remove.</li>
+  <li><code>CustomSocialAccountAdapter</code> <code>print()</code> debug → logging. Root dev scripts (<code>file_structure.py</code>, <code>file_contents.py</code>) → move to <code>tools/</code>. Migrate CKEditor 4 → 5 (security check silenced).</li>
+</ul>
+
+<h3 class="sub">Marketability roadmap</h3>
+<ul>
+  <li><strong>Open Badges certification:</strong> add Data Integrity <code>eddsa-rdfc-2022</code> + <code>BitstringStatusList</code> → pursue the <strong>1EdTech Certified</strong> mark (trust signal). Schema already supports per-issuer keys &amp; white-label <code>did:web:{domain}</code>.</li>
+  <li><strong>Skills/framework alignment</strong> on achievements (e.g. ESCO) for LinkedIn discoverability &amp; enterprise appeal.</li>
+  <li><strong>Public REST API + webhooks</strong> for issuers &amp; LMS (Moodle/Canvas/Teachable); <strong>embeddable verification widget</strong> + QR verify landing.</li>
+  <li><strong>Stripe</strong> (international cards) alongside MercadoPago; <strong>LinkedIn auto-post</strong> via Partner API.</li>
+  <li><strong>Issuer analytics</strong> (issued/claimed/verified/shared, badge views), <strong>public issuer directory + SEO</strong> pages per certificate.</li>
+  <li><strong>2FA + audit logs</strong>, <strong>SSO/SAML</strong> for enterprise issuers, white-label branded templates, credential wallet / mobile offline verify.</li>
+</ul>
+
+<hr style="margin-top:3rem;border-color:#e2e8f0;"/>
+<p style="color:#94a3b8;font-size:.8rem;text-align:center;padding-bottom:2rem;">Kertif Technical Documentation — updated 2026-06-19 — full per-app deep dive, integration map, Open Badges 3.0 (auto-on-payment + dashboard prompt + bulk activate), payment error banner (dynamic MercadoPago status_detail) + K-01/K-02 fixes (370 tests), recommendations &amp; roadmap · exhaustive ref: <code>claude/codebase_map.md</code></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const sections = document.querySelectorAll('[id]');
+  const links = document.querySelectorAll('#sidebar a');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) cur = s.id; });
+    links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + cur));
+  });
+</script>
+</body>
+</html>

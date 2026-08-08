@@ -1,0 +1,2989 @@
+# Kertif — English identity translations
+# Generated automatically
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+
+msgid "Issued certificates"
+msgstr "Issued certificates"
+
+msgid "View certificates"
+msgstr "View certificates"
+
+msgid "Courses"
+msgstr "Courses"
+
+msgid "View courses"
+msgstr "View courses"
+
+msgid "Unique recipients"
+msgstr "Unique recipients"
+
+msgid "View recipients"
+msgstr "View recipients"
+
+msgid "Unlinked certificates"
+msgstr "Unlinked certificates"
+
+msgid "View unlinked"
+msgstr "View unlinked"
+
+msgid "Cookie notice"
+msgstr "Cookie notice"
+
+msgid "Kertif uses <strong>only essential cookies</strong> (session and CSRF security) required for the service to function. We do not use tracking, advertising, or third-party analytics cookies."
+msgstr "Kertif uses <strong>only essential cookies</strong> (session and CSRF security) required for the service to function. We do not use tracking, advertising, or third-party analytics cookies."
+
+msgid "Privacy Policy"
+msgstr "Privacy Policy"
+
+msgid "Terms and Conditions"
+msgstr "Terms and Conditions"
+
+msgid "Got it"
+msgstr "Got it"
+
+msgid "Kertif Blog"
+msgstr "Kertif Blog"
+
+msgid "News, tutorials and resources on digital certification"
+msgstr "News, tutorials and resources on digital certification"
+
+msgid "Search articles..."
+msgstr "Search articles..."
+
+msgid "Search"
+msgstr "Search"
+
+msgid "Featured Posts"
+msgstr "Featured Posts"
+
+msgid "Featured"
+msgstr "Featured"
+
+msgid "Read more"
+msgstr "Read more"
+
+msgid "Search Results"
+msgstr "Search Results"
+
+msgid "Latest Articles"
+msgstr "Latest Articles"
+
+msgid "Post navigation"
+msgstr "Post navigation"
+
+msgid "Previous"
+msgstr "Previous"
+
+msgid "Next"
+msgstr "Next"
+
+msgid "No articles found."
+msgstr "No articles found."
+
+msgid "Newsletter"
+msgstr "Newsletter"
+
+msgid "Receive the latest articles directly in your inbox"
+msgstr "Receive the latest articles directly in your inbox"
+
+msgid "Your name (optional)"
+msgstr "Your name (optional)"
+
+msgid "Your email"
+msgstr "Your email"
+
+msgid "Subscribe"
+msgstr "Subscribe"
+
+msgid "Categories"
+msgstr "Categories"
+
+msgid "Popular Tags"
+msgstr "Popular Tags"
+
+msgid "Active Coupons"
+msgstr "Active Coupons"
+
+msgid "View all coupons"
+msgstr "View all coupons"
+
+msgid "Tags:"
+msgstr "Tags:"
+
+msgid "Share:"
+msgstr "Share:"
+
+msgid "Related Articles"
+msgstr "Related Articles"
+
+msgid "Leave a comment"
+msgstr "Leave a comment"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Website (optional)"
+msgstr "Website (optional)"
+
+msgid "Comment"
+msgstr "Comment"
+
+msgid "Submit Comment"
+msgstr "Submit Comment"
+
+msgid "Reply"
+msgstr "Reply"
+
+msgid "Your reply"
+msgstr "Your reply"
+
+msgid "Send"
+msgstr "Send"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Be the first to comment on this article"
+msgstr "Be the first to comment on this article"
+
+msgid "Receive the latest articles in your inbox"
+msgstr "Receive the latest articles in your inbox"
+
+msgid "Author"
+msgstr "Author"
+
+msgid "Back to Blog"
+msgstr "Back to Blog"
+
+msgid "No posts in this category."
+msgstr "No posts in this category."
+
+msgid "Other Categories"
+msgstr "Other Categories"
+
+msgid "No posts with this tag."
+msgstr "No posts with this tag."
+
+msgid "Other Tags"
+msgstr "Other Tags"
+
+msgid "Exclusive discounts available to activate your account or issue certificates."
+msgstr "Exclusive discounts available to activate your account or issue certificates."
+
+msgid "No expiration date"
+msgstr "No expiration date"
+
+msgid "No uses available"
+msgstr "No uses available"
+
+msgid "Unlimited uses"
+msgstr "Unlimited uses"
+
+msgid "Use this coupon"
+msgstr "Use this coupon"
+
+msgid "No coupons available at this time."
+msgstr "No coupons available at this time."
+
+msgid "Check back soon! We regularly publish new promotions."
+msgstr "Check back soon! We regularly publish new promotions."
+
+msgid "Your Shopping Cart"
+msgstr "Your Shopping Cart"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Quantity"
+msgstr "Quantity"
+
+msgid "Price"
+msgstr "Price"
+
+msgid "Subtotal"
+msgstr "Subtotal"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "Activation"
+msgstr "Activation"
+
+msgid "Certificate"
+msgstr "Certificate"
+
+msgid "Are you sure you want to remove this item?"
+msgstr "Are you sure you want to remove this item?"
+
+msgid "The activation fee cannot be removed"
+msgstr "The activation fee cannot be removed"
+
+msgid "Required"
+msgstr "Required"
+
+msgid "TOTAL:"
+msgstr "TOTAL:"
+
+msgid "Note:"
+msgstr "Note:"
+
+msgid "There are %(count)s required item(s) that cannot be removed from the cart."
+msgstr "There are %(count)s required item(s) that cannot be removed from the cart."
+
+msgid "Are you sure you want to clear the cart? Required items will remain."
+msgstr "Are you sure you want to clear the cart? Required items will remain."
+
+msgid "Clear Cart (%(count)s items)"
+msgstr "Clear Cart (%(count)s items)"
+
+msgid "There are no removable items in the cart"
+msgstr "There are no removable items in the cart"
+
+msgid "Clear Cart"
+msgstr "Clear Cart"
+
+msgid "Continue Issuing"
+msgstr "Continue Issuing"
+
+msgid "Proceed to Checkout"
+msgstr "Proceed to Checkout"
+
+msgid "Your cart is empty"
+msgstr "Your cart is empty"
+
+msgid "You haven't added any certificates to the cart yet."
+msgstr "You haven't added any certificates to the cart yet."
+
+msgid "Issue certificates from the"
+msgstr "Issue certificates from the"
+
+msgid "Issued Certificates"
+msgstr "Issued Certificates"
+
+msgid "tab."
+msgstr "tab."
+
+msgid "Issue Certificate"
+msgstr "Issue Certificate"
+
+msgid "Search by ID, name, course..."
+msgstr "Search by ID, name, course..."
+
+msgid "New Certificate"
+msgstr "New Certificate"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Recipient"
+msgstr "Recipient"
+
+msgid "Course"
+msgstr "Course"
+
+msgid "Issue Date"
+msgstr "Issue Date"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "View"
+msgstr "View"
+
+msgid "Share"
+msgstr "Share"
+
+msgid "View recipient profile"
+msgstr "View recipient profile"
+
+msgid "Update email address"
+msgstr "Update email address"
+
+msgid "Unlink"
+msgstr "Unlink"
+
+msgid "Linked to an account"
+msgstr "Linked to an account"
+
+msgid "Not linked to any account"
+msgstr "Not linked to any account"
+
+msgid "No linked account"
+msgstr "No linked account"
+
+msgid "Not specified"
+msgstr "Not specified"
+
+msgid "Update recipient email"
+msgstr "Update recipient email"
+
+msgid "This certificate has not yet been linked by any user. You can correct the recipient's email address."
+msgstr "This certificate has not yet been linked by any user. You can correct the recipient's email address."
+
+msgid "Certificate:"
+msgstr "Certificate:"
+
+msgid "Current email:"
+msgstr "Current email:"
+
+msgid "New email address"
+msgstr "New email address"
+
+msgid "email@example.com"
+msgstr "email@example.com"
+
+msgid "The user registered with this email address on Kertif will receive the certificate notification the next time the system sends notifications."
+msgstr "The user registered with this email address on Kertif will receive the certificate notification the next time the system sends notifications."
+
+msgid "Save change"
+msgstr "Save change"
+
+msgid "Confirm Unlink"
+msgstr "Confirm Unlink"
+
+msgid "Attention!"
+msgstr "Attention!"
+
+msgid "Unlinking this certificate is equivalent to deleting it."
+msgstr "Unlinking this certificate is equivalent to deleting it."
+
+msgid "Recipient:"
+msgstr "Recipient:"
+
+msgid "To re-link this certificate, the recipient or issuer must contact"
+msgstr "To re-link this certificate, the recipient or issuer must contact"
+
+msgid "Kertif Customer Service"
+msgstr "Kertif Customer Service"
+
+msgid "Reason for unlinking"
+msgstr "Reason for unlinking"
+
+msgid "Explain why you are unlinking this certificate..."
+msgstr "Explain why you are unlinking this certificate..."
+
+msgid "This reason will be recorded in the system."
+msgstr "This reason will be recorded in the system."
+
+msgid "No certificates found matching your search."
+msgstr "No certificates found matching your search."
+
+msgid "You have not issued any certificates yet."
+msgstr "You have not issued any certificates yet."
+
+msgid "Issue First Certificate"
+msgstr "Issue First Certificate"
+
+msgid "Public link copied to clipboard!"
+msgstr "Public link copied to clipboard!"
+
+msgid "Copy this link:"
+msgstr "Copy this link:"
+
+msgid "Back to list"
+msgstr "Back to list"
+
+msgid "View public version"
+msgstr "View public version"
+
+msgid "Update email"
+msgstr "Update email"
+
+msgid "Print"
+msgstr "Print"
+
+msgid "Unlinked certificate"
+msgstr "Unlinked certificate"
+
+msgid "Pending payment"
+msgstr "Pending payment"
+
+msgid "This certificate will not be visible to the recipient until payment is completed."
+msgstr "This certificate will not be visible to the recipient until payment is completed."
+
+msgid "Go to cart"
+msgstr "Go to cart"
+
+msgid "Unlinked"
+msgstr "Unlinked"
+
+msgid "Active and Verifiable"
+msgstr "Active and Verifiable"
+
+msgid "grants this certificate to"
+msgstr "grants this certificate to"
+
+msgid "successfully completed"
+msgstr "successfully completed"
+
+msgid "Linked account"
+msgstr "Linked account"
+
+msgid "Certificate details"
+msgstr "Certificate details"
+
+msgid "Issue"
+msgstr "Issue"
+
+msgid "Expires"
+msgstr "Expires"
+
+msgid "Duration"
+msgstr "Duration"
+
+msgid "Created"
+msgstr "Created"
+
+msgid "Issued by"
+msgstr "Issued by"
+
+msgid "You"
+msgstr "You"
+
+msgid "Web"
+msgstr "Web"
+
+msgid "Full recipient data"
+msgstr "Full recipient data"
+
+msgid "Government ID"
+msgstr "Government ID"
+
+msgid "Phone"
+msgstr "Phone"
+
+msgid "View public profile"
+msgstr "View public profile"
+
+msgid "Not linked"
+msgstr "Not linked"
+
+msgid "Renewal"
+msgstr "Renewal"
+
+msgid "Internal notes"
+msgstr "Internal notes"
+
+msgid "Course data"
+msgstr "Course data"
+
+msgid "Course ID"
+msgstr "Course ID"
+
+msgid "Course type"
+msgstr "Course type"
+
+msgid "Official validity"
+msgstr "Official validity"
+
+msgid "Yes"
+msgstr "Yes"
+
+msgid "No linked course (standalone certificate)"
+msgstr "No linked course (standalone certificate)"
+
+msgid "Unlinked on"
+msgstr "Unlinked on"
+
+msgid "By issuer"
+msgstr "By issuer"
+
+msgid "By recipient"
+msgstr "By recipient"
+
+msgid "Reason"
+msgstr "Reason"
+
+msgid "Attached diploma"
+msgstr "Attached diploma"
+
+msgid "Download"
+msgstr "Download"
+
+msgid "Preview"
+msgstr "Preview"
+
+msgid "Diploma"
+msgstr "Diploma"
+
+msgid "Preview not available."
+msgstr "Preview not available."
+
+msgid "Download the file."
+msgstr "Download the file."
+
+msgid "Renewal history"
+msgstr "Renewal history"
+
+msgid "Renewal date"
+msgstr "Renewal date"
+
+msgid "New expiration"
+msgstr "New expiration"
+
+msgid "The user registered with this email address on Kertif will receive the notification the next time the system sends notifications."
+msgstr "The user registered with this email address on Kertif will receive the notification the next time the system sends notifications."
+
+msgid "Attention:"
+msgstr "Attention:"
+
+msgid "Unlinking is equivalent to deleting the certificate from both views."
+msgstr "Unlinking is equivalent to deleting the certificate from both views."
+
+msgid "Explain the reason..."
+msgstr "Explain the reason..."
+
+msgid "Confirm unlink"
+msgstr "Confirm unlink"
+
+msgid "Verified by Kertif"
+msgstr "Verified by Kertif"
+
+msgid "View public"
+msgstr "View public"
+
+msgid "Cost per certificate:"
+msgstr "Cost per certificate:"
+
+msgid "The certificate will be automatically added to your cart after creating it."
+msgstr "The certificate will be automatically added to your cart after creating it."
+
+msgid "Important:"
+msgstr "Important:"
+
+msgid "The certificate will NOT be issued until you complete payment in the cart."
+msgstr "The certificate will NOT be issued until you complete payment in the cart."
+
+msgid "The certificate status will be \"Pending Payment\" until payment is processed."
+msgstr "The certificate status will be \"Pending Payment\" until payment is processed."
+
+msgid "Age restriction:"
+msgstr "Age restriction:"
+
+msgid "Kertif does not allow issuing certificates to persons under 13 years of age."
+msgstr "Kertif does not allow issuing certificates to persons under 13 years of age."
+
+msgid "By entering the recipient's email you confirm that the recipient is 13 years of age or older."
+msgstr "By entering the recipient's email you confirm that the recipient is 13 years of age or older."
+
+msgid "Issue New Certificate"
+msgstr "Issue New Certificate"
+
+msgid "Fields marked with * are required"
+msgstr "Fields marked with * are required"
+
+msgid "Select a course"
+msgstr "Select a course"
+
+msgid "Select the course for which this certificate will be issued."
+msgstr "Select the course for which this certificate will be issued."
+
+msgid "Recipient Information"
+msgstr "Recipient Information"
+
+msgid "Recipient Email Address"
+msgstr "Recipient Email Address"
+
+msgid "example@email.com"
+msgstr "example@email.com"
+
+msgid "Search Email"
+msgstr "Search Email"
+
+msgid "Searching..."
+msgstr "Searching..."
+
+msgid "Enter the recipient's email and click \"Search Email\" to verify if it exists in the system."
+msgstr "Enter the recipient's email and click \"Search Email\" to verify if it exists in the system."
+
+msgid "First Name(s)"
+msgstr "First Name(s)"
+
+msgid "John Charles"
+msgstr "John Charles"
+
+msgid "REQUIRED: Recipient's first name."
+msgstr "REQUIRED: Recipient's first name."
+
+msgid "Last Name(s)"
+msgstr "Last Name(s)"
+
+msgid "Garcia Lopez"
+msgstr "Garcia Lopez"
+
+msgid "REQUIRED: Recipient's last name(s)."
+msgstr "REQUIRED: Recipient's last name(s)."
+
+msgid "Country"
+msgstr "Country"
+
+msgid "Select a country"
+msgstr "Select a country"
+
+msgid "REQUIRED: Select the country for the phone number."
+msgstr "REQUIRED: Select the country for the phone number."
+
+msgid "Phone Number"
+msgstr "Phone Number"
+
+msgid "REQUIRED: Recipient's phone number."
+msgstr "REQUIRED: Recipient's phone number."
+
+msgid "Official ID"
+msgstr "Official ID"
+
+msgid "RFC, CURP, ID, etc."
+msgstr "RFC, CURP, ID, etc."
+
+msgid "OPTIONAL: Recipient's official ID number."
+msgstr "OPTIONAL: Recipient's official ID number."
+
+msgid "Add custom recipient image"
+msgstr "Add custom recipient image"
+
+msgid "Recipient Photo"
+msgstr "Recipient Photo"
+
+msgid "Image"
+msgstr "Image"
+
+msgid "Upload a specific photo for this certificate (overrides profile photo)."
+msgstr "Upload a specific photo for this certificate (overrides profile photo)."
+
+msgid "Dates and Validity"
+msgstr "Dates and Validity"
+
+msgid "OPTIONAL: Date the certificate is issued."
+msgstr "OPTIONAL: Date the certificate is issued."
+
+msgid "Expiration Date"
+msgstr "Expiration Date"
+
+msgid "OPTIONAL: Date the certificate expires (if applicable)."
+msgstr "OPTIONAL: Date the certificate expires (if applicable)."
+
+msgid "Requires renewal"
+msgstr "Requires renewal"
+
+msgid "Renewal Date"
+msgstr "Renewal Date"
+
+msgid "Date the certificate must be renewed."
+msgstr "Date the certificate must be renewed."
+
+msgid "Description and Notes"
+msgstr "Description and Notes"
+
+msgid "Inherit description from course"
+msgstr "Inherit description from course"
+
+msgid "Certificate description..."
+msgstr "Certificate description..."
+
+msgid "General description of the certificate. Inherited from the course by default."
+msgstr "General description of the certificate. Inherited from the course by default."
+
+msgid "Individual Notes"
+msgstr "Individual Notes"
+
+msgid "Specific notes for this certificate..."
+msgstr "Specific notes for this certificate..."
+
+msgid "OPTIONAL: Additional notes specific to this individual certificate."
+msgstr "OPTIONAL: Additional notes specific to this individual certificate."
+
+msgid "Certificate Diploma"
+msgstr "Certificate Diploma"
+
+msgid "Diploma File (Optional)"
+msgstr "Diploma File (Optional)"
+
+msgid "Allowed formats: Images (JPG, PNG), PDF, DOC, DOCX, HTML. Maximum 4 MB."
+msgstr "Allowed formats: Images (JPG, PNG), PDF, DOC, DOCX, HTML. Maximum 4 MB."
+
+msgid "Diploma Preview"
+msgstr "Diploma Preview"
+
+msgid "File loaded successfully"
+msgstr "File loaded successfully"
+
+msgid "Add to Cart"
+msgstr "Add to Cart"
+
+msgid "Please enter an email address"
+msgstr "Please enter an email address"
+
+msgid "Invalid email format"
+msgstr "Invalid email format"
+
+msgid "Verifying email..."
+msgstr "Verifying email..."
+
+msgid "Recipient found. Data loaded automatically."
+msgstr "Recipient found. Data loaded automatically."
+
+msgid "Recipient not found. A new profile will be created with the provided data."
+msgstr "Recipient not found. A new profile will be created with the provided data."
+
+msgid "Error verifying email. Please try again."
+msgstr "Error verifying email. Please try again."
+
+msgid "Field locked - Existing user"
+msgstr "Field locked - Existing user"
+
+msgid "Bulk Issuance"
+msgstr "Bulk Issuance"
+
+msgid "Back"
+msgstr "Back"
+
+msgid "Cost:"
+msgstr "Cost:"
+
+msgid "per certificate"
+msgstr "per certificate"
+
+msgid "Step 1: Upload your file"
+msgstr "Step 1: Upload your file"
+
+msgid "Download the template"
+msgstr "Download the template"
+
+msgid "Download our Excel template to ensure data is in the correct format."
+msgstr "Download our Excel template to ensure data is in the correct format."
+
+msgid "Column headers must match exactly."
+msgstr "Column headers must match exactly."
+
+msgid "The template includes the selected course description"
+msgstr "The template includes the selected course description"
+
+msgid "Download Excel Template"
+msgstr "Download Excel Template"
+
+msgid "Required Columns"
+msgstr "Required Columns"
+
+msgid "required"
+msgstr "required"
+
+msgid "ISO code: MX, AR, US, etc."
+msgstr "ISO code: MX, AR, US, etc."
+
+msgid "Optional columns: government_id, issue_date, expiration_date, description, notes"
+msgstr "Optional columns: government_id, issue_date, expiration_date, description, notes"
+
+msgid "CSV or Excel file"
+msgstr "CSV or Excel file"
+
+msgid "Accepted formats: .csv, .xlsx, .xls"
+msgstr "Accepted formats: .csv, .xlsx, .xls"
+
+msgid "Process File"
+msgstr "Process File"
+
+msgid "Step 2: Review and add files (optional)"
+msgstr "Step 2: Review and add files (optional)"
+
+msgid "First Name"
+msgstr "First Name"
+
+msgid "Last Name"
+msgstr "Last Name"
+
+msgid "Custom Image"
+msgstr "Custom Image"
+
+msgid "Selected course:"
+msgstr "Selected course:"
+
+msgid "Crop Image (1:1)"
+msgstr "Crop Image (1:1)"
+
+msgid "Image to crop"
+msgstr "Image to crop"
+
+msgid "Apply Crop"
+msgstr "Apply Crop"
+
+msgid "Image cannot exceed 2 MB."
+msgstr "Image cannot exceed 2 MB."
+
+msgid "Diploma cannot exceed 4 MB."
+msgstr "Diploma cannot exceed 4 MB."
+
+msgid "No unlinked certificates"
+msgstr "No unlinked certificates"
+
+msgid "All your issued certificates are active."
+msgstr "All your issued certificates are active."
+
+msgid "View active certificates"
+msgstr "View active certificates"
+
+msgid "These are certificates that were unlinked. You can ask the recipient to accept them again. The request will remain pending until the recipient decides to accept or ignore it."
+msgstr "These are certificates that were unlinked. You can ask the recipient to accept them again. The request will remain pending until the recipient decides to accept or ignore it."
+
+msgid "Pending request"
+msgstr "Pending request"
+
+msgid "Issuer"
+msgstr "Issuer"
+
+msgid "Re-link request history:"
+msgstr "Re-link request history:"
+
+msgid "Pending"
+msgstr "Pending"
+
+msgid "Accepted"
+msgstr "Accepted"
+
+msgid "Ignored"
+msgstr "Ignored"
+
+msgid "Request re-link"
+msgstr "Request re-link"
+
+msgid "View detail"
+msgstr "View detail"
+
+msgid "Send request"
+msgstr "Send request"
+
+msgid "Message for the recipient (optional)"
+msgstr "Message for the recipient (optional)"
+
+msgid "e.g. Hi, the certificate was unlinked by mistake. Could you accept it again?"
+msgstr "e.g. Hi, the certificate was unlinked by mistake. Could you accept it again?"
+
+msgid "Do you have physical certificates?"
+msgstr "Do you have physical certificates?"
+
+msgid "Digitize them and keep them all in one place — from $40 MXN per certificate."
+msgstr "Digitize them and keep them all in one place — from $40 MXN per certificate."
+
+msgid "Digitize 1"
+msgstr "Digitize 1"
+
+msgid "Bundle of 10"
+msgstr "Bundle of 10"
+
+msgid "My digitizations"
+msgstr "My digitizations"
+
+msgid "Certificates issued to your email address not yet linked"
+msgstr "Certificates issued to your email address not yet linked"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Issue date"
+msgstr "Issue date"
+
+msgid "Link to my account"
+msgstr "Link to my account"
+
+msgid "Unknown issuer"
+msgstr "Unknown issuer"
+
+msgid "Share all my certificates"
+msgstr "Share all my certificates"
+
+msgid "Search by ID, issuer, course..."
+msgstr "Search by ID, issuer, course..."
+
+msgid "Warning:"
+msgstr "Warning:"
+
+msgid "If you unlink this certificate:"
+msgstr "If you unlink this certificate:"
+
+msgid "It will no longer appear in your dashboard."
+msgstr "It will no longer appear in your dashboard."
+
+msgid "It will not be shown when you share your public profile."
+msgstr "It will not be shown when you share your public profile."
+
+msgid "To re-link it, you must contact"
+msgstr "To re-link it, you must contact"
+
+msgid "Explain why you want to unlink this certificate..."
+msgstr "Explain why you want to unlink this certificate..."
+
+msgid "You do not have any received certificates yet."
+msgstr "You do not have any received certificates yet."
+
+msgid "My certificates"
+msgstr "My certificates"
+
+msgid "Add to LinkedIn"
+msgstr "Add to LinkedIn"
+
+msgid "Copy link"
+msgstr "Copy link"
+
+msgid "Link copied!"
+msgstr "Link copied!"
+
+msgid "Verifiable Digital Certificate"
+msgstr "Verifiable Digital Certificate"
+
+msgid "View LinkedIn"
+msgstr "View LinkedIn"
+
+msgid "Additional notes"
+msgstr "Additional notes"
+
+msgid "My Diploma"
+msgstr "My Diploma"
+
+msgid "Download the file to view it."
+msgstr "Download the file to view it."
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Scan the QR to verify authenticity"
+msgstr "Scan the QR to verify authenticity"
+
+msgid "Copied!"
+msgstr "Copied!"
+
+msgid "If you unlink this certificate it will no longer appear in your profile."
+msgstr "If you unlink this certificate it will no longer appear in your profile."
+
+msgid "To re-link it you must contact"
+msgstr "To re-link it you must contact"
+
+msgid "Confirm"
+msgstr "Confirm"
+
+msgid "Pending re-link requests"
+msgstr "Pending re-link requests"
+
+msgid "Message"
+msgstr "Message"
+
+msgid "Accept re-link"
+msgstr "Accept re-link"
+
+msgid "Ignore (archive)"
+msgstr "Ignore (archive)"
+
+msgid "No message"
+msgstr "No message"
+
+msgid "By accepting, the certificate will reappear in \"My Certificates\". By ignoring, the request is archived and the issuer will be notified."
+msgstr "By accepting, the certificate will reappear in \"My Certificates\". By ignoring, the request is archived and the issuer will be notified."
+
+msgid "Unlinked certificates history"
+msgstr "Unlinked certificates history"
+
+msgid "No unlink history"
+msgstr "No unlink history"
+
+msgid "All your certificates are active."
+msgstr "All your certificates are active."
+
+msgid "Unlinked by"
+msgstr "Unlinked by"
+
+msgid "Issued:"
+msgstr "Issued:"
+
+msgid "Me"
+msgstr "Me"
+
+msgid "Ignored re-link requests"
+msgstr "Ignored re-link requests"
+
+msgid "Request date"
+msgstr "Request date"
+
+msgid "Archived date"
+msgstr "Archived date"
+
+msgid "Professional digital certification"
+msgstr "Professional digital certification"
+
+msgid "My panel"
+msgstr "My panel"
+
+msgid "I am an Issuer"
+msgstr "I am an Issuer"
+
+msgid "I am a Recipient"
+msgstr "I am a Recipient"
+
+msgid "Certificate not available"
+msgstr "Certificate not available"
+
+msgid "Verifiable digital certificate issued by Kertif."
+msgstr "Verifiable digital certificate issued by Kertif."
+
+msgid "This certificate has not yet been activated or its payment has not been completed."
+msgstr "This certificate has not yet been activated or its payment has not been completed."
+
+msgid "This certificate was unlinked and is no longer valid."
+msgstr "This certificate was unlinked and is no longer valid."
+
+msgid "Reason:"
+msgstr "Reason:"
+
+msgid "Date:"
+msgstr "Date:"
+
+msgid "Go to Kertif"
+msgstr "Go to Kertif"
+
+msgid "certifies that"
+msgstr "certifies that"
+
+msgid "View LinkedIn profile"
+msgstr "View LinkedIn profile"
+
+msgid "Official validity before"
+msgstr "Official validity before"
+
+msgid "Website"
+msgstr "Website"
+
+msgid "Certificate ID:"
+msgstr "Certificate ID:"
+
+msgid "Verified and issued by Kertif"
+msgstr "Verified and issued by Kertif"
+
+msgid "Share on LinkedIn"
+msgstr "Share on LinkedIn"
+
+msgid "Professional digital certification platform"
+msgstr "Professional digital certification platform"
+
+msgid "units"
+msgstr "units"
+
+msgid "Search by ID, name, type..."
+msgstr "Search by ID, name, type..."
+
+msgid "Filter by type"
+msgstr "Filter by type"
+
+msgid "Most recent"
+msgstr "Most recent"
+
+msgid "Name A-Z"
+msgstr "Name A-Z"
+
+msgid "Name Z-A"
+msgstr "Name Z-A"
+
+msgid "Most certificates"
+msgstr "Most certificates"
+
+msgid "Fewer certificates"
+msgstr "Fewer certificates"
+
+msgid "New Course"
+msgstr "New Course"
+
+msgid "Course Name"
+msgstr "Course Name"
+
+msgid "Certificates"
+msgstr "Certificates"
+
+msgid "View details"
+msgstr "View details"
+
+msgid "Edit"
+msgstr "Edit"
+
+msgid "Issue a single certificate"
+msgstr "Issue a single certificate"
+
+msgid "Issue multiple certificates"
+msgstr "Issue multiple certificates"
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Official Validity"
+msgstr "Official Validity"
+
+msgid "Confirm Deletion"
+msgstr "Confirm Deletion"
+
+msgid "This action is permanent and cannot be undone."
+msgstr "This action is permanent and cannot be undone."
+
+msgid "Course:"
+msgstr "Course:"
+
+msgid "ID:"
+msgstr "ID:"
+
+msgid "Issued certificates:"
+msgstr "Issued certificates:"
+
+msgid "No courses found."
+msgstr "No courses found."
+
+msgid "No courses matching your search were found."
+msgstr "No courses matching your search were found."
+
+msgid "You have not registered any courses yet."
+msgstr "You have not registered any courses yet."
+
+msgid "Register First Course"
+msgstr "Register First Course"
+
+msgid "All types"
+msgstr "All types"
+
+msgid "Course name *"
+msgstr "Course name *"
+
+msgid "E.g.: Introduction to programming"
+msgstr "E.g.: Introduction to programming"
+
+msgid "Course language(s) *"
+msgstr "Course language(s) *"
+
+msgid "REQUIRED: Select one or more languages in which the course is taught."
+msgstr "REQUIRED: Select one or more languages in which the course is taught."
+
+msgid "Duration *"
+msgstr "Duration *"
+
+msgid "E.g.: 5"
+msgstr "E.g.: 5"
+
+msgid "Enter ONLY the duration of the course, then select hours, days, weeks, etc. in the next option."
+msgstr "Enter ONLY the duration of the course, then select hours, days, weeks, etc. in the next option."
+
+msgid "Duration units *"
+msgstr "Duration units *"
+
+msgid "Unit"
+msgstr "Unit"
+
+msgid "Course Type *"
+msgstr "Course Type *"
+
+msgid "Course Type"
+msgstr "Course Type"
+
+msgid "Course Image"
+msgstr "Course Image"
+
+msgid "OPTIONAL: Choose the image that will appear on the course certificate (png, webp, jpg, jpeg)."
+msgstr "OPTIONAL: Choose the image that will appear on the course certificate (png, webp, jpg, jpeg)."
+
+msgid "Description *"
+msgstr "Description *"
+
+msgid "E.g.: In this course, participants learned about comprehensive high-impact project management."
+msgstr "E.g.: In this course, participants learned about comprehensive high-impact project management."
+
+msgid "Has official validity"
+msgstr "Has official validity"
+
+msgid "Institutions granting official validity"
+msgstr "Institutions granting official validity"
+
+msgid "Select the course institutions:"
+msgstr "Select the course institutions:"
+
+msgid "OPTIONAL: You can select more than one institution if required."
+msgstr "OPTIONAL: You can select more than one institution if required."
+
+msgid "If the institution granting official validity is not in the list, select \"Other institution\" and add the name in the corresponding field below."
+msgstr "If the institution granting official validity is not in the list, select \"Other institution\" and add the name in the corresponding field below."
+
+msgid "Official validity number or ID"
+msgstr "Official validity number or ID"
+
+msgid "E.g., REVOE number: N0301-00000001"
+msgstr "E.g., REVOE number: N0301-00000001"
+
+msgid "OPTIONAL: If the institution granting official validity provided you with a number or ID, enter it here."
+msgstr "OPTIONAL: If the institution granting official validity provided you with a number or ID, enter it here."
+
+msgid "Other institution"
+msgstr "Other institution"
+
+msgid "Institution name"
+msgstr "Institution name"
+
+msgid "Check the list above first"
+msgstr "Check the list above first"
+
+msgid "OPTIONAL: Only if the institution granting official validity is not in the list above. You must check the \"Other institution\" checkbox."
+msgstr "OPTIONAL: Only if the institution granting official validity is not in the list above. You must check the \"Other institution\" checkbox."
+
+msgid "Other Institution Logo"
+msgstr "Other Institution Logo"
+
+msgid "OPTIONAL: Choose the logo of the institution that is NOT in the list (png, webp, jpg, jpeg)."
+msgstr "OPTIONAL: Choose the logo of the institution that is NOT in the list (png, webp, jpg, jpeg)."
+
+msgid "Save Course"
+msgstr "Save Course"
+
+msgid "Issue Certificates"
+msgstr "Issue Certificates"
+
+msgid "Select an option"
+msgstr "Select an option"
+
+msgid "One certificate"
+msgstr "One certificate"
+
+msgid "Issue for a single recipient"
+msgstr "Issue for a single recipient"
+
+msgid "Multiple certificates"
+msgstr "Multiple certificates"
+
+msgid "Bulk issuance for multiple recipients"
+msgstr "Bulk issuance for multiple recipients"
+
+msgid "Edit Course"
+msgstr "Edit Course"
+
+msgid "Creation Date"
+msgstr "Creation Date"
+
+msgid "Course Languages"
+msgstr "Course Languages"
+
+msgid "Validity Number:"
+msgstr "Validity Number:"
+
+msgid "Institutions:"
+msgstr "Institutions:"
+
+msgid "Other Institution:"
+msgstr "Other Institution:"
+
+msgid "Search by ID, recipient, email..."
+msgstr "Search by ID, recipient, email..."
+
+msgid "No certificates found"
+msgstr "No certificates found"
+
+msgid "No date"
+msgstr "No date"
+
+msgid "Active"
+msgstr "Active"
+
+msgid "Revoked"
+msgstr "Revoked"
+
+msgid "No status"
+msgstr "No status"
+
+msgid "Unlink from recipient"
+msgstr "Unlink from recipient"
+
+msgid "There are no certificates issued for this course"
+msgstr "There are no certificates issued for this course"
+
+msgid "Certificate navigation"
+msgstr "Certificate navigation"
+
+msgid "Back to course detail"
+msgstr "Back to course detail"
+
+msgid "Units *"
+msgstr "Units *"
+
+msgid "Current image"
+msgstr "Current image"
+
+msgid "Remove current image"
+msgstr "Remove current image"
+
+msgid "Institution logo"
+msgstr "Institution logo"
+
+msgid "Current logo"
+msgstr "Current logo"
+
+msgid "Update Course"
+msgstr "Update Course"
+
+msgid "${{ price }} MXN per certificate."
+msgstr "${{ price }} MXN per certificate."
+
+msgid "${{ price }} MXN for the bundle of {{ max }} certificates (all together in a single transaction)."
+msgstr "${{ price }} MXN for the bundle of {{ max }} certificates (all together in a single transaction)."
+
+msgid "They will be added to your payment area after confirming the upload."
+msgstr "They will be added to your payment area after confirming the upload."
+
+msgid "This is a"
+msgstr "This is a"
+
+msgid "digitization"
+msgstr "digitization"
+
+msgid "service, not a verification service."
+msgstr "service, not a verification service."
+
+msgid "Your certificate will be published immediately after payment, marked as \"under review\"."
+msgstr "Your certificate will be published immediately after payment, marked as \"under review\"."
+
+msgid "If we need a higher quality file, we will contact you. We will not contact the issuing institution."
+msgstr "If we need a higher quality file, we will contact you. We will not contact the issuing institution."
+
+msgid "Individual — $40 MXN"
+msgstr "Individual — $40 MXN"
+
+msgid "Bundle 10 — $350 MXN"
+msgstr "Bundle 10 — $350 MXN"
+
+msgid "Digitize a Certificate"
+msgstr "Digitize a Certificate"
+
+msgid "Digitize Bundle of {{ max }} Certificates"
+msgstr "Digitize Bundle of {{ max }} Certificates"
+
+msgid "Contact Information"
+msgstr "Contact Information"
+
+msgid "Contact email *"
+msgstr "Contact email *"
+
+msgid "We will contact you here if we need a higher quality file."
+msgstr "We will contact you here if we need a higher quality file."
+
+msgid "Phone number"
+msgstr "Phone number"
+
+msgid "OPTIONAL."
+msgstr "OPTIONAL."
+
+msgid "<i class=\"bi bi-file-earmark-text\"></i> Certificate {{ n }}"
+msgstr "<i class=\"bi bi-file-earmark-text\"></i> Certificate {{ n }}"
+
+msgid "Certificate Information"
+msgstr "Certificate Information"
+
+msgid "Course / certification name *"
+msgstr "Course / certification name *"
+
+msgid "e.g.: Digital Marketing Diploma"
+msgstr "e.g.: Digital Marketing Diploma"
+
+msgid "Name as it appears on the physical certificate."
+msgstr "Name as it appears on the physical certificate."
+
+msgid "Issuing institution *"
+msgstr "Issuing institution *"
+
+msgid "e.g.: National University"
+msgstr "e.g.: National University"
+
+msgid "Name of the institution that issued the original certificate."
+msgstr "Name of the institution that issued the original certificate."
+
+msgid "OPTIONAL: Date shown on the physical certificate."
+msgstr "OPTIONAL: Date shown on the physical certificate."
+
+msgid "Expiration date"
+msgstr "Expiration date"
+
+msgid "OPTIONAL: Only if the certificate has an expiry date."
+msgstr "OPTIONAL: Only if the certificate has an expiry date."
+
+msgid "Certificate file *"
+msgstr "Certificate file *"
+
+msgid "Accepted formats: PDF, JPG, PNG, WEBP, HTML. Maximum 10 MB."
+msgstr "Accepted formats: PDF, JPG, PNG, WEBP, HTML. Maximum 10 MB."
+
+msgid "Continue to payment — ${{ price }} MXN"
+msgstr "Continue to payment — ${{ price }} MXN"
+
+msgid "Order summary"
+msgstr "Order summary"
+
+msgid "Title"
+msgstr "Title"
+
+msgid "Institution"
+msgstr "Institution"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Payment details"
+msgstr "Payment details"
+
+msgid "Physical certificates you have digitized on Kertif."
+msgstr "Physical certificates you have digitized on Kertif."
+
+msgid "You have no digitized certificates yet"
+msgstr "You have no digitized certificates yet"
+
+msgid "Upload your physical certificates and keep them all in one place."
+msgstr "Upload your physical certificates and keep them all in one place."
+
+msgid "Get started"
+msgstr "Get started"
+
+msgid "Under review"
+msgstr "Under review"
+
+msgid "Reviewed"
+msgstr "Reviewed"
+
+msgid "Requires update"
+msgstr "Requires update"
+
+msgid "Digitized on {{ date }}"
+msgstr "Digitized on {{ date }}"
+
+msgid "Issuing institution"
+msgstr "Issuing institution"
+
+msgid "Digitized on"
+msgstr "Digitized on"
+
+msgid "Published on"
+msgstr "Published on"
+
+msgid "Original file"
+msgstr "Original file"
+
+msgid "View / Download document"
+msgstr "View / Download document"
+
+msgid "View public link"
+msgstr "View public link"
+
+msgid "Back to my digitizations"
+msgstr "Back to my digitizations"
+
+msgid "Payment successful!"
+msgstr "Payment successful!"
+
+msgid "Your {{ count }} certificate(s) are now published."
+msgstr "Your {{ count }} certificate(s) are now published."
+
+msgid "They are marked as <strong>under review</strong>. If we need a higher quality file, we will contact you at the email you provided."
+msgstr "They are marked as <strong>under review</strong>. If we need a higher quality file, we will contact you at the email you provided."
+
+msgid "View my digitizations"
+msgstr "View my digitizations"
+
+msgid "Payment was not processed"
+msgstr "Payment was not processed"
+
+msgid "There was a problem with your payment. No charge was made."
+msgstr "There was a problem with your payment. No charge was made."
+
+msgid "Try again"
+msgstr "Try again"
+
+msgid "Payment in progress"
+msgstr "Payment in progress"
+
+msgid "Your payment is being verified. You will receive a confirmation by email."
+msgstr "Your payment is being verified. You will receive a confirmation by email."
+
+msgid "Under review:"
+msgstr "Under review:"
+
+msgid "This certificate has been digitized and is pending internal review. This does not affect its validity as a reference."
+msgstr "This certificate has been digitized and is pending internal review. This does not affect its validity as a reference."
+
+msgid "Digitized Certificate"
+msgstr "Digitized Certificate"
+
+msgid "issued by"
+msgstr "issued by"
+
+msgid "completed"
+msgstr "completed"
+
+msgid "Issue date:"
+msgstr "Issue date:"
+
+msgid "Digitized and hosted by <strong style=\"color:#6366f1;\">Kertif</strong> · ID: #{{ cert_id }}"
+msgstr "Digitized and hosted by <strong style=\"color:#6366f1;\">Kertif</strong> · ID: #{{ cert_id }}"
+
+msgid "Original Document"
+msgstr "Original Document"
+
+msgid "Kertif — Digitize your certificates"
+msgstr "Kertif — Digitize your certificates"
+
+msgid "Mark all as read"
+msgstr "Mark all as read"
+
+msgid "No notifications"
+msgstr "No notifications"
+
+msgid "Notifications about your certificates and requests will appear here."
+msgstr "Notifications about your certificates and requests will appear here."
+
+msgid "Notifications about your certificates will appear here."
+msgstr "Notifications about your certificates will appear here."
+
+msgid "New"
+msgstr "New"
+
+msgid "View cert."
+msgstr "View cert."
+
+msgid "Respond"
+msgstr "Respond"
+
+msgid "Checkout - Free Order"
+msgstr "Checkout - Free Order"
+
+msgid "Checkout - Secure Payment"
+msgstr "Checkout - Secure Payment"
+
+msgid "Order Summary"
+msgstr "Order Summary"
+
+msgid "Subtotal:"
+msgstr "Subtotal:"
+
+msgid "Discount ({{ code }}):"
+msgstr "Discount ({{ code }}):"
+
+msgid "FREE!"
+msgstr "FREE!"
+
+msgid "Do you have a coupon?"
+msgstr "Do you have a coupon?"
+
+msgid "Remove"
+msgstr "Remove"
+
+msgid "COUPON CODE"
+msgstr "COUPON CODE"
+
+msgid "Apply"
+msgstr "Apply"
+
+msgid "IMPORTANT"
+msgstr "IMPORTANT"
+
+msgid "All payments are final."
+msgstr "All payments are final."
+
+msgid "Cancellations and refunds are not accepted under any circumstances."
+msgstr "Cancellations and refunds are not accepted under any circumstances."
+
+msgid "Automatic activation:"
+msgstr "Automatic activation:"
+
+msgid "Your account will be activated immediately after confirming the order."
+msgstr "Your account will be activated immediately after confirming the order."
+
+msgid "Certificates:"
+msgstr "Certificates:"
+
+msgid "{{ count }} certificate(s) will be activated automatically."
+msgstr "{{ count }} certificate(s) will be activated automatically."
+
+msgid "Your order is completely free!"
+msgstr "Your order is completely free!"
+
+msgid "The coupon <strong class=\"text-white font-monospace\">{{ code }}</strong> covers 100% of the cost. You do not need to enter payment details."
+msgstr "The coupon <strong class=\"text-white font-monospace\">{{ code }}</strong> covers 100% of the cost. You do not need to enter payment details."
+
+msgid "Confirm free order"
+msgstr "Confirm free order"
+
+msgid "Upon confirmation, your services will be activated immediately."
+msgstr "Upon confirmation, your services will be activated immediately."
+
+msgid "Secure Payment with MercadoPago"
+msgstr "Secure Payment with MercadoPago"
+
+msgid "Your payment is processed securely by <strong>MercadoPago</strong>. We do not store your card information."
+msgstr "Your payment is processed securely by <strong>MercadoPago</strong>. We do not store your card information."
+
+msgid "No-Refund Policy"
+msgstr "No-Refund Policy"
+
+msgid "ALL PAYMENTS ARE FINAL AND NON-REFUNDABLE."
+msgstr "ALL PAYMENTS ARE FINAL AND NON-REFUNDABLE."
+
+msgid "Cancellations are not accepted after processing the payment"
+msgstr "Cancellations are not accepted after processing the payment"
+
+msgid "Refunds will not be issued under any circumstances"
+msgstr "Refunds will not be issued under any circumstances"
+
+msgid "Services will be activated immediately after payment confirmation"
+msgstr "Services will be activated immediately after payment confirmation"
+
+msgid "Back to Cart"
+msgstr "Back to Cart"
+
+msgid "Loading..."
+msgstr "Loading..."
+
+msgid "Processing order..."
+msgstr "Processing order..."
+
+msgid "Please do not close this window"
+msgstr "Please do not close this window"
+
+msgid "Payment History"
+msgstr "Payment History"
+
+msgid "{{ count }} Certificate(s)"
+msgstr "{{ count }} Certificate(s)"
+
+msgid "Superseded"
+msgstr "Superseded"
+
+msgid "Covered by payment #{{ pid }}"
+msgstr "Covered by payment #{{ pid }}"
+
+msgid "by"
+msgstr "by"
+
+msgid "You have no registered payments"
+msgstr "You have no registered payments"
+
+msgid "Your payments will appear here once you make transactions."
+msgstr "Your payments will appear here once you make transactions."
+
+msgid "Payment Detail #{{ pid }}"
+msgstr "Payment Detail #{{ pid }}"
+
+msgid "Payment Information"
+msgstr "Payment Information"
+
+msgid "Paid on:"
+msgstr "Paid on:"
+
+msgid "Method:"
+msgstr "Method:"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "MercadoPago ID:"
+msgstr "MercadoPago ID:"
+
+msgid "Taxes:"
+msgstr "Taxes:"
+
+msgid "Total:"
+msgstr "Total:"
+
+msgid "Paid Items"
+msgstr "Paid Items"
+
+msgid "Transactions"
+msgstr "Transactions"
+
+msgid "External ID"
+msgstr "External ID"
+
+msgid "Amount"
+msgstr "Amount"
+
+msgid "Back to History"
+msgstr "Back to History"
+
+msgid "Payment Successful!"
+msgstr "Payment Successful!"
+
+msgid "Your payment has been processed successfully!"
+msgstr "Your payment has been processed successfully!"
+
+msgid "Thank you for your payment. Your transaction has been completed correctly."
+msgstr "Thank you for your payment. Your transaction has been completed correctly."
+
+msgid "What's next?"
+msgstr "What's next?"
+
+msgid "Your issuer account has been activated"
+msgstr "Your issuer account has been activated"
+
+msgid "You can now issue certificates"
+msgstr "You can now issue certificates"
+
+msgid "{{ count }} certificate(s) activated"
+msgstr "{{ count }} certificate(s) activated"
+
+msgid "Recipients will receive their certificates by email"
+msgstr "Recipients will receive their certificates by email"
+
+msgid "You will receive a payment receipt in your email"
+msgstr "You will receive a payment receipt in your email"
+
+msgid "Transaction Details"
+msgstr "Transaction Details"
+
+msgid "Payment ID:"
+msgstr "Payment ID:"
+
+msgid "Order ID:"
+msgstr "Order ID:"
+
+msgid "Total Amount:"
+msgstr "Total Amount:"
+
+msgid "View Full Details"
+msgstr "View Full Details"
+
+msgid "Go to Dashboard"
+msgstr "Go to Dashboard"
+
+msgid "View Payment History"
+msgstr "View Payment History"
+
+msgid "Payment Rejected"
+msgstr "Payment Rejected"
+
+msgid "The payment could not be processed"
+msgstr "The payment could not be processed"
+
+msgid "There was a problem processing your payment. No charge was made to your card."
+msgstr "There was a problem processing your payment. No charge was made to your card."
+
+msgid "What can you do?"
+msgstr "What can you do?"
+
+msgid "Check that your card has sufficient funds"
+msgstr "Check that your card has sufficient funds"
+
+msgid "Make sure your card details are correct"
+msgstr "Make sure your card details are correct"
+
+msgid "Verify that the expiry date is valid"
+msgstr "Verify that the expiry date is valid"
+
+msgid "Check the security code (CVV)"
+msgstr "Check the security code (CVV)"
+
+msgid "Try with another card"
+msgstr "Try with another card"
+
+msgid "Contact your bank if the problem persists"
+msgstr "Contact your bank if the problem persists"
+
+msgid "Attempt Details"
+msgstr "Attempt Details"
+
+msgid "Amount:"
+msgstr "Amount:"
+
+msgid "Retry Payment"
+msgstr "Retry Payment"
+
+msgid "Pending Payment"
+msgstr "Pending Payment"
+
+msgid "Your payment is being processed"
+msgstr "Your payment is being processed"
+
+msgid "We are waiting for confirmation of your payment."
+msgstr "We are waiting for confirmation of your payment."
+
+msgid "What does this mean?"
+msgstr "What does this mean?"
+
+msgid "Your payment is being verified. This may take a few minutes or up to 48 hours depending on the payment method used."
+msgstr "Your payment is being verified. This may take a few minutes or up to 48 hours depending on the payment method used."
+
+msgid "You will receive an email notification when the payment is confirmed."
+msgstr "You will receive an email notification when the payment is confirmed."
+
+msgid "Payment Details"
+msgstr "Payment Details"
+
+msgid "View Details"
+msgstr "View Details"
+
+msgid "Status:"
+msgstr "Status:"
+
+msgid "Complete Profile"
+msgstr "Complete Profile"
+
+msgid "Complete your profile"
+msgstr "Complete your profile"
+
+msgid "It will only take a minute to set up both profiles"
+msgstr "It will only take a minute to set up both profiles"
+
+msgid "Step 1: Recipient Profile"
+msgstr "Step 1: Recipient Profile"
+
+msgid "Recipient Profile:"
+msgstr "Recipient Profile:"
+
+msgid "Here you will receive the certificates that other institutions issue to you."
+msgstr "Here you will receive the certificates that other institutions issue to you."
+
+msgid "Kertif is a service exclusively for people over 13 years old. By creating an account you confirm that you are at least 13 years old. If you are under 13 years old, you cannot use this service."
+msgstr "Kertif is a service exclusively for people over 13 years old. By creating an account you confirm that you are at least 13 years old. If you are under 13 years old, you cannot use this service."
+
+msgid "First name(s) *"
+msgstr "First name(s) *"
+
+msgid "e.g. John Charles"
+msgstr "e.g. John Charles"
+
+msgid "Last name(s) *"
+msgstr "Last name(s) *"
+
+msgid "e.g. Smith Johnson"
+msgstr "e.g. Smith Johnson"
+
+msgid "Country *"
+msgstr "Country *"
+
+msgid "Phone number *"
+msgstr "Phone number *"
+
+msgid "Numbers only, no spaces"
+msgstr "Numbers only, no spaces"
+
+msgid "Languages you speak *"
+msgstr "Languages you speak *"
+
+msgid "Select one or more languages"
+msgstr "Select one or more languages"
+
+msgid "Select all the languages you speak"
+msgstr "Select all the languages you speak"
+
+msgid "Profile picture"
+msgstr "Profile picture"
+
+msgid "Important!"
+msgstr "Important!"
+
+msgid "If you select an image, you MUST crop it. The image will be automatically compressed to square format (1:1) at 500x500px."
+msgstr "If you select an image, you MUST crop it. The image will be automatically compressed to square format (1:1) at 500x500px."
+
+msgid "✓ Cropped image ready:"
+msgstr "✓ Cropped image ready:"
+
+msgid "Personal website"
+msgstr "Personal website"
+
+msgid "LinkedIn profile"
+msgstr "LinkedIn profile"
+
+msgid "Continue to Issuer Profile"
+msgstr "Continue to Issuer Profile"
+
+msgid "Step 2: Issuer Profile"
+msgstr "Step 2: Issuer Profile"
+
+msgid "Issuer Profile:"
+msgstr "Issuer Profile:"
+
+msgid "With this profile you can create courses and issue certificates to your students."
+msgstr "With this profile you can create courses and issue certificates to your students."
+
+msgid "Check the boxes to use the same information from your Recipient profile"
+msgstr "Check the boxes to use the same information from your Recipient profile"
+
+msgid "Name:"
+msgstr "Name:"
+
+msgid "Use the same name from the Recipient profile"
+msgstr "Use the same name from the Recipient profile"
+
+msgid "Full name or organization name *"
+msgstr "Full name or organization name *"
+
+msgid "e.g. John Smith or XYZ Academy"
+msgstr "e.g. John Smith or XYZ Academy"
+
+msgid "This name will appear on the certificates you issue"
+msgstr "This name will appear on the certificates you issue"
+
+msgid "Phone:"
+msgstr "Phone:"
+
+msgid "Use the same phone number"
+msgstr "Use the same phone number"
+
+msgid "Languages:"
+msgstr "Languages:"
+
+msgid "Use the same languages"
+msgstr "Use the same languages"
+
+msgid "Languages *"
+msgstr "Languages *"
+
+msgid "Photo:"
+msgstr "Photo:"
+
+msgid "Use the same profile picture"
+msgstr "Use the same profile picture"
+
+msgid "Website:"
+msgstr "Website:"
+
+msgid "Use the same website"
+msgstr "Use the same website"
+
+msgid "LinkedIn:"
+msgstr "LinkedIn:"
+
+msgid "Use the same profile"
+msgstr "Use the same profile"
+
+msgid "Complete profile"
+msgstr "Complete profile"
+
+msgid "Crop profile image (REQUIRED)"
+msgstr "Crop profile image (REQUIRED)"
+
+msgid "You must crop the image before continuing."
+msgstr "You must crop the image before continuing."
+
+msgid "Adjust the crop area to get a square image of 500x500px. The image will be automatically compressed."
+msgstr "Adjust the crop area to get a square image of 500x500px. The image will be automatically compressed."
+
+msgid "Crop and Compress Image"
+msgstr "Crop and Compress Image"
+
+msgid "Inactive Account"
+msgstr "Inactive Account"
+
+msgid "Your issuer account is not currently active. To start issuing certificates and managing courses, you must complete the"
+msgstr "Your issuer account is not currently active. To start issuing certificates and managing courses, you must complete the"
+
+msgid "admission fee payment for the certificate issuers program"
+msgstr "admission fee payment for the certificate issuers program"
+
+msgid "Verification Status:"
+msgstr "Verification Status:"
+
+msgid "Your request is being reviewed by our team."
+msgstr "Your request is being reviewed by our team."
+
+msgid "Your verification has been approved. Pending account activation."
+msgstr "Your verification has been approved. Pending account activation."
+
+msgid "Your request has been rejected. Please contact the administrator."
+msgstr "Your request has been rejected. Please contact the administrator."
+
+msgid "Registered as issuer without verification. Pending payment."
+msgstr "Registered as issuer without verification. Pending payment."
+
+msgid "Once the payment has been processed, the issuer profile will be activated."
+msgstr "Once the payment has been processed, the issuer profile will be activated."
+
+msgid "Complete Admission Process"
+msgstr "Complete Admission Process"
+
+msgid "Edit Issuer Profile"
+msgstr "Edit Issuer Profile"
+
+msgid "View Public Profile"
+msgstr "View Public Profile"
+
+msgid "Change Photo"
+msgstr "Change Photo"
+
+msgid "You must crop the selected image."
+msgstr "You must crop the selected image."
+
+msgid "Remove Photo"
+msgstr "Remove Photo"
+
+msgid "Organization or Person Name *"
+msgstr "Organization or Person Name *"
+
+msgid "Email *"
+msgstr "Email *"
+
+msgid "Email cannot be modified directly"
+msgstr "Email cannot be modified directly"
+
+msgid "Phone Number *"
+msgstr "Phone Number *"
+
+msgid "Account Settings"
+msgstr "Account Settings"
+
+msgid "Save Changes"
+msgstr "Save Changes"
+
+msgid "Edit Recipient Profile"
+msgstr "Edit Recipient Profile"
+
+msgid "Your first name"
+msgstr "Your first name"
+
+msgid "Your last names"
+msgstr "Your last names"
+
+msgid "Share issuer profile"
+msgstr "Share issuer profile"
+
+msgid "Share this public profile with others so they can see your received and issued certificates."
+msgstr "Share this public profile with others so they can see your received and issued certificates."
+
+msgid "Certificate Issuer"
+msgstr "Certificate Issuer"
+
+msgid "Languages"
+msgstr "Languages"
+
+msgid "Issuer Certifications"
+msgstr "Issuer Certifications"
+
+msgid "Description:"
+msgstr "Description:"
+
+msgid "Expiration date:"
+msgstr "Expiration date:"
+
+msgid "Courses Created"
+msgstr "Courses Created"
+
+msgid "Certificates Issued"
+msgstr "Certificates Issued"
+
+msgid "Offered Courses"
+msgstr "Offered Courses"
+
+msgid "Member since {{ date }}"
+msgstr "Member since {{ date }}"
+
+msgid "Share recipient profile"
+msgstr "Share recipient profile"
+
+msgid "Share this public profile with others so they can see your certificates."
+msgstr "Share this public profile with others so they can see your certificates."
+
+msgid "Certificate Recipient"
+msgstr "Certificate Recipient"
+
+msgid "Certificates Received"
+msgstr "Certificates Received"
+
+msgid "Earned Certificates"
+msgstr "Earned Certificates"
+
+msgid "Account Information"
+msgstr "Account Information"
+
+msgid "User:"
+msgstr "User:"
+
+msgid "Email:"
+msgstr "Email:"
+
+msgid "Registration date:"
+msgstr "Registration date:"
+
+msgid "Account status:"
+msgstr "Account status:"
+
+msgid "Inactive"
+msgstr "Inactive"
+
+msgid "Danger Zone"
+msgstr "Danger Zone"
+
+msgid "Deactivate Account"
+msgstr "Deactivate Account"
+
+msgid "If you deactivate your account:"
+msgstr "If you deactivate your account:"
+
+msgid "Your issuer account will be marked as"
+msgstr "Your issuer account will be marked as"
+
+msgid "inactive"
+msgstr "inactive"
+
+msgid "Your contact information will be deleted (phone, country, languages)"
+msgstr "Your contact information will be deleted (phone, country, languages)"
+
+msgid "Your web and LinkedIn links will be deleted"
+msgstr "Your web and LinkedIn links will be deleted"
+
+msgid "Your profile will be marked as"
+msgstr "Your profile will be marked as"
+
+msgid "incomplete"
+msgstr "incomplete"
+
+msgid "Certificates you have issued will remain valid"
+msgstr "Certificates you have issued will remain valid"
+
+msgid "and your name and profile image will be kept for proper display"
+msgstr "and your name and profile image will be kept for proper display"
+
+msgid "If you decide to reactivate your account in the future, you will need to pay the activation fee again."
+msgstr "If you decide to reactivate your account in the future, you will need to pay the activation fee again."
+
+msgid "Deactivate My Account"
+msgstr "Deactivate My Account"
+
+msgid "Back to Dashboard"
+msgstr "Back to Dashboard"
+
+msgid "Confirm Account Deactivation"
+msgstr "Confirm Account Deactivation"
+
+msgid "Important Information"
+msgstr "Important Information"
+
+msgid "This action will deactivate your account but will NOT permanently delete your information."
+msgstr "This action will deactivate your account but will NOT permanently delete your information."
+
+msgid "What information will be kept?"
+msgstr "What information will be kept?"
+
+msgid "required for issued certificates"
+msgstr "required for issued certificates"
+
+msgid "required for identification"
+msgstr "required for identification"
+
+msgid "required for certificates"
+msgstr "required for certificates"
+
+msgid "Issued and received certificates"
+msgstr "Issued and received certificates"
+
+msgid "remain valid"
+msgstr "remain valid"
+
+msgid "Created courses"
+msgstr "Created courses"
+
+msgid "remain in the system"
+msgstr "remain in the system"
+
+msgid "What information will be deleted?"
+msgstr "What information will be deleted?"
+
+msgid "Country of residence"
+msgstr "Country of residence"
+
+msgid "Reactivation Conditions"
+msgstr "Reactivation Conditions"
+
+msgid "If you decide to come back in the future, you will need to:"
+msgstr "If you decide to come back in the future, you will need to:"
+
+msgid "Complete your profile again"
+msgstr "Complete your profile again"
+
+msgid "Pay the activation fee again"
+msgstr "Pay the activation fee again"
+
+msgid "Wait for approval (if applicable)"
+msgstr "Wait for approval (if applicable)"
+
+msgid "Why do you want to deactivate your account? (Optional)"
+msgstr "Why do you want to deactivate your account? (Optional)"
+
+msgid "Your comments help us improve..."
+msgstr "Your comments help us improve..."
+
+msgid "I have read and understand the consequences of deactivating my account."
+msgstr "I have read and understand the consequences of deactivating my account."
+
+msgid "I confirm that if I decide to return, I will have to pay the activation fee again."
+msgstr "I confirm that if I decide to return, I will have to pay the activation fee again."
+
+msgid "Yes, Deactivate My Account"
+msgstr "Yes, Deactivate My Account"
+
+msgid "Sign In"
+msgstr "Sign In"
+
+msgid "Sign in to get started"
+msgstr "Sign in to get started"
+
+msgid "Sign in with:"
+msgstr "Sign in with:"
+
+msgid "Or with your email"
+msgstr "Or with your email"
+
+msgid "Email address"
+msgstr "Email address"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Remember me"
+msgstr "Remember me"
+
+msgid "Sign in"
+msgstr "Sign in"
+
+msgid "Forgot my password"
+msgstr "Forgot my password"
+
+msgid "Sign up"
+msgstr "Sign up"
+
+msgid "Sign Out"
+msgstr "Sign Out"
+
+msgid "Are you sure you want to sign out?"
+msgstr "Are you sure you want to sign out?"
+
+msgid "Yes, sign out"
+msgstr "Yes, sign out"
+
+msgid "Go back"
+msgstr "Go back"
+
+msgid "Sign Up"
+msgstr "Sign Up"
+
+msgid "Create your Kertif account"
+msgstr "Create your Kertif account"
+
+msgid "Sign up with:"
+msgstr "Sign up with:"
+
+msgid "your@email.com"
+msgstr "your@email.com"
+
+msgid "Minimum 8 characters"
+msgstr "Minimum 8 characters"
+
+msgid "Confirm password"
+msgstr "Confirm password"
+
+msgid "Repeat your password"
+msgstr "Repeat your password"
+
+msgid "Create account"
+msgstr "Create account"
+
+msgid "Already have an account?"
+msgstr "Already have an account?"
+
+msgid "Home"
+msgstr "Home"
+
+msgid "Last updated:"
+msgstr "Last updated:"
+
+msgid "More information"
+msgstr "More information"
+
+msgid "Frequently Asked Questions"
+msgstr "Frequently Asked Questions"
+
+msgid "Policies"
+msgstr "Policies"
+
+msgid "Privacy Notice"
+msgstr "Privacy Notice"
+
+msgid "FAQ"
+msgstr "FAQ"
+
+msgid "Issuer Verification Process"
+msgstr "Issuer Verification Process"
+
+msgid "Welcome to the Issuers Program"
+msgstr "Welcome to the Issuers Program"
+
+msgid "To start issuing certificates on Kertif, you must complete the admission process."
+msgstr "To start issuing certificates on Kertif, you must complete the admission process."
+
+msgid "The"
+msgstr "The"
+
+msgid "cost is the same"
+msgstr "cost is the same"
+
+msgid "regardless of whether you choose to be verified or not."
+msgstr "regardless of whether you choose to be verified or not."
+
+msgid "Step 1: Choose Your Issuer Type"
+msgstr "Step 1: Choose Your Issuer Type"
+
+msgid "Do you want to be a Verified Issuer?"
+msgstr "Do you want to be a Verified Issuer?"
+
+msgid "Yes, I want to be a Verified Issuer"
+msgstr "Yes, I want to be a Verified Issuer"
+
+msgid "In addition to issuing certificates, a verification icon"
+msgstr "In addition to issuing certificates, a verification icon"
+
+msgid "will appear next to your certifications and those of your legal representatives or teachers."
+msgstr "will appear next to your certifications and those of your legal representatives or teachers."
+
+msgid "No, I just want to issue certificates"
+msgstr "No, I just want to issue certificates"
+
+msgid "You will be able to issue certificates without the additional verification process."
+msgstr "You will be able to issue certificates without the additional verification process."
+
+msgid "Step 2: Verification Information"
+msgstr "Step 2: Verification Information"
+
+msgid "Data Protection:"
+msgstr "Data Protection:"
+
+msgid "All your information will be protected under the Personal Data Protection Law."
+msgstr "All your information will be protected under the Personal Data Protection Law."
+
+msgid "Full Name"
+msgstr "Full Name"
+
+msgid "Full name as it appears on your ID"
+msgstr "Full name as it appears on your ID"
+
+msgid "Official ID Image"
+msgstr "Official ID Image"
+
+msgid "Accepted formats: PDF, DOC, DOCX, PNG, JPG, JPEG, WEBP"
+msgstr "Accepted formats: PDF, DOC, DOCX, PNG, JPG, JPEG, WEBP"
+
+msgid "Proof of Address"
+msgstr "Proof of Address"
+
+msgid "I have read and accept the"
+msgstr "I have read and accept the"
+
+msgid "Privacy and Data Use Policy"
+msgstr "Privacy and Data Use Policy"
+
+msgid "Step 3: Your Certifications (Optional)"
+msgstr "Step 3: Your Certifications (Optional)"
+
+msgid "Add the certifications you hold. This will help validate your experience as a certificate issuer."
+msgstr "Add the certifications you hold. This will help validate your experience as a certificate issuer."
+
+msgid "Add Certification"
+msgstr "Add Certification"
+
+msgid "Submit Application"
+msgstr "Submit Application"
+
+msgid "Certification"
+msgstr "Certification"
+
+msgid "Certification Name"
+msgstr "Certification Name"
+
+msgid "e.g.: Project Management Certification"
+msgstr "e.g.: Project Management Certification"
+
+msgid "Issuing Organization"
+msgstr "Issuing Organization"
+
+msgid "e.g.: PMI, IEEE, etc."
+msgstr "e.g.: PMI, IEEE, etc."
+
+msgid "Expiration Date (Optional)"
+msgstr "Expiration Date (Optional)"
+
+msgid "Diploma or Evidence Image"
+msgstr "Diploma or Evidence Image"
+
+msgid "Accepted formats: PNG, JPG, JPEG, WEBP, PDF"
+msgstr "Accepted formats: PNG, JPG, JPEG, WEBP, PDF"
+
+msgid "Description (Optional)"
+msgstr "Description (Optional)"
+
+msgid "Brief description of the certification..."
+msgstr "Brief description of the certification..."
+
+msgid "You must accept the Privacy Policy to continue."
+msgstr "You must accept the Privacy Policy to continue."
+
+msgid "Dashboard — Kertif Management"
+msgstr "Dashboard — Kertif Management"
+
+msgid "Platform Dashboard"
+msgstr "Platform Dashboard"
+
+msgid "Real-time overview of all platform activity and metrics."
+msgstr "Real-time overview of all platform activity and metrics."
+
+msgid "Total Issuers"
+msgstr "Total Issuers"
+
+msgid "%(n)s new in 30 days"
+msgstr "%(n)s new in 30 days"
+
+msgid "Active Issuers"
+msgstr "Active Issuers"
+
+msgid "%(rate)s% activation rate"
+msgstr "%(rate)s% activation rate"
+
+msgid "Pending Activation"
+msgstr "Pending Activation"
+
+msgid "Completed profile, unpaid"
+msgstr "Completed profile, unpaid"
+
+msgid "Total Recipients"
+msgstr "Total Recipients"
+
+msgid "Total Certificates"
+msgstr "Total Certificates"
+
+msgid "%(n)s in 30 days"
+msgstr "%(n)s in 30 days"
+
+msgid "Active Certificates"
+msgstr "Active Certificates"
+
+msgid "%(n)s pending payment"
+msgstr "%(n)s pending payment"
+
+msgid "Total Revenue (MXN)"
+msgstr "Total Revenue (MXN)"
+
+msgid "$%(amt)s in 30 days"
+msgstr "$%(amt)s in 30 days"
+
+msgid "Pending Verifications"
+msgstr "Pending Verifications"
+
+msgid "%(n)s verified total"
+msgstr "%(n)s verified total"
+
+msgid "Revenue & Certificates (last 6 months)"
+msgstr "Revenue & Certificates (last 6 months)"
+
+msgid "Monthly approved revenue in MXN and certificates issued"
+msgstr "Monthly approved revenue in MXN and certificates issued"
+
+msgid "New Users / Month"
+msgstr "New Users / Month"
+
+msgid "Last 6 months"
+msgstr "Last 6 months"
+
+msgid "Top Issuers by Certificates"
+msgstr "Top Issuers by Certificates"
+
+msgid "No issuers yet"
+msgstr "No issuers yet"
+
+msgid "View all issuers"
+msgstr "View all issuers"
+
+msgid "Wants KYC"
+msgstr "Wants KYC"
+
+msgid "Submitted"
+msgstr "Submitted"
+
+msgid "Simple"
+msgstr "Simple"
+
+msgid "Review"
+msgstr "Review"
+
+msgid "No pending verifications"
+msgstr "No pending verifications"
+
+msgid "View all verifications"
+msgstr "View all verifications"
+
+msgid "Recent Payments"
+msgstr "Recent Payments"
+
+msgid "View all"
+msgstr "View all"
+
+msgid "User"
+msgstr "User"
+
+msgid "Includes Activation"
+msgstr "Includes Activation"
+
+msgid "Certs"
+msgstr "Certs"
+
+msgid "No"
+msgstr "No"
+
+msgid "Approved"
+msgstr "Approved"
+
+msgid "Rejected"
+msgstr "Rejected"
+
+msgid "No payments yet"
+msgstr "No payments yet"
+
+msgid "Published Blog Posts"
+msgstr "Published Blog Posts"
+
+msgid "%(n)s comments pending moderation"
+msgstr "%(n)s comments pending moderation"
+
+msgid "Contact Requests"
+msgstr "Contact Requests"
+
+msgid "%(n)s unread"
+msgstr "%(n)s unread"
+
+msgid "Active Courses"
+msgstr "Active Courses"
+
+msgid "Across all issuers"
+msgstr "Across all issuers"
+
+msgid "Approved Payments"
+msgstr "Approved Payments"
+
+msgid "%(n)s pending"
+msgstr "%(n)s pending"
+
+msgid "%(n)s public"
+msgstr "%(n)s public"
+
+msgid "Issuers — Kertif Management"
+msgstr "Issuers — Kertif Management"
+
+msgid "Issuers"
+msgstr "Issuers"
+
+msgid "All certificate issuers registered on the platform."
+msgstr "All certificate issuers registered on the platform."
+
+msgid "Search by name, email, username…"
+msgstr "Search by name, email, username…"
+
+msgid "All statuses"
+msgstr "All statuses"
+
+msgid "Pending activation"
+msgstr "Pending activation"
+
+msgid "Incomplete profile"
+msgstr "Incomplete profile"
+
+msgid "All verification"
+msgstr "All verification"
+
+msgid "Verified"
+msgstr "Verified"
+
+msgid "Not verified"
+msgstr "Not verified"
+
+msgid "Newest first"
+msgstr "Newest first"
+
+msgid "Oldest first"
+msgstr "Oldest first"
+
+msgid "Name A→Z"
+msgstr "Name A→Z"
+
+msgid "Name Z→A"
+msgstr "Name Z→A"
+
+msgid "Most revenue"
+msgstr "Most revenue"
+
+msgid "Clear"
+msgstr "Clear"
+
+msgid "%(count)s issuer"
+msgstr "%(count)s issuer"
+
+msgid "Incomplete"
+msgstr "Incomplete"
+
+msgid "In review"
+msgstr "In review"
+
+msgid "None"
+msgstr "None"
+
+msgid "No issuers found."
+msgstr "No issuers found."
+
+msgid "Page %(num)s of %(total)s"
+msgstr "Page %(num)s of %(total)s"
+
+msgid "Kertif Management"
+msgstr "Kertif Management"
+
+msgid "Issuer Detail"
+msgstr "Issuer Detail"
+
+msgid "Active Issuer"
+msgstr "Active Issuer"
+
+msgid "Incomplete Profile"
+msgstr "Incomplete Profile"
+
+msgid "Previously Deactivated"
+msgstr "Previously Deactivated"
+
+msgid "Deactivate"
+msgstr "Deactivate"
+
+msgid "Activate"
+msgstr "Activate"
+
+msgid "Custom Pricing"
+msgstr "Custom Pricing"
+
+msgid "Issuer Info"
+msgstr "Issuer Info"
+
+msgid "Username"
+msgstr "Username"
+
+msgid "User ID"
+msgstr "User ID"
+
+msgid "Joined"
+msgstr "Joined"
+
+msgid "Profile completed"
+msgstr "Profile completed"
+
+msgid "Last login"
+msgstr "Last login"
+
+msgid "Never"
+msgstr "Never"
+
+msgid "Deactivated on"
+msgstr "Deactivated on"
+
+msgid "Verification"
+msgstr "Verification"
+
+msgid "Pending Review"
+msgstr "Pending Review"
+
+msgid "Full name on docs"
+msgstr "Full name on docs"
+
+msgid "Reviewed on"
+msgstr "Reviewed on"
+
+msgid "View full verification"
+msgstr "View full verification"
+
+msgid "No verification submitted yet."
+msgstr "No verification submitted yet."
+
+msgid "Courses (%(count)s)"
+msgstr "Courses (%(count)s)"
+
+msgid "Official"
+msgstr "Official"
+
+msgid "No courses yet."
+msgstr "No courses yet."
+
+msgid "Certificates (%(count)s)"
+msgstr "Certificates (%(count)s)"
+
+msgid "Showing latest 50"
+msgstr "Showing latest 50"
+
+msgid "No certificates issued yet."
+msgstr "No certificates issued yet."
+
+msgid "No payments yet."
+msgstr "No payments yet."
+
+msgid "Recipients — Kertif Management"
+msgstr "Recipients — Kertif Management"
+
+msgid "Recipients"
+msgstr "Recipients"
+
+msgid "All certificate recipients registered on the platform."
+msgstr "All certificate recipients registered on the platform."
+
+msgid "Search name, email, username…"
+msgstr "Search name, email, username…"
+
+msgid "Deactivated"
+msgstr "Deactivated"
+
+msgid "%(count)s recipient"
+msgstr "%(count)s recipient"
+
+msgid "No recipients found."
+msgstr "No recipients found."
+
+msgid "Certificates — Kertif Management"
+msgstr "Certificates — Kertif Management"
+
+msgid "All certificates across all issuers and recipients."
+msgstr "All certificates across all issuers and recipients."
+
+msgid "Search ID, course, email, name…"
+msgstr "Search ID, course, email, name…"
+
+msgid "Linked & Unlinked"
+msgstr "Linked & Unlinked"
+
+msgid "Linked only"
+msgstr "Linked only"
+
+msgid "Unlinked only"
+msgstr "Unlinked only"
+
+msgid "Issue date desc"
+msgstr "Issue date desc"
+
+msgid "Course A→Z"
+msgstr "Course A→Z"
+
+msgid "%(count)s certificate"
+msgstr "%(count)s certificate"
+
+msgid "No certificates found."
+msgstr "No certificates found."
+
+msgid "Issued"
+msgstr "Issued"
+
+msgid "Payments — Kertif Management"
+msgstr "Payments — Kertif Management"
+
+msgid "Payments"
+msgstr "Payments"
+
+msgid "All payment transactions on the platform."
+msgstr "All payment transactions on the platform."
+
+msgid "Filtered approved revenue:"
+msgstr "Filtered approved revenue:"
+
+msgid "across %(count)s payment"
+msgstr "across %(count)s payment"
+
+msgid "Search email, issuer, MP ID…"
+msgstr "Search email, issuer, MP ID…"
+
+msgid "All payments"
+msgstr "All payments"
+
+msgid "With coupon"
+msgstr "With coupon"
+
+msgid "Without coupon"
+msgstr "Without coupon"
+
+msgid "Last 7 days"
+msgstr "Last 7 days"
+
+msgid "Last 30 days"
+msgstr "Last 30 days"
+
+msgid "Last 90 days"
+msgstr "Last 90 days"
+
+msgid "Last year"
+msgstr "Last year"
+
+msgid "All time"
+msgstr "All time"
+
+msgid "Highest amount"
+msgstr "Highest amount"
+
+msgid "Lowest amount"
+msgstr "Lowest amount"
+
+msgid "%(count)s result"
+msgstr "%(count)s result"
+
+msgid "Coupon"
+msgstr "Coupon"
+
+msgid "Superseded by #%(pid)s"
+msgstr "Superseded by #%(pid)s"
+
+msgid "No payments found."
+msgstr "No payments found."
+
+msgid "Coupons — Kertif Management"
+msgstr "Coupons — Kertif Management"
+
+msgid "Coupons"
+msgstr "Coupons"
+
+msgid "Manage discount coupons for the platform."
+msgstr "Manage discount coupons for the platform."
+
+msgid "New Coupon"
+msgstr "New Coupon"
+
+msgid "Search code or description…"
+msgstr "Search code or description…"
+
+msgid "Expired"
+msgstr "Expired"
+
+msgid "Fixed (MXN)"
+msgstr "Fixed (MXN)"
+
+msgid "Percentage (%)"
+msgstr "Percentage (%)"
+
+msgid "All visibility"
+msgstr "All visibility"
+
+msgid "Public"
+msgstr "Public"
+
+msgid "Private"
+msgstr "Private"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Discount"
+msgstr "Discount"
+
+msgid "Uses"
+msgstr "Uses"
+
+msgid "Validity"
+msgstr "Validity"
+
+msgid "off"
+msgstr "off"
+
+msgid "Until"
+msgstr "Until"
+
+msgid "No expiry"
+msgstr "No expiry"
+
+msgid "No coupons found."
+msgstr "No coupons found."
+
+msgid "Create"
+msgstr "Create"
+
+msgid "Coupon — Kertif Management"
+msgstr "Coupon — Kertif Management"
+
+msgid "Edit Coupon"
+msgstr "Edit Coupon"
+
+msgid "Edit Coupon:"
+msgstr "Edit Coupon:"
+
+msgid "Create New Coupon"
+msgstr "Create New Coupon"
+
+msgid "Basic Settings"
+msgstr "Basic Settings"
+
+msgid "Coupon Code"
+msgstr "Coupon Code"
+
+msgid "Will be stored uppercase. Case-insensitive matching."
+msgstr "Will be stored uppercase. Case-insensitive matching."
+
+msgid "Internal note about this coupon…"
+msgstr "Internal note about this coupon…"
+
+msgid "Discount Type"
+msgstr "Discount Type"
+
+msgid "Discount Value"
+msgstr "Discount Value"
+
+msgid "MXN amount"
+msgstr "MXN amount"
+
+msgid "Valid From"
+msgstr "Valid From"
+
+msgid "Valid Until"
+msgstr "Valid Until"
+
+msgid "leave empty = no expiry"
+msgstr "leave empty = no expiry"
+
+msgid "Max Uses"
+msgstr "Max Uses"
+
+msgid "leave empty = unlimited"
+msgstr "leave empty = unlimited"
+
+msgid "Leave empty for unlimited"
+msgstr "Leave empty for unlimited"
+
+msgid "Public (show in blog coupons page)"
+msgstr "Public (show in blog coupons page)"
+
+msgid "Custom Message"
+msgstr "Custom Message"
+
+msgid "Show a custom message when coupon is applied"
+msgstr "Show a custom message when coupon is applied"
+
+msgid "Message Text"
+msgstr "Message Text"
+
+msgid "Congratulations! You have a special discount."
+msgstr "Congratulations! You have a special discount."
+
+msgid "Message Color"
+msgstr "Message Color"
+
+msgid "Live Preview"
+msgstr "Live Preview"
+
+msgid "(preview will appear here)"
+msgstr "(preview will appear here)"
+
+msgid "Restrict to Specific Issuers"
+msgstr "Restrict to Specific Issuers"
+
+msgid "leave none = all issuers"
+msgstr "leave none = all issuers"
+
+msgid "Filter issuers…"
+msgstr "Filter issuers…"
+
+msgid "No issuers with completed profiles."
+msgstr "No issuers with completed profiles."
+
+msgid "Create Coupon"
+msgstr "Create Coupon"

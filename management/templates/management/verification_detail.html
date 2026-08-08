@@ -1,0 +1,85 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% blocktrans with id=verification.id %}Verification #{{ id }} — Kertif Management{% endblocktrans %}{% endblock %}
+{% block topbar_title %}{% trans "Verification Detail" %}{% endblock %}
+{% block breadcrumb %}<i class="bi bi-chevron-right" style="font-size:10px;"></i><a href="{% url 'management_verification_list' %}">{% trans "Verifications" %}</a><i class="bi bi-chevron-right" style="font-size:10px;"></i> #{{ verification.id }}{% endblock %}
+{% block topbar_actions %}<a href="{% url 'management_verification_list' %}" class="btn-back"><i class="bi bi-arrow-left"></i> {% trans "Back" %}</a>{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+  <h1 style="font-size:20px;font-weight:700;">{% blocktrans with name=verification.issuer_profile.name %}Verification for {{ name }}{% endblocktrans %}</h1>
+  {% if verification.status.slug == 'pending' %}<span class="badge amber">{% trans "Pending Review" %}</span>
+  {% elif verification.status.slug == 'approved' %}<span class="badge green">{% trans "Approved" %}</span>
+  {% elif verification.status.slug == 'rejected' %}<span class="badge red">{% trans "Rejected" %}</span>{% endif %}
+  {% if verification.is_verified %}<span class="badge teal">{% trans "Verified" %}</span>{% endif %}
+</div>
+
+{% if verification.status.slug == 'pending' %}
+<div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+  <form method="post" action="{% url 'management_verification_approve' verification.id %}" onsubmit="return confirm('{% trans "Approve this verification?" %}')">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> {% trans "Approve Verification" %}</button>
+  </form>
+  <form method="post" action="{% url 'management_verification_reject' verification.id %}" onsubmit="return confirm('{% trans "Reject this verification?" %}')">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger"><i class="bi bi-x-lg"></i> {% trans "Reject" %}</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="detail-grid" style="margin-bottom:20px;">
+  <div class="card">
+    <div class="card-header"><i class="bi bi-person-vcard" style="color:var(--accent);"></i><div class="card-title">{% trans "Verification Info" %}</div></div>
+    <div class="card-body">
+      <div class="detail-row"><span class="detail-label">{% trans "Issuer" %}</span><span class="detail-value"><a href="{% url 'management_issuer_detail' verification.issuer_profile.id %}">{{ verification.issuer_profile.name }}</a></span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Full name on docs" %}</span><span class="detail-value">{{ verification.full_name }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Wants KYC verification" %}</span><span class="detail-value">{% if verification.wants_verification %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Privacy policy accepted" %}</span><span class="detail-value">{% if verification.privacy_policy_accepted %}{% blocktrans with date=verification.privacy_policy_accepted_date|date:"d M Y H:i" %}Yes — {{ date }}{% endblocktrans %}{% else %}{% trans "No" %}{% endif %}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Submitted" %}</span><span class="detail-value">{{ verification.creation_date|date:"d M Y H:i" }}</span></div>
+      {% if verification.verification_date %}<div class="detail-row"><span class="detail-label">{% trans "Reviewed on" %}</span><span class="detail-value">{{ verification.verification_date|date:"d M Y H:i" }}</span></div>{% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><i class="bi bi-file-earmark-text" style="color:var(--amber);"></i><div class="card-title">{% trans "Documents" %}</div></div>
+    <div class="card-body">
+      {% if verification.identification_document %}
+      <div class="detail-row">
+        <span class="detail-label">{% trans "ID Document" %}</span>
+        <span class="detail-value"><a href="{{ verification.identification_document.url }}" class="btn btn-ghost btn-sm" target="_blank"><i class="bi bi-download"></i> {% trans "View Document" %}</a></span>
+      </div>
+      {% endif %}
+      {% if verification.address_proof %}
+      <div class="detail-row">
+        <span class="detail-label">{% trans "Address Proof" %}</span>
+        <span class="detail-value"><a href="{{ verification.address_proof.url }}" class="btn btn-ghost btn-sm" target="_blank"><i class="bi bi-download"></i> {% trans "View Document" %}</a></span>
+      </div>
+      {% endif %}
+      {% if not verification.identification_document and not verification.address_proof %}
+      <p style="color:var(--text-muted);font-size:13px;">{% trans "No documents uploaded." %}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if certificates %}
+<div class="card">
+  <div class="card-header"><i class="bi bi-award" style="color:var(--purple);"></i><div class="card-title">{% blocktrans with count=certificates|length %}Issuer Certificates ({{ count }}){% endblocktrans %}</div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>{% trans "Certificate" %}</th><th>{% trans "Status" %}</th><th>{% trans "Date" %}</th></tr></thead>
+      <tbody>
+        {% for cert in certificates %}
+        <tr onclick="window.location='{% url 'management_certificate_detail' cert.id %}'" style="cursor:pointer;">
+          <td style="font-weight:600;">{{ cert.course_name }}</td>
+          <td>
+            {% if cert.status.name == 'Active' %}<span class="badge green">{% trans "Active" %}</span>
+            {% else %}<span class="badge gray">{{ cert.status.name }}</span>{% endif %}
+          </td>
+          <td style="font-size:11px;color:var(--text-muted);">{{ cert.issue_date|date:"d M Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

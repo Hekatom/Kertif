@@ -1,0 +1,101 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% blocktrans with id=certificate.id %}Certificate #{{ id }} — Kertif Management{% endblocktrans %}{% endblock %}
+{% block topbar_title %}{% trans "Certificate Detail" %}{% endblock %}
+{% block breadcrumb %}<i class="bi bi-chevron-right" style="font-size:10px;"></i><a href="{% url 'management_certificate_list' %}">{% trans "Certificates" %}</a><i class="bi bi-chevron-right" style="font-size:10px;"></i> #{{ certificate.id }}{% endblock %}
+{% block topbar_actions %}<a href="{% url 'management_certificate_list' %}" class="btn-back"><i class="bi bi-arrow-left"></i> {% trans "Back" %}</a>{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+  <h1 style="font-size:20px;font-weight:700;">{% blocktrans with id=certificate.id %}Certificate #{{ id }}{% endblocktrans %}</h1>
+  {% if certificate.status.name == 'Active' %}<span class="badge green">{% trans "Active" %}</span>
+  {% elif certificate.status.name == 'Pending Payment' %}<span class="badge amber">{% trans "Pending Payment" %}</span>
+  {% else %}<span class="badge gray">{{ certificate.status.name }}</span>{% endif %}
+  {% if certificate.unlinked_certificate %}<span class="badge red">{% trans "Unlinked" %}</span>{% endif %}
+  <span class="badge {% if certificate.certificate_type.slug == 'regular' %}blue{% else %}purple{% endif %}">{{ certificate.certificate_type.name }}</span>
+  {% include 'certificates/_open_badge_mini.html' with certificate=certificate %}
+</div>
+
+<!-- Status change form -->
+<div class="card" style="margin-bottom:16px;">
+  <div class="card-header"><i class="bi bi-sliders" style="color:var(--amber);"></i><div class="card-title">{% trans "Change Status" %}</div></div>
+  <div class="card-body">
+    <form method="post" action="{% url 'management_certificate_activate' certificate.id %}" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      {% csrf_token %}
+      <select name="status" class="filter-select">
+        {% for s in all_statuses %}<option value="{{ s.name }}" {% if certificate.status == s %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">{% trans "Apply Status" %}</button>
+    </form>
+  </div>
+</div>
+
+<div class="detail-grid" style="margin-bottom:20px;">
+  <div class="card">
+    <div class="card-header"><i class="bi bi-person" style="color:var(--teal);"></i><div class="card-title">{% trans "Recipient" %}</div></div>
+    <div class="card-body">
+      <div class="detail-row"><span class="detail-label">{% trans "Name" %}</span><span class="detail-value">{{ certificate.recipient_name }} {{ certificate.recipient_last_name }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Email" %}</span><span class="detail-value">{{ certificate.recipient_email }}</span></div>
+      {% if certificate.recipient_phone_number %}<div class="detail-row"><span class="detail-label">{% trans "Phone" %}</span><span class="detail-value">+{{ certificate.recipient_phone_country.phone_code }} {{ certificate.recipient_phone_number }}</span></div>{% endif %}
+      {% if certificate.recipient_government_id %}<div class="detail-row"><span class="detail-label">{% trans "Gov. ID" %}</span><span class="detail-value mono">{{ certificate.recipient_government_id }}</span></div>{% endif %}
+      <div class="detail-row"><span class="detail-label">{% trans "Account linked" %}</span><span class="detail-value">{% if certificate.recipient %}<a href="{% url 'management_recipient_detail' certificate.recipient.recipient_profile.id %}">{{ certificate.recipient.email }}</a>{% else %}{% trans "Not linked" %}{% endif %}</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><i class="bi bi-book" style="color:var(--purple);"></i><div class="card-title">{% trans "Course & Dates" %}</div></div>
+    <div class="card-body">
+      <div class="detail-row"><span class="detail-label">{% trans "Course" %}</span><span class="detail-value">{{ certificate.course_name }}</span></div>
+      {% if certificate.course %}<div class="detail-row"><span class="detail-label">{% trans "Course link" %}</span><span class="detail-value"><a href="{% url 'management_issuer_detail' certificate.course.issuer_profile.id %}">{% trans "View issuer" %}</a></span></div>{% endif %}
+      <div class="detail-row"><span class="detail-label">{% trans "Issue date" %}</span><span class="detail-value">{{ certificate.issue_date|date:"d M Y" }}</span></div>
+      {% if certificate.expiration_date %}<div class="detail-row"><span class="detail-label">{% trans "Expiry date" %}</span><span class="detail-value">{{ certificate.expiration_date|date:"d M Y" }}</span></div>{% endif %}
+      {% if certificate.renewal_required %}<div class="detail-row"><span class="detail-label">{% trans "Renewal date" %}</span><span class="detail-value">{{ certificate.renewal_date|date:"d M Y" }}</span></div>{% endif %}
+      <div class="detail-row"><span class="detail-label">{% trans "Created" %}</span><span class="detail-value">{{ certificate.creation_date|date:"d M Y H:i" }}</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="detail-grid" style="margin-bottom:20px;">
+  <div class="card">
+    <div class="card-header"><i class="bi bi-building" style="color:var(--accent);"></i><div class="card-title">{% blocktrans with count=issuers|length %}Issuers ({{ count }}){% endblocktrans %}</div></div>
+    <div class="card-body">
+      {% for issuer in issuers %}
+      <div class="detail-row">
+        <span class="detail-label">{% trans "Issuer" %}</span>
+        <span class="detail-value">
+          <a href="{% url 'management_issuer_detail' issuer.issuer_profile.id %}">{{ issuer.issuer_profile.name }}</a>
+          <span style="font-size:11px;color:var(--text-muted);margin-left:6px;">{{ issuer.email }}</span>
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><i class="bi bi-arrow-repeat" style="color:var(--teal);"></i><div class="card-title">{% blocktrans with count=renewals|length %}Renewals ({{ count }}){% endblocktrans %}</div></div>
+    <div class="card-body">
+      {% for r in renewals %}
+      <div class="detail-row">
+        <span class="detail-label">{% blocktrans with num=r.renewal_count %}Renewal #{{ num }}{% endblocktrans %}</span>
+        <span class="detail-value">{{ r.renewal_date|date:"d M Y" }} → {% if r.renewal_expiration_date %}{{ r.renewal_expiration_date|date:"d M Y" }}{% else %}{% trans "No expiry" %}{% endif %}</span>
+      </div>
+      {% empty %}
+      <p style="color:var(--text-muted);font-size:13px;">{% trans "No renewals recorded." %}</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% if certificate.description %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-header"><i class="bi bi-text-paragraph" style="color:var(--text-muted);"></i><div class="card-title">{% trans "Description" %}</div></div>
+  <div class="card-body"><p style="font-size:13px;color:var(--text-muted);">{{ certificate.description }}</p></div>
+</div>
+{% endif %}
+
+{% if certificate.diploma_file %}
+<div class="card">
+  <div class="card-header"><i class="bi bi-file-earmark" style="color:var(--accent);"></i><div class="card-title">{% trans "Diploma File" %}</div></div>
+  <div class="card-body">
+    <a href="{{ certificate.diploma_file.url }}" class="btn btn-ghost" target="_blank"><i class="bi bi-download"></i> {% trans "Download Diploma" %}</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

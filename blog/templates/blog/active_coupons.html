@@ -1,0 +1,88 @@
+{% extends 'base/public_base.html' %}
+{% load static i18n %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="fw-bold"><i class="bi bi-ticket-perforated-fill text-primary me-2"></i>{% trans "Active Coupons" %}</h1>
+      <p class="text-muted">{% trans "Exclusive discounts available to activate your account or issue certificates." %}</p>
+    </div>
+  </div>
+
+  {% if coupons %}
+  <div class="row g-4">
+    {% for coupon in coupons %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm border-0" style="border-left:4px solid #0d6efd!important;">
+        <div class="card-body">
+          <!-- Code badge -->
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="badge bg-dark fs-6 font-monospace px-3 py-2">{{ coupon.code }}</span>
+            {% if coupon.discount_type == 'percentage' %}
+            <span class="badge bg-info text-dark fs-6">{{ coupon.discount_value }}% off</span>
+            {% else %}
+            <span class="badge bg-success fs-6">${{ coupon.discount_value }} MXN off</span>
+            {% endif %}
+          </div>
+
+          {% if coupon.description %}
+          <p class="card-text text-muted small mb-3">{{ coupon.description }}</p>
+          {% endif %}
+
+          <!-- Custom message -->
+          {% if coupon.show_message and coupon.message_text %}
+          <div class="alert alert-{{ coupon.message_color }} py-2 small mb-3">
+            <i class="bi bi-info-circle-fill me-1"></i>{{ coupon.message_text }}
+          </div>
+          {% endif %}
+
+          <!-- Validity -->
+          <div class="d-flex flex-column gap-1 mb-3">
+            {% if coupon.valid_until %}
+            <small class="text-muted">
+              <i class="bi bi-calendar-event me-1"></i>
+              {% blocktrans with date=coupon.valid_until|date:"d/m/Y" %}Valid until: <strong>{{ date }}</strong>{% endblocktrans %}
+            </small>
+            {% else %}
+            <small class="text-success">
+              <i class="bi bi-infinity me-1"></i>{% trans "No expiration date" %}
+            </small>
+            {% endif %}
+
+            {% with remaining=coupon.uses_remaining %}
+            {% if remaining is not None %}
+            <small class="{% if remaining <= 5 %}text-danger fw-bold{% else %}text-muted{% endif %}">
+              <i class="bi bi-people me-1"></i>
+              {% if remaining == 0 %}{% trans "No uses available" %}
+              {% else %}{% blocktrans with count=remaining %}{{ count }} use{{ count|pluralize }} available{% endblocktrans %}{% endif %}
+            </small>
+            {% else %}
+            <small class="text-muted">
+              <i class="bi bi-infinity me-1"></i>{% trans "Unlimited uses" %}
+            </small>
+            {% endif %}
+            {% endwith %}
+          </div>
+
+          <a href="{% url 'checkout' %}" class="btn btn-primary w-100">
+            <i class="bi bi-cart-check me-1"></i>{% trans "Use this coupon" %}
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-ticket-perforated display-1 text-muted mb-4 d-block"></i>
+    <h3 class="text-muted">{% trans "No coupons available at this time." %}</h3>
+    <p class="text-muted">{% trans "Check back soon! We regularly publish new promotions." %}</p>
+    <a href="{% url 'blog_home' %}" class="btn btn-outline-primary mt-3">
+      <i class="bi bi-arrow-left me-1"></i>{% trans "Back to Blog" %}
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

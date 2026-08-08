@@ -1,5 +1,5 @@
 {% extends "base/issuer_base.html" %}
-{% load static %}
+{% load static i18n %}
 
 {% block content %}
 <div class="container-fluid">
@@ -8,10 +8,10 @@
             <div class="card">
                 <div class="card-header bg-primary text-white">
                     <h4 class="mb-0">
-                        <i class="bi bi-gear"></i> Configuración de Cuenta
+                        <i class="bi bi-gear"></i> {% trans "Account Settings" %}
                     </h4>
                 </div>
-                
+
                 <div class="card-body">
                     {% if messages %}
                         {% for message in messages %}
@@ -21,66 +21,65 @@
                             </div>
                         {% endfor %}
                     {% endif %}
-                    
-                    <!-- Sección de información general -->
+
+                    <!-- General information section -->
                     <div class="mb-5">
-                        <h5 class="mb-3"><i class="bi bi-person-circle"></i> Información de Cuenta</h5>
+                        <h5 class="mb-3"><i class="bi bi-person-circle"></i> {% trans "Account Information" %}</h5>
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <strong>Usuario:</strong> {{ user.username }}
+                                <strong>{% trans "User:" %}</strong> {{ user.username }}
                             </div>
                             <div class="col-md-6 mb-3">
-                                <strong>Email:</strong> {{ user.email }}
+                                <strong>{% trans "Email:" %}</strong> {{ user.email }}
                             </div>
                             <div class="col-md-6 mb-3">
-                                <strong>Fecha de registro:</strong> {{ issuer.creation_date|date:"d/m/Y" }}
+                                <strong>{% trans "Registration date:" %}</strong> {{ issuer.creation_date|date:"d/m/Y" }}
                             </div>
                             <div class="col-md-6 mb-3">
-                                <strong>Estado de cuenta:</strong> 
+                                <strong>{% trans "Account status:" %}</strong>
                                 {% if issuer.is_active %}
-                                    <span class="badge bg-success">Activa</span>
+                                    <span class="badge bg-success">{% trans "Active" %}</span>
                                 {% else %}
-                                    <span class="badge bg-warning">Inactiva</span>
+                                    <span class="badge bg-warning">{% trans "Inactive" %}</span>
                                 {% endif %}
                             </div>
                         </div>
                     </div>
-                    
+
                     <hr>
-                    
-                    <!-- Sección de zona peligrosa -->
+
+                    <!-- Danger zone section -->
                     <div class="mt-4">
                         <h5 class="text-danger mb-3">
-                            <i class="bi bi-exclamation-triangle-fill"></i> Zona Peligrosa
+                            <i class="bi bi-exclamation-triangle-fill"></i> {% trans "Danger Zone" %}
                         </h5>
-                        
+
                         <div class="alert alert-danger">
-                            <h6 class="alert-heading">Desactivar Cuenta</h6>
+                            <h6 class="alert-heading">{% trans "Deactivate Account" %}</h6>
                             <p class="mb-2">
-                                Si desactivas tu cuenta:
+                                {% trans "If you deactivate your account:" %}
                             </p>
                             <ul class="mb-2">
-                                <li>Tu cuenta de emisor será marcada como <strong>inactiva</strong></li>
-                                <li>Se eliminará tu información de contacto (teléfono, país, idiomas)</li>
-                                <li>Se eliminarán tus enlaces web y LinkedIn</li>
-                                <li>Tu perfil quedará marcado como <strong>incompleto</strong></li>
-                                <li><strong>Los certificados que has emitido seguirán siendo válidos</strong> y se mantendrá tu nombre e imagen de perfil para su correcta visualización</li>
+                                <li>{% trans "Your issuer account will be marked as" %} <strong>{% trans "inactive" %}</strong></li>
+                                <li>{% trans "Your contact information will be deleted (phone, country, languages)" %}</li>
+                                <li>{% trans "Your web and LinkedIn links will be deleted" %}</li>
+                                <li>{% trans "Your profile will be marked as" %} <strong>{% trans "incomplete" %}</strong></li>
+                                <li><strong>{% trans "Certificates you have issued will remain valid" %}</strong> {% trans "and your name and profile image will be kept for proper display" %}</li>
                             </ul>
                             <p class="mb-0">
-                                <strong>Importante:</strong> Si decides reactivar tu cuenta en el futuro, 
-                                deberás pagar nuevamente la tarifa de activación.
+                                <strong>{% trans "Important:" %}</strong> {% trans "If you decide to reactivate your account in the future, you will need to pay the activation fee again." %}
                             </p>
                         </div>
-                        
+
                         <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deactivateModal">
-                            <i class="bi bi-x-circle"></i> Desactivar Mi Cuenta
+                            <i class="bi bi-x-circle"></i> {% trans "Deactivate My Account" %}
                         </button>
                     </div>
                 </div>
-                
+
                 <div class="card-footer">
                     <a href="{% url 'issuer_dashboard' %}" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left"></i> Volver al Dashboard
+                        <i class="bi bi-arrow-left"></i> {% trans "Back to Dashboard" %}
                     </a>
                 </div>
             </div>
@@ -88,79 +87,79 @@
     </div>
 </div>
 
-<!-- Modal de Confirmación de Desactivación -->
+<!-- Deactivation Confirmation Modal -->
 <div class="modal fade" id="deactivateModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="deactivateModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-danger text-white">
                 <h5 class="modal-title" id="deactivateModalLabel">
-                    <i class="bi bi-exclamation-triangle-fill"></i> Confirmar Desactivación de Cuenta
+                    <i class="bi bi-exclamation-triangle-fill"></i> {% trans "Confirm Account Deactivation" %}
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="alert alert-warning">
                     <h6 class="alert-heading">
-                        <i class="bi bi-info-circle-fill"></i> Información Importante
+                        <i class="bi bi-info-circle-fill"></i> {% trans "Important Information" %}
                     </h6>
                     <p class="mb-0">
-                        Esta acción desactivará tu cuenta pero NO eliminará permanentemente tu información.
+                        {% trans "This action will deactivate your account but will NOT permanently delete your information." %}
                     </p>
                 </div>
-                
-                <h6 class="mt-4 mb-3">¿Qué información se conservará?</h6>
+
+                <h6 class="mt-4 mb-3">{% trans "What information will be kept?" %}</h6>
                 <ul class="text-success">
-                    <li><strong>Nombre</strong> (necesario para los certificados emitidos)</li>
-                    <li><strong>Email</strong> (necesario para identificación)</li>
-                    <li><strong>Foto de perfil</strong> (necesaria para los certificados)</li>
-                    <li><strong>Certificados emitidos y recibidos</strong> (permanecen válidos)</li>
-                    <li><strong>Cursos creados</strong> (permanecen en el sistema)</li>
+                    <li><strong>{% trans "Name" %}</strong> ({% trans "required for issued certificates" %})</li>
+                    <li><strong>{% trans "Email" %}</strong> ({% trans "required for identification" %})</li>
+                    <li><strong>{% trans "Profile picture" %}</strong> ({% trans "required for certificates" %})</li>
+                    <li><strong>{% trans "Issued and received certificates" %}</strong> ({% trans "remain valid" %})</li>
+                    <li><strong>{% trans "Created courses" %}</strong> ({% trans "remain in the system" %})</li>
                 </ul>
-                
-                <h6 class="mt-4 mb-3">¿Qué información se eliminará?</h6>
+
+                <h6 class="mt-4 mb-3">{% trans "What information will be deleted?" %}</h6>
                 <ul class="text-danger">
-                    <li>Sitio web</li>
-                    <li>Perfil de LinkedIn</li>
-                    <li>Número de teléfono</li>
-                    <li>País de residencia</li>
-                    <li>Idiomas</li>
+                    <li>{% trans "Website" %}</li>
+                    <li>{% trans "LinkedIn profile" %}</li>
+                    <li>{% trans "Phone number" %}</li>
+                    <li>{% trans "Country of residence" %}</li>
+                    <li>{% trans "Languages" %}</li>
                 </ul>
-                
-                <h6 class="mt-4 mb-3">Condiciones de Reactivación</h6>
+
+                <h6 class="mt-4 mb-3">{% trans "Reactivation Conditions" %}</h6>
                 <div class="alert alert-info">
                     <p class="mb-0">
                         <i class="bi bi-arrow-clockwise"></i>
-                        Si decides volver en el futuro, deberás:
+                        {% trans "If you decide to come back in the future, you will need to:" %}
                     </p>
                     <ol class="mt-2 mb-0">
-                        <li>Completar nuevamente tu perfil</li>
-                        <li><strong>Pagar de nuevo la tarifa de activación</strong></li>
-                        <li>Esperar la aprobación (si aplicable)</li>
+                        <li>{% trans "Complete your profile again" %}</li>
+                        <li><strong>{% trans "Pay the activation fee again" %}</strong></li>
+                        <li>{% trans "Wait for approval (if applicable)" %}</li>
                     </ol>
                 </div>
-                
+
                 <div class="mt-4">
                     <label for="deactivationReason" class="form-label">
-                        <strong>¿Por qué deseas desactivar tu cuenta? (Opcional)</strong>
+                        <strong>{% trans "Why do you want to deactivate your account? (Optional)" %}</strong>
                     </label>
-                    <textarea class="form-control" id="deactivationReason" rows="3" 
-                              placeholder="Tus comentarios nos ayudan a mejorar..."></textarea>
+                    <textarea class="form-control" id="deactivationReason" rows="3"
+                              placeholder="{% trans 'Your comments help us improve...' %}"></textarea>
                 </div>
-                
+
                 <div class="form-check mt-4 p-3 bg-light rounded">
                     <input class="form-check-input" type="checkbox" id="confirmDeactivation">
                     <label class="form-check-label" for="confirmDeactivation">
-                        <strong>He leído y entiendo las consecuencias de desactivar mi cuenta.</strong>
-                        Confirmo que si decido volver, tendré que pagar nuevamente la tarifa de activación.
+                        <strong>{% trans "I have read and understand the consequences of deactivating my account." %}</strong>
+                        {% trans "I confirm that if I decide to return, I will have to pay the activation fee again." %}
                     </label>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                    <i class="bi bi-x"></i> Cancelar
+                    <i class="bi bi-x"></i> {% trans "Cancel" %}
                 </button>
                 <button type="button" class="btn btn-danger" id="confirmDeactivateBtn" disabled>
-                    <i class="bi bi-check-circle"></i> Sí, Desactivar Mi Cuenta
+                    <i class="bi bi-check-circle"></i> {% trans "Yes, Deactivate My Account" %}
                 </button>
             </div>
         </div>
@@ -174,26 +173,26 @@ document.addEventListener('DOMContentLoaded', function() {
     const confirmCheckbox = document.getElementById('confirmDeactivation');
     const confirmBtn = document.getElementById('confirmDeactivateBtn');
     const reasonTextarea = document.getElementById('deactivationReason');
-    
-    // Habilitar botón solo si se marca el checkbox
+
+    // Enable button only if checkbox is checked
     confirmCheckbox.addEventListener('change', function() {
         confirmBtn.disabled = !this.checked;
     });
-    
-    // Manejar confirmación
+
+    // Handle confirmation
     confirmBtn.addEventListener('click', function() {
         if (!confirmCheckbox.checked) {
-            alert('Debes confirmar que has leído y aceptado las condiciones.');
+            alert('You must confirm that you have read and accepted the conditions.');
             return;
         }
-        
-        // Deshabilitar botón y mostrar loading
+
+        // Disable button and show loading
         confirmBtn.disabled = true;
-        confirmBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Procesando...';
-        
-        const reason = reasonTextarea.value.trim() || 'No especificado';
-        
-        // Enviar solicitud
+        confirmBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+
+        const reason = reasonTextarea.value.trim() || 'Not specified';
+
+        // Send request
         fetch('{% url "deactivate_account" %}', {
             method: 'POST',
             headers: {
@@ -208,28 +207,28 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                // Cerrar modal
+                // Close modal
                 const modal = bootstrap.Modal.getInstance(document.getElementById('deactivateModal'));
                 modal.hide();
-                
-                // Mostrar mensaje de éxito
+
+                // Show success message
                 alert(data.message);
-                
-                // Redirigir al login después de 2 segundos
+
+                // Redirect to login after 2 seconds
                 setTimeout(function() {
                     window.location.href = '{% url "account_logout" %}';
                 }, 2000);
             } else {
                 alert('Error: ' + data.message);
                 confirmBtn.disabled = false;
-                confirmBtn.innerHTML = '<i class="bi bi-check-circle"></i> Sí, Desactivar Mi Cuenta';
+                confirmBtn.innerHTML = '<i class="bi bi-check-circle"></i> Yes, Deactivate My Account';
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Ocurrió un error al procesar tu solicitud. Por favor intenta de nuevo.');
+            alert('An error occurred while processing your request. Please try again.');
             confirmBtn.disabled = false;
-            confirmBtn.innerHTML = '<i class="bi bi-check-circle"></i> Sí, Desactivar Mi Cuenta';
+            confirmBtn.innerHTML = '<i class="bi bi-check-circle"></i> Yes, Deactivate My Account';
         });
     });
 });

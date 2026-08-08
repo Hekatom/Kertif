@@ -1,0 +1,73 @@
+{% extends "base/recipient_base.html" %}
+{% load i18n %}
+{% block content %}
+
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="card card-primary card-outline mb-4">
+      <div class="card-header">
+        <h3 class="card-title">{{ cert.title }}</h3>
+        <div class="card-tools">
+          {% if cert.review_status == 'pending_review' %}
+            <span class="badge bg-warning text-dark">{% trans "Under review" %}</span>
+          {% elif cert.review_status == 'reviewed' %}
+            <span class="badge bg-success">{% trans "Reviewed" %}</span>
+          {% else %}
+            <span class="badge bg-danger">{% trans "Requires update" %}</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="card-body">
+        <dl class="row">
+          <dt class="col-sm-4">{% trans "Issuing institution" %}</dt>
+          <dd class="col-sm-8">{{ cert.issuer_name }}</dd>
+          {% if cert.issue_date %}
+          <dt class="col-sm-4">{% trans "Issue date" %}</dt>
+          <dd class="col-sm-8">{{ cert.issue_date }}</dd>
+          {% endif %}
+          {% if cert.expiration_date %}
+          <dt class="col-sm-4">{% trans "Expiration date" %}</dt>
+          <dd class="col-sm-8">{{ cert.expiration_date }}</dd>
+          {% endif %}
+          <dt class="col-sm-4">{% trans "Digitized on" %}</dt>
+          <dd class="col-sm-8">{{ cert.created_at|date:"d/m/Y H:i" }}</dd>
+          {% if cert.published_at %}
+          <dt class="col-sm-4">{% trans "Published on" %}</dt>
+          <dd class="col-sm-8">{{ cert.published_at|date:"d/m/Y H:i" }}</dd>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+
+    {% if cert.file %}
+    <div class="card card-outline card-secondary">
+      <div class="card-header">
+        <h3 class="card-title"><i class="bi bi-file-earmark me-2"></i>{% trans "Original file" %}</h3>
+      </div>
+      <div class="card-body text-center">
+        <a href="{{ cert.file.url }}" target="_blank" class="btn btn-outline-primary">
+          <i class="bi bi-download me-2"></i>{% trans "View / Download document" %}
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-md-4">
+    <div class="card card-outline card-info">
+      <div class="card-header">
+        <h3 class="card-title">{% trans "Actions" %}</h3>
+      </div>
+      <div class="card-body d-grid gap-2">
+        <a href="{% url 'digitization_public_detail' cert.id %}" class="btn btn-success" target="_blank">
+          <i class="bi bi-share me-2"></i>{% trans "View public link" %}
+        </a>
+        <a href="{% url 'digitization_list' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left me-2"></i>{% trans "Back to my digitizations" %}
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

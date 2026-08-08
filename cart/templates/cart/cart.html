@@ -1,30 +1,31 @@
 {% extends 'base/issuer_base.html' %}
-{% load static %}
+{% load i18n %}
+{% load static i18n %}
 
 {% block content %}
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
-            <!-- Card del carrito -->
+            <!-- Cart card -->
             <div class="card card-dark">
                 <div class="card-header">
                     <h3 class="card-title">
-                        <i class="bi bi-cart"></i> Tu Carrito de Compras
+                        <i class="bi bi-cart"></i> {% trans "Your Shopping Cart" %}
                     </h3>
                 </div>
                 <div class="card-body">
                     {% if cart_items %}
-                        <!-- Tabla de items -->
+                        <!-- Items table -->
                         <div class="table-responsive">
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>Descripción</th>
-                                        <th>Tipo</th>
-                                        <th class="text-center">Cantidad</th>
-                                        <th class="text-end">Precio</th>
-                                        <th class="text-end">Subtotal</th>
-                                        <th class="text-center">Acciones</th>
+                                        <th>{% trans "Description" %}</th>
+                                        <th>{% trans "Type" %}</th>
+                                        <th class="text-center">{% trans "Quantity" %}</th>
+                                        <th class="text-end">{% trans "Price" %}</th>
+                                        <th class="text-end">{% trans "Subtotal" %}</th>
+                                        <th class="text-center">{% trans "Actions" %}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -42,11 +43,11 @@
                                         <td>
                                             {% if item.is_activation_fee %}
                                                 <span class="badge bg-success">
-                                                    <i class="bi bi-shield-check"></i> Activación
+                                                    <i class="bi bi-shield-check"></i> {% trans "Activation" %}
                                                 </span>
                                             {% else %}
                                                 <span class="badge bg-info">
-                                                    <i class="bi bi-file-earmark-text"></i> Certificado
+                                                    <i class="bi bi-file-earmark-text"></i> {% trans "Certificate" %}
                                                 </span>
                                             {% endif %}
                                         </td>
@@ -69,15 +70,15 @@
                                                     style="display: inline;">
                                                     {% csrf_token %}
                                                     <button type="submit" class="btn btn-sm btn-danger"
-                                                            onclick="return confirm('¿Estás seguro de eliminar este item?')">
+                                                            onclick="return confirm('{% trans "Are you sure you want to remove this item?" %}')">
                                                         <i class="bi bi-trash"></i>
                                                     </button>
                                                 </form>
                                             {% else %}
-                                                <span class="badge bg-warning text-dark" 
-                                                    data-bs-toggle="tooltip" 
-                                                    title="La tarifa de activación no puede ser eliminada">
-                                                    <i class="bi bi-lock-fill"></i> Requerido
+                                                <span class="badge bg-warning text-dark"
+                                                    data-bs-toggle="tooltip"
+                                                    title="{% trans "The activation fee cannot be removed" %}">
+                                                    <i class="bi bi-lock-fill"></i> {% trans "Required" %}
                                                 </span>
                                             {% endif %}
                                         </td>
@@ -87,7 +88,7 @@
                                 <tfoot>
                                     <tr class="table-active">
                                         <td colspan="4" class="text-end">
-                                            <strong>TOTAL:</strong>
+                                            <strong>{% trans "TOTAL:" %}</strong>
                                         </td>
                                         <td class="text-end">
                                             <h4 class="mb-0">${{ total }}</h4>
@@ -98,54 +99,57 @@
                             </table>
                         </div>
 
-                        <!-- Botones de acción -->
+                        <!-- Action buttons -->
                         <div class="row mt-4">
                             <div class="col-md-6">
                                 {% if non_deletable_items %}
                                     <div class="alert alert-info small mb-2">
                                         <i class="bi bi-info-circle"></i>
-                                        <strong>Nota:</strong> Hay {{ non_deletable_items.count }} item(s) requerido(s) que no pueden ser eliminados del carrito.
+                                        <strong>{% trans "Note:" %}</strong>
+                                        {% blocktrans with count=non_deletable_items.count %}There are {{ count }} required item(s) that cannot be removed from the cart.{% endblocktrans %}
                                     </div>
                                 {% endif %}
-                                
+
                                 {% if has_deletable_items %}
                                     <form method="post" action="{% url 'clear_cart' %}">
                                         {% csrf_token %}
                                         <button type="submit" class="btn btn-warning"
-                                                onclick="return confirm('¿Estás seguro de vaciar el carrito? Los items requeridos permanecerán.')">
-                                            <i class="bi bi-trash"></i> Vaciar Carrito ({{ deletable_items.count }} items)
+                                                onclick="return confirm('{% trans "Are you sure you want to clear the cart? Required items will remain." %}')">
+                                            <i class="bi bi-trash"></i>
+                                            {% blocktrans with count=deletable_items.count %}Clear Cart ({{ count }} items){% endblocktrans %}
                                         </button>
                                     </form>
                                 {% else %}
                                     <button type="button" class="btn btn-secondary" disabled
-                                            data-bs-toggle="tooltip" 
-                                            title="No hay items eliminables en el carrito">
-                                        <i class="bi bi-trash"></i> Vaciar Carrito
+                                            data-bs-toggle="tooltip"
+                                            title="{% trans "There are no removable items in the cart" %}">
+                                        <i class="bi bi-trash"></i> {% trans "Clear Cart" %}
                                     </button>
                                 {% endif %}
                             </div>
                             <div class="col-md-6 text-end">
                                 <a href="{% url 'issuer_certificate_list' %}" class="btn btn-secondary">
-                                    <i class="bi bi-arrow-left"></i> Seguir Emitiendo
+                                    <i class="bi bi-arrow-left"></i> {% trans "Continue Issuing" %}
                                 </a>
                                 <a href="{% url 'checkout' %}" class="btn btn-success btn-lg">
-                                    <i class="bi bi-credit-card"></i> Proceder al Pago
+                                    <i class="bi bi-credit-card"></i> {% trans "Proceed to Checkout" %}
                                 </a>
                             </div>
                         </div>
 
                     {% else %}
-                        <!-- Carrito vacío -->
+                        <!-- Empty cart -->
                         <div class="text-center py-5">
                             <i class="bi bi-cart-x" style="font-size: 4rem; color: #6c757d;"></i>
-                            <h4 class="mt-3">Tu carrito está vacío</h4>
+                            <h4 class="mt-3">{% trans "Your cart is empty" %}</h4>
                             <p class="text-muted">
-                                Aún no has agregado ningún certificado al carrito. 
-                                Emite certificados desde la pestaña de 
-                                <a href="{% url 'issuer_certificate_list' %}">Certificados Emitidos</a>.
+                                {% trans "You haven't added any certificates to the cart yet." %}
+                                {% trans "Issue certificates from the" %}
+                                <a href="{% url 'issuer_certificate_list' %}">{% trans "Issued Certificates" %}</a>
+                                {% trans "tab." %}
                             </p>
                             <a href="{% url 'issuer_certificate_create' %}" class="btn btn-primary mt-3">
-                                <i class="bi bi-plus-circle"></i> Emitir Certificado
+                                <i class="bi bi-plus-circle"></i> {% trans "Issue Certificate" %}
                             </a>
                         </div>
                     {% endif %}

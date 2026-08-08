@@ -1,0 +1,233 @@
+{% extends "base/recipient_base.html" %}
+{% load i18n %}
+{% block content %}
+
+<div class="alert alert-info">
+  <i class="bi bi-info-circle me-2"></i>
+  <strong>{% trans "Cost:" %}</strong>
+  {% if order_type.slug == 'individual' %}
+    {% blocktrans with price=order_type.price %}${{ price }} MXN per certificate.{% endblocktrans %}
+  {% else %}
+    {% blocktrans with price=order_type.price max=max_items %}${{ price }} MXN for the bundle of {{ max }} certificates (all together in a single transaction).{% endblocktrans %}
+  {% endif %}
+  <br>
+  {% trans "They will be added to your payment area after confirming the upload." %}
+</div>
+
+<div class="alert alert-warning">
+  <i class="bi bi-exclamation-triangle me-2"></i>
+  <strong>{% trans "Important:" %}</strong> {% trans "This is a" %} <strong>{% trans "digitization" %}</strong> {% trans "service, not a verification service." %}
+  {% trans 'Your certificate will be published immediately after payment, marked as "under review".' %}
+  {% trans "If we need a higher quality file, we will contact you. We will not contact the issuing institution." %}
+</div>
+
+<!-- Selector de tipo (individual / paquete) -->
+<div class="d-flex gap-2 mb-4">
+  <a href="{% url 'digitization_upload_type' 'individual' %}"
+     class="btn {% if order_type.slug == 'individual' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+    <i class="bi bi-file-earmark me-1"></i>{% trans "Individual — $40 MXN" %}
+  </a>
+  <a href="{% url 'digitization_upload_type' 'bundle' %}"
+     class="btn {% if order_type.slug == 'bundle' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+    <i class="bi bi-files me-1"></i>{% trans "Bundle 10 — $350 MXN" %}
+  </a>
+</div>
+
+<!-- begin::Form -->
+<div class="card card-primary card-outline mb-4">
+  <div class="card-header">
+    <div class="card-title">
+      {% if order_type.slug == 'individual' %}
+        {% trans "Digitize a Certificate" %}
+      {% else %}
+        {% blocktrans with max=max_items %}Digitize Bundle of {{ max }} Certificates{% endblocktrans %}
+      {% endif %}
+    </div>
+    <div class="card-tools">
+      <span class="badge bg-info">{% trans "Fields marked with * are required" %}</span>
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" id="digitizationForm">
+    {% csrf_token %}
+
+    <div class="card-body">
+      <div class="row g-3">
+
+        <!-- Contact info (shared for all certs in bundle) -->
+        <div class="col-12">
+          <h5 class="text-primary mb-3">
+            <i class="bi bi-person-lines-fill"></i> {% trans "Contact Information" %}
+          </h5>
+        </div>
+
+        <div class="col-md-6">
+          <label for="contact_email" class="form-label">{% trans "Contact email *" %}</label>
+          <input type="email" class="form-control" id="contact_email" name="contact_email"
+                 value="{{ recipient.email }}" required>
+          <div class="form-text">
+            {% trans "We will contact you here if we need a higher quality file." %}
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <label for="contact_phone_code" class="form-label">{% trans "Country" %}</label>
+          <select class="form-select select2-country-dig" id="contact_phone_code" name="contact_phone_code">
+            <option value="">{% trans "Select a country" %}</option>
+            {% for country in all_countries %}
+            <option value="{{ country.get_phone_code_display }}"
+                    data-country-id="{{ country.id }}"
+                    {% if recipient_phone.country_id == country.id %}selected{% endif %}>
+              {{ country.name }} ({{ country.get_phone_code_display }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label for="contact_phone_number" class="form-label">{% trans "Phone number" %}</label>
+          <input type="tel" class="form-control" id="contact_phone_number" name="contact_phone_number"
+                 placeholder="5512345678"
+                 value="{{ recipient_phone.phone_number }}">
+          <div class="form-text">{% trans "OPTIONAL." %}</div>
+        </div>
+
+        <hr class="my-2">
+
+        <!-- Certificate forms (1 or 10) -->
+        {% for i in cert_range %}
+        <div class="col-12" id="cert-block-{{ forloop.counter }}">
+          {% if max_items > 1 %}
+          <h5 class="text-primary mb-3">
+            {% blocktrans with n=forloop.counter %}<i class="bi bi-file-earmark-text"></i> Certificate {{ n }}{% endblocktrans %}
+          </h5>
+          {% else %}
+          <h5 class="text-primary mb-3">
+            <i class="bi bi-file-earmark-text"></i> {% trans "Certificate Information" %}
+          </h5>
+          {% endif %}
+
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label class="form-label">{% trans "Course / certification name *" %}</label>
+              <input type="text" class="form-control" name="title"
+                     placeholder="{% trans 'e.g.: Digital Marketing Diploma' %}" required>
+              <div class="form-text">{% trans "Name as it appears on the physical certificate." %}</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">{% trans "Issuing institution *" %}</label>
+              <input type="text" class="form-control" name="issuer_name"
+                     placeholder="{% trans 'e.g.: National University' %}" required>
+              <div class="form-text">{% trans "Name of the institution that issued the original certificate." %}</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">{% trans "Issue date" %}</label>
+              <input type="date" class="form-control" name="issue_date">
+              <div class="form-text">{% trans "OPTIONAL: Date shown on the physical certificate." %}</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">{% trans "Expiration date" %}</label>
+              <input type="date" class="form-control" name="expiration_date">
+              <div class="form-text">{% trans "OPTIONAL: Only if the certificate has an expiry date." %}</div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">{% trans "Certificate file *" %}</label>
+              <input type="file" class="form-control" name="file"
+                     accept=".pdf,.jpg,.jpeg,.png,.webp,.html"
+                     onchange="previewFile(this, {{ forloop.counter }})"
+                     required>
+              <div class="form-text">
+                {% trans "Accepted formats: PDF, JPG, PNG, WEBP, HTML. Maximum 10 MB." %}
+              </div>
+            </div>
+
+            <!-- File preview -->
+            <div class="col-12" id="preview-container-{{ forloop.counter }}" style="display:none;">
+              <div class="card border">
+                <div class="card-header bg-light">
+                  <h6 class="mb-0"><i class="bi bi-eye me-1"></i>{% trans "Preview" %}</h6>
+                </div>
+                <div class="card-body text-center">
+                  <img id="preview-img-{{ forloop.counter }}" src="" alt="{% trans 'Preview' %}"
+                       class="img-fluid rounded" style="max-height:300px;display:none;">
+                  <embed id="preview-pdf-{{ forloop.counter }}" src="" type="application/pdf"
+                         class="w-100 rounded" style="height:350px;display:none;">
+                  <div id="preview-other-{{ forloop.counter }}" style="display:none;">
+                    <i class="bi bi-file-earmark-text" style="font-size:3rem;color:#6c757d;"></i>
+                    <p class="mt-2 mb-0 text-muted" id="preview-name-{{ forloop.counter }}"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /row g-3 -->
+          {% if not forloop.last %}<hr class="my-4">{% endif %}
+        </div><!-- /cert-block -->
+        {% endfor %}
+
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-arrow-right-circle me-1"></i>
+        {% blocktrans with price=order_type.price %}Continue to payment — ${{ price }} MXN{% endblocktrans %}
+      </button>
+      <a href="{% url 'digitization_list' %}" class="btn btn-secondary ms-2">
+        <i class="bi bi-x-circle me-1"></i>{% trans "Cancel" %}
+      </a>
+    </div>
+  </form>
+</div>
+<!-- end::Form -->
+
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+// Initialize Select2 for country selector
+$(document).ready(function () {
+  $('.select2-country-dig').select2({
+    allowClear: true,
+    width: '100%',
+    placeholder: '{% trans "Country" %}',
+  });
+});
+
+function previewFile(input, index) {
+  const container = document.getElementById('preview-container-' + index);
+  const img       = document.getElementById('preview-img-' + index);
+  const pdf       = document.getElementById('preview-pdf-' + index);
+  const other     = document.getElementById('preview-other-' + index);
+  const nameEl    = document.getElementById('preview-name-' + index);
+
+  [img, pdf, other].forEach(el => el.style.display = 'none');
+  container.style.display = 'none';
+
+  if (!input.files || !input.files[0]) return;
+
+  const file = input.files[0];
+  const ext  = file.name.split('.').pop().toLowerCase();
+
+  container.style.display = 'block';
+
+  if (['jpg','jpeg','png','webp'].includes(ext)) {
+    const reader = new FileReader();
+    reader.onload = e => { img.src = e.target.result; img.style.display = 'block'; };
+    reader.readAsDataURL(file);
+  } else if (ext === 'pdf') {
+    const reader = new FileReader();
+    reader.onload = e => { pdf.src = e.target.result; pdf.style.display = 'block'; };
+    reader.readAsDataURL(file);
+  } else {
+    nameEl.textContent = file.name;
+    other.style.display = 'block';
+  }
+}
+</script>
+{% endblock extra_js %}

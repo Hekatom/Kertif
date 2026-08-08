@@ -1,0 +1,21 @@
+{% extends "base/recipient_base.html" %}
+{% load i18n %}
+{% block content %}
+
+<div class="card card-danger card-outline text-center">
+  <div class="card-body py-5">
+    <i class="bi bi-x-circle-fill text-danger" style="font-size:4rem;"></i>
+    <h2 class="fw-bold mt-4">{% trans "Payment was not processed" %}</h2>
+    <p class="lead text-muted mb-4">{% trans "There was a problem with your payment. No charge was made." %}</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{% url 'digitization_upload' %}" class="btn btn-primary btn-lg px-5">
+        <i class="bi bi-arrow-repeat me-2"></i>{% trans "Try again" %}
+      </a>
+      <a href="{% url 'digitization_list' %}" class="btn btn-outline-secondary btn-lg px-5">
+        <i class="bi bi-collection me-2"></i>{% trans "My digitizations" %}
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

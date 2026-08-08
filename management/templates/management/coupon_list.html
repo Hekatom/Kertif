@@ -1,0 +1,113 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Coupons — Kertif Management" %}{% endblock %}
+{% block topbar_title %}{% trans "Coupons" %}{% endblock %}
+{% block breadcrumb %}<i class="bi bi-chevron-right" style="font-size:10px;"></i> {% trans "Coupons" %}{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'management_coupon_create' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg"></i> {% trans "New Coupon" %}
+  </a>
+{% endblock %}
+{% block content %}
+<div class="section-header">
+  <div class="section-header-icon" style="background:var(--teal-lo);color:var(--teal);">
+    <i class="bi bi-ticket-perforated"></i>
+  </div>
+  <div><h1>{% trans "Coupons" %}</h1><p>{% trans "Manage discount coupons for the platform." %}</p></div>
+</div>
+
+<form method="get">
+<div class="filters-bar">
+  <div class="search-input">
+    <i class="bi bi-search"></i>
+    <input type="text" name="q" value="{{ q }}" placeholder="{% trans 'Search code or description…' %}">
+  </div>
+  <select class="filter-select" name="status" onchange="this.form.submit()">
+    <option value="">{% trans "All statuses" %}</option>
+    <option value="active"   {% if status_filter == 'active' %}selected{% endif %}>{% trans "Active" %}</option>
+    <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>{% trans "Inactive" %}</option>
+    <option value="expired"  {% if status_filter == 'expired' %}selected{% endif %}>{% trans "Expired" %}</option>
+    <option value="unlimited"{% if status_filter == 'unlimited' %}selected{% endif %}>{% trans "Unlimited uses" %}</option>
+  </select>
+  <select class="filter-select" name="discount_type" onchange="this.form.submit()">
+    <option value="">{% trans "All types" %}</option>
+    <option value="fixed"      {% if type_filter == 'fixed' %}selected{% endif %}>{% trans "Fixed (MXN)" %}</option>
+    <option value="percentage" {% if type_filter == 'percentage' %}selected{% endif %}>{% trans "Percentage (%)" %}</option>
+  </select>
+  <select class="filter-select" name="public" onchange="this.form.submit()">
+    <option value="">{% trans "All visibility" %}</option>
+    <option value="yes" {% if public_filter == 'yes' %}selected{% endif %}>{% trans "Public" %}</option>
+    <option value="no"  {% if public_filter == 'no' %}selected{% endif %}>{% trans "Private" %}</option>
+  </select>
+  <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i> {% trans "Search" %}</button>
+  <a href="{% url 'management_coupon_list' %}" class="btn btn-ghost btn-sm">{% trans "Clear" %}</a>
+  <span class="filter-count">{% blocktrans with count=total_count %}{{ count }} result{% endblocktrans %}{{ total_count|pluralize }}</span>
+</div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "Code" %}</th><th>{% trans "Discount" %}</th><th>{% trans "Uses" %}</th><th>{% trans "Validity" %}</th>
+          <th>{% trans "Public" %}</th><th>{% trans "Status" %}</th><th>{% trans "Payments" %}</th><th>{% trans "Actions" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in page_obj %}
+        <tr onclick="window.location='{% url 'management_coupon_detail' c.id %}'" style="cursor:pointer;">
+          <td style="font-family:var(--mono);font-weight:700;">{{ c.code }}</td>
+          <td>
+            {% if c.discount_type == 'percentage' %}
+            <span class="badge blue">{{ c.discount_value }}% {% trans "off" %}</span>
+            {% else %}
+            <span class="badge teal">${{ c.discount_value }} MXN</span>
+            {% endif %}
+          </td>
+          <td style="font-size:12px;">
+            {{ c.times_used }} / {% if c.max_uses %}{{ c.max_uses }}{% else %}&infin;{% endif %}
+          </td>
+          <td style="font-size:11px;color:var(--text-muted);">
+            {% if c.valid_until %}
+              {% if c.valid_until < now %}
+                <span style="color:var(--red);">{% trans "Expired" %} {{ c.valid_until|date:"d M Y" }}</span>
+              {% else %}
+                {% trans "Until" %} {{ c.valid_until|date:"d M Y" }}
+              {% endif %}
+            {% else %}
+              <span style="color:var(--green);">&infin; {% trans "No expiry" %}</span>
+            {% endif %}
+          </td>
+          <td>{% if c.is_public %}<span class="badge green">{% trans "Public" %}</span>{% else %}<span class="badge gray">{% trans "Private" %}</span>{% endif %}</td>
+          <td>{% if c.is_active %}<span class="badge green">{% trans "Active" %}</span>{% else %}<span class="badge red">{% trans "Inactive" %}</span>{% endif %}</td>
+          <td style="font-weight:600;">{{ c.payment_count }}</td>
+          <td onclick="event.stopPropagation();">
+            <a href="{% url 'management_coupon_edit' c.id %}" class="btn btn-ghost btn-sm">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <form method="post" action="{% url 'management_coupon_toggle' c.id %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn {% if c.is_active %}btn-danger{% else %}btn-success{% endif %} btn-sm">
+                {% if c.is_active %}<i class="bi bi-pause-fill"></i>{% else %}<i class="bi bi-play-fill"></i>{% endif %}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8"><div class="empty-state">
+          <i class="bi bi-ticket-perforated"></i><p>{% trans "No coupons found." %}</p>
+        </div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ q }}" class="page-link"><i class="bi bi-chevron-left"></i></a>{% endif %}
+    <span class="page-info">{% blocktrans with num=page_obj.number total=page_obj.paginator.num_pages %}Page {{ num }} of {{ total }}{% endblocktrans %}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ q }}" class="page-link"><i class="bi bi-chevron-right"></i></a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

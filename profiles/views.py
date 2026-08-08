@@ -13,6 +13,7 @@ from django.core.files.base import ContentFile
 from io import BytesIO
 from PIL import Image
 from django.contrib.auth import logout as auth_logout
+from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 from profiles.decorators import issuer_profile_required
 from verifications.models import Verification
@@ -91,7 +92,7 @@ def profile_completion(request):
         and issuer_profile.is_completed
         and recipient_profile.is_completed
     ):
-        messages.info(request, 'Tu perfil ya está completo.')
+        messages.info(request, gettext('Your profile is already complete.'))
         return redirect('issuer_dashboard')
     
     # -----------------------------------------------------
@@ -104,11 +105,11 @@ def profile_completion(request):
         
         # Verificar si se intentó subir imagen sin recortar
         if request.FILES.get('profile_picture') and not base64_issuer:
-            messages.error(request, 'Debes recortar la imagen del emisor antes de continuar.')
+            messages.error(request, gettext('You must crop the issuer image before continuing.'))
             return redirect('profile_completion')
         
         if request.FILES.get('recipient_profile_picture') and not base64_recipient:
-            messages.error(request, 'Debes recortar la imagen del receptor antes de continuar.')
+            messages.error(request, gettext('You must crop the recipient image before continuing.'))
             return redirect('profile_completion')
         
         # Convertir base64 → archivo Django con nombres específicos Y COMPRESIÓN
@@ -126,9 +127,18 @@ def profile_completion(request):
         language_ids = request.POST.getlist('languages')
         
         if not name or not country_id or not phone_number or not language_ids:
-            messages.error(request, 'Por favor completa todos los campos requeridos.')
+            messages.error(request, gettext('Please complete all required fields.'))
             return redirect('profile_completion')
-        
+
+        # Validate FK references up-front so bad input becomes a friendly error, not a raw 500.
+        if not (str(country_id).isdigit() and Country.objects.filter(id=country_id).exists()):
+            messages.error(request, gettext('The selected country is not valid.'))
+            return redirect('profile_completion')
+        if (not all(str(l).isdigit() for l in language_ids)
+                or Language.objects.filter(id__in=language_ids).count() != len(set(language_ids))):
+            messages.error(request, gettext('One or more selected languages are not valid.'))
+            return redirect('profile_completion')
+
         try:
             with transaction.atomic():
                 # ======================================================
@@ -181,7 +191,9 @@ def profile_completion(request):
                         if cropped_recipient_file:
                             recipient_profile.profile_picture = cropped_recipient_file
                         elif cropped_issuer_file:
-                            # Crear copia con nombre de recipient
+                            # Reuse the issuer image; rewind first — saving the issuer profile above
+                            # consumed the file pointer, which would otherwise save a blank image.
+                            cropped_issuer_file.seek(0)
                             recipient_profile.profile_picture.save(
                                 f"recipient_{user.id}.png",
                                 cropped_issuer_file.file,
@@ -192,6 +204,7 @@ def profile_completion(request):
                         # Si usa misma imagen, crear copia con nombre recipient
                         recipient_picture = cropped_recipient_file
                         if not recipient_picture and cropped_issuer_file:
+                            cropped_issuer_file.seek(0)  # rewind before reading (issuer save consumed it)
                             recipient_picture = ContentFile(
                                 cropped_issuer_file.read(),
                                 name=f"recipient_{user.id}.png"
@@ -246,7 +259,16 @@ def profile_completion(request):
                     
                     # Idiomas
                     recipient_language_ids = request.POST.getlist('recipient_languages') or language_ids
-                    
+
+                    # Validate recipient FK references too (fall back to the validated issuer values).
+                    if not (str(recipient_country_id).isdigit()
+                            and Country.objects.filter(id=recipient_country_id).exists()):
+                        recipient_country_id = country_id
+                    if (not all(str(l).isdigit() for l in recipient_language_ids)
+                            or Language.objects.filter(id__in=recipient_language_ids).count()
+                            != len(set(recipient_language_ids))):
+                        recipient_language_ids = language_ids
+
                     if recipient_profile:
                         recipient_profile.name = recipient_first
                         recipient_profile.last_name = recipient_last or ""
@@ -305,17 +327,17 @@ def profile_completion(request):
                 if pending_certificates > 0:
                     messages.success(
                         request,
-                        f'¡Perfil completado! Encontramos {pending_certificates} certificado(s) emitido(s) a tu correo.'
+                        gettext('Profile completed! We found %(count)s certificate(s) issued to your email.') % {'count': pending_certificates}
                     )
                     return redirect('recipient_certificate_relation')
                 
-                messages.success(request, '¡Perfil completado exitosamente!')
+                messages.success(request, gettext('Profile completed successfully!'))
                 return redirect('issuer_dashboard')
         
         except Exception as e:
-            messages.error(request, f'Error al completar el perfil: {str(e)}')
+            messages.error(request, gettext('Error completing the profile: %(error)s') % {'error': str(e)})
             return redirect('profile_completion')
-    
+
     # -----------------------------------------------------
     # GET
     # -----------------------------------------------------
@@ -385,7 +407,7 @@ def public_issuer_profile(request, profile_id):
         'total_certificates': total_certificates,
         'issuer_certificates': issuer_certificates,
         'certificates_slides': certificates_slides,
-        'page_title': f'Perfil de {issuer_profile.name}',
+        'page_title': gettext('Profile of %(name)s') % {'name': issuer_profile.name},
     }
     
     return render(request, 'profiles/public_issuer_profile.html', context)
@@ -421,7 +443,7 @@ def public_recipient_profile(request, profile_id):
         'phone_numbers': phone_numbers,
         'certificates': certificates,
         'total_certificates': recipient_profile.user.certificates.count(),
-        'page_title': f'Perfil de {recipient_profile.name}',
+        'page_title': gettext('Profile of %(name)s') % {'name': recipient_profile.name},
     }
     
     return render(request, 'profiles/public_recipient_profile.html', context)
@@ -441,16 +463,16 @@ def issuer_profile(request):
     try:
         issuer_profile = request.user.issuer_profile
     except IssuerProfile.DoesNotExist:
-        messages.error(request, 'No tienes un perfil de emisor.')
+        messages.error(request, gettext('You do not have an issuer profile.'))
         return redirect('profile_completion')
-    
+
     if request.method == 'POST':
         # Leer imagen recortada en base64
         base64_cropped = request.POST.get("profile_picture_cropped", "").strip()
-        
+
         # Verificar si se intentó subir imagen sin recortar
         if request.FILES.get('profile_picture') and not base64_cropped:
-            messages.error(request, 'Debes recortar la imagen antes de continuar.')
+            messages.error(request, gettext('You must crop the image before continuing.'))
             return redirect('issuer_profile')
         
         try:
@@ -485,7 +507,7 @@ def issuer_profile(request):
                     if cropped_file:
                         issuer_profile.profile_picture = cropped_file
                     else:
-                        messages.error(request, 'Error al procesar la imagen. Intenta con otra imagen.')
+                        messages.error(request, gettext('Error processing the image. Try a different image.'))
                         return redirect('issuer_profile')
                 
                 # Guardar perfil con imagen actualizada
@@ -524,11 +546,11 @@ def issuer_profile(request):
                             language_id=language_id
                         )
             
-            messages.success(request, 'Perfil actualizado exitosamente.')
+            messages.success(request, gettext('Profile updated successfully.'))
             return redirect('issuer_profile')
-            
+
         except Exception as e:
-            messages.error(request, f'Error al actualizar el perfil: {str(e)}')
+            messages.error(request, gettext('Error updating the profile: %(error)s') % {'error': str(e)})
             return redirect('issuer_profile')
     
     # GET request
@@ -552,7 +574,7 @@ def issuer_profile(request):
         'all_countries': Country.objects.all(),
         'profile_languages': languages,
         'phone_relation': phone_relation,
-        'page_title': 'Editar Perfil de Emisor',
+        'page_title': gettext('Edit Issuer Profile'),
         'verification': verification,
     }
     
@@ -568,16 +590,16 @@ def recipient_profile(request):
     try:
         recipient_profile = request.user.recipient_profile
     except RecipientProfile.DoesNotExist:
-        messages.error(request, 'No tienes un perfil de receptor.')
+        messages.error(request, gettext('You do not have a recipient profile.'))
         return redirect('profile_completion')
-    
+
     if request.method == 'POST':
         # Leer imagen recortada en base64
         base64_cropped = request.POST.get("profile_picture_cropped", "").strip()
-        
+
         # Verificar si se intentó subir imagen sin recortar
         if request.FILES.get('profile_picture') and not base64_cropped:
-            messages.error(request, 'Debes recortar la imagen antes de continuar.')
+            messages.error(request, gettext('You must crop the image before continuing.'))
             return redirect('recipient_profile')
         
         try:
@@ -611,7 +633,7 @@ def recipient_profile(request):
                             recipient_profile.profile_picture.delete(save=False)
                         recipient_profile.profile_picture = cropped_file
                     else:
-                        messages.error(request, 'Error al procesar la imagen. Intenta con otra imagen.')
+                        messages.error(request, gettext('Error processing the image. Try a different image.'))
                         return redirect('recipient_profile')
                 
                 # Guardar perfil con imagen actualizada
@@ -650,11 +672,11 @@ def recipient_profile(request):
                             language_id=language_id
                         )
             
-            messages.success(request, 'Perfil actualizado exitosamente.')
+            messages.success(request, gettext('Profile updated successfully.'))
             return redirect('recipient_profile')
-            
+
         except Exception as e:
-            messages.error(request, f'Error al actualizar el perfil: {str(e)}')
+            messages.error(request, gettext('Error updating the profile: %(error)s') % {'error': str(e)})
             return redirect('recipient_profile')
     
     # GET request
@@ -668,7 +690,7 @@ def recipient_profile(request):
         'all_countries': Country.objects.all(),
         'profile_languages': languages,
         'phone_relation': phone_relation,
-        'page_title': 'Editar Perfil de Receptor',
+        'page_title': gettext('Edit Recipient Profile'),
     }
     
     return render(request, 'profiles/recipient_profile.html', context)
@@ -678,7 +700,7 @@ def recipient_profile(request):
 def instant_logout(request):
     """Logout instantáneo sin confirmación"""
     auth_logout(request)
-    messages.success(request, 'Has cerrado sesión exitosamente.')
+    messages.success(request, gettext('You have signed out successfully.'))
     return redirect('home')
 
 @login_required
@@ -696,7 +718,7 @@ def deactivate_account(request):
         if not confirmation:
             return JsonResponse({
                 'success': False,
-                'message': 'Debes confirmar que has leído y aceptado las condiciones.'
+                'message': gettext('You must confirm that you have read and accepted the conditions.')
             }, status=400)
         
         user = request.user
@@ -763,18 +785,18 @@ def deactivate_account(request):
         
         return JsonResponse({
             'success': True,
-            'message': 'Tu cuenta ha sido desactivada exitosamente.'
+            'message': gettext('Your account has been deactivated successfully.')
         })
         
     except json.JSONDecodeError:
         return JsonResponse({
             'success': False,
-            'message': 'Error al procesar la solicitud.'
+            'message': gettext('Error processing the request.')
         }, status=400)
     except Exception as e:
         return JsonResponse({
             'success': False,
-            'message': f'Error al desactivar la cuenta: {str(e)}'
+            'message': gettext('Error deactivating the account: %(error)s') % {'error': str(e)}
         }, status=500)
 
 
@@ -786,11 +808,11 @@ def account_settings(request):
     try:
         issuer = request.user.issuer_profile
     except IssuerProfile.DoesNotExist:
-        messages.error(request, 'No tienes un perfil de emisor.')
+        messages.error(request, gettext('You do not have an issuer profile.'))
         return redirect('profile_completion')
-    
+
     context = {
-        'page_title': 'Configuración de Cuenta',
+        'page_title': gettext('Account Settings'),
         'issuer': issuer,
     }
     

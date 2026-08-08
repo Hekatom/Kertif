@@ -1,5 +1,5 @@
 {% extends "base/issuer_base.html" %}
-{% load static %}
+{% load static i18n url_filters %}
 {% block extra_css %}
 <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet" />
 <style>
@@ -8,12 +8,12 @@
     max-height: 400px;
     margin: 1rem 0;
   }
-  
+
   #cropperImage {
     max-width: 100%;
     display: block;
   }
-  
+
   .crop-warning {
     background: #fff3cd;
     border-left: 4px solid #ffc107;
@@ -27,49 +27,48 @@
 
 {% block content %}
 <div class="container-fluid">
-    <!-- Alerta de cuenta inactiva -->
+    <!-- Inactive account alert -->
     {% if issuer and not issuer.is_active %}
     <div class="alert alert-warning alert-dismissible fade show" role="alert">
-        <h5><i class="bi bi-exclamation-triangle-fill"></i> Cuenta Inactiva</h5>
+        <h5><i class="bi bi-exclamation-triangle-fill"></i> {% trans "Inactive Account" %}</h5>
         <p class="mb-2">
-            Tu cuenta de emisor no está activa actualmente. 
-            Para comenzar a emitir certificados y gestionar cursos, debes completar el 
-            <strong>pago de la tarifa de admisión al programa de emisores de certificados</strong>.
+            {% trans "Your issuer account is not currently active. To start issuing certificates and managing courses, you must complete the" %}
+            <strong>{% trans "admission fee payment for the certificate issuers program" %}</strong>.
         </p>
-        
+
         {% if verification %}
             <div class="mb-3">
-                <strong>Estado de Verificación:</strong>
+                <strong>{% trans "Verification Status:" %}</strong>
                 {% if verification.status.slug == 'pending' %}
                     <span class="badge bg-info">
                         <i class="bi bi-clock-history"></i> {{ verification.status.name }}
                     </span>
                     <p class="mb-0 mt-2 text-muted small">
-                        Tu solicitud está siendo revisada por nuestro equipo.
+                        {% trans "Your request is being reviewed by our team." %}
                     </p>
                 {% elif verification.status.slug == 'approved' %}
                     <span class="badge bg-success">
                         <i class="bi bi-check-circle-fill"></i> {{ verification.status.name }}
                     </span>
                     <p class="mb-0 mt-2 text-muted small">
-                        Tu verificación ha sido aprobada. Pendiente de activación de cuenta.
+                        {% trans "Your verification has been approved. Pending account activation." %}
                     </p>
                 {% elif verification.status.slug == 'rejected' %}
                     <span class="badge bg-danger">
                         <i class="bi bi-x-circle-fill"></i> {{ verification.status.name }}
                     </span>
                     <p class="mb-0 mt-2 text-muted small">
-                        Tu solicitud ha sido rechazada. Por favor contacta al administrador.
+                        {% trans "Your request has been rejected. Please contact the administrator." %}
                     </p>
                 {% elif verification.status.slug == 'no-verification' %}
                     <span class="badge bg-secondary">
                         <i class="bi bi-info-circle"></i> {{ verification.status.name }}
                     </span>
                     <p class="mb-0 mt-2 text-muted small">
-                        Registrado como emisor sin verificación. Pendiente de pago.
+                        {% trans "Registered as issuer without verification. Pending payment." %}
                     </p>
                     <p class="mb-0 mt-2 text-muted small">
-                        Una vez se haya procesado el pago, el perfil de emisor será activado.
+                        {% trans "Once the payment has been processed, the issuer profile will be activated." %}
                     </p>
                 {% else %}
                     <span class="badge bg-secondary">
@@ -79,10 +78,10 @@
             </div>
         {% else %}
             <a href="{% url 'issuer_verification' %}" class="btn btn-warning">
-                <i class="bi bi-check-circle"></i> Completar Proceso de Admisión
+                <i class="bi bi-check-circle"></i> {% trans "Complete Admission Process" %}
             </a>
         {% endif %}
-        
+
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 {% endif %}
@@ -91,18 +90,18 @@
   <div class="card-header bg-primary text-white">
     <div class="d-flex justify-content-between align-items-center">
       <h4 class="mb-0">
-        <i class="bi bi-person-badge"></i> Editar Perfil de Emisor
+        <i class="bi bi-person-badge"></i> {% trans "Edit Issuer Profile" %}
       </h4>
       <a href="{% url 'public_issuer_profile' profile.id %}" target="_blank" class="btn btn-light btn-sm">
-        <i class="bi bi-eye"></i> Ver Perfil Público
+        <i class="bi bi-eye"></i> {% trans "View Public Profile" %}
       </a>
     </div>
   </div>
-  
+
   <form method="post" enctype="multipart/form-data" id="profileForm">
     {% csrf_token %}
     <input type="hidden" name="profile_picture_cropped" id="profile_picture_cropped">
-    
+
     <div class="card-body">
       {% if messages %}
         {% for message in messages %}
@@ -112,105 +111,105 @@
           </div>
         {% endfor %}
       {% endif %}
-      
+
       <div class="row">
         <!-- Profile Picture -->
         <div class="col-md-3 text-center mb-4">
           <div class="mb-3">
             {% if profile.profile_picture %}
-              <img src="{{ profile.profile_picture.url }}" alt="{{ profile.name }}" 
+              <img src="{{ profile.profile_picture.url }}" alt="{{ profile.name }}"
                    id="profilePicturePreview"
-                   class="img-fluid rounded-circle shadow" 
+                   class="img-fluid rounded-circle shadow"
                    style="max-width: 200px;">
             {% else %}
-              <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mx-auto shadow" 
+              <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mx-auto shadow"
                    id="profilePicturePlaceholder"
                    style="width: 200px; height: 200px;">
                 <i class="bi bi-person-fill text-white" style="font-size: 5rem;"></i>
               </div>
-              <img src="" alt="" id="profilePicturePreview" 
-                   class="img-fluid rounded-circle shadow d-none" 
+              <img src="" alt="" id="profilePicturePreview"
+                   class="img-fluid rounded-circle shadow d-none"
                    style="max-width: 200px;">
             {% endif %}
           </div>
-          
+
           <div class="mb-2">
             <label for="profile_picture" class="btn btn-sm btn-outline-primary w-100">
-              <i class="bi bi-upload"></i> Cambiar Foto
+              <i class="bi bi-upload"></i> {% trans "Change Photo" %}
             </label>
             <input type="file" class="d-none" id="profile_picture" name="profile_picture" accept="image/*">
           </div>
-          
+
           <div class="crop-warning" style="display: none;" id="cropWarning">
             <small>
               <i class="bi bi-exclamation-triangle"></i>
-              <strong>¡Importante!</strong> Debes recortar la imagen seleccionada.
+              <strong>{% trans "Important!" %}</strong> {% trans "You must crop the selected image." %}
             </small>
           </div>
-          
+
           {% if profile.profile_picture %}
             <button type="button" class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="removePicture()">
-              <i class="bi bi-trash"></i> Eliminar Foto
+              <i class="bi bi-trash"></i> {% trans "Remove Photo" %}
             </button>
             <input type="hidden" name="remove_picture" id="remove_picture" value="false">
           {% endif %}
         </div>
-        
+
         <!-- Profile Form -->
         <div class="col-md-9">
           <div class="row">
             <div class="col-12 mb-3">
-              <label for="name" class="form-label">Nombre de la Organización o Persona *</label>
+              <label for="name" class="form-label">{% trans "Organization or Person Name *" %}</label>
               <input type="text" class="form-control" id="name" name="name" value="{{ profile.name }}" required>
-              <div class="form-text">Este nombre aparecerá en los certificados que emitas</div>
+              <div class="form-text">{% trans "This name will appear on the certificates you issue" %}</div>
             </div>
-            
+
             <div class="col-md-6 mb-3">
-              <label for="email" class="form-label">Email *</label>
+              <label for="email" class="form-label">{% trans "Email *" %}</label>
               <input type="email" class="form-control" id="email" name="email" value="{{ profile.email }}" disabled>
-              <div class="form-text">El email no puede ser modificado directamente</div>
+              <div class="form-text">{% trans "Email cannot be modified directly" %}</div>
             </div>
-            
+
             <div class="col-md-6 mb-3">
-              <label for="website" class="form-label">Sitio Web</label>
-              <input type="text" class="form-control" id="website" name="website" 
-                     value="{{ profile.website|default:'' }}" 
-                     placeholder="https://ejemplo.com">
+              <label for="website" class="form-label">{% trans "Website" %}</label>
+              <input type="text" class="form-control" id="website" name="website"
+                     value="{{ profile.website|default:'' }}"
+                     placeholder="https://example.com">
             </div>
-            
+
             <div class="col-md-6 mb-3">
-              <label for="linkedin_link" class="form-label">Perfil de LinkedIn</label>
-              <input type="text" class="form-control" id="linkedin_link" name="linkedin_link" 
-                     value="{{ profile.linkedin_link|default:'' }}" 
-                     placeholder="https://linkedin.com/in/tu-perfil">
+              <label for="linkedin_link" class="form-label">{% trans "LinkedIn profile" %}</label>
+              <input type="text" class="form-control" id="linkedin_link" name="linkedin_link"
+                     value="{{ profile.linkedin_link|default:'' }}"
+                     placeholder="https://linkedin.com/in/your-profile">
             </div>
           </div>
-          
+
           <div class="row">
             <div class="col-md-6 mb-3">
-              <label for="country_code" class="form-label">País *</label>
+              <label for="country_code" class="form-label">{% trans "Country *" %}</label>
               <select class="form-select select2-country" id="country_code" name="country_code" required>
-                <option value="">Selecciona un país</option>
+                <option value="">{% trans "Select a country" %}</option>
                 {% for country in all_countries %}
-                  <option value="{{ country.id }}" 
+                  <option value="{{ country.id }}"
                           {% if phone_relation and phone_relation.phone_number.country.id == country.id %}selected{% endif %}>
                     {{ country.name }} ({{ country.english_name }}) {{ country.phone_code }}
                   </option>
                 {% endfor %}
               </select>
             </div>
-            
+
             <div class="col-md-6 mb-3">
-              <label for="phone_number" class="form-label">Número de Teléfono *</label>
-              <input type="text" class="form-control" id="phone_number" name="phone_number" 
-                     value="{% if phone_relation %}{{ phone_relation.phone_number.phone_number }}{% endif %}" 
+              <label for="phone_number" class="form-label">{% trans "Phone Number *" %}</label>
+              <input type="text" class="form-control" id="phone_number" name="phone_number"
+                     value="{% if phone_relation %}{{ phone_relation.phone_number.phone_number }}{% endif %}"
                      placeholder="5512345678" required>
             </div>
-            
+
             <div class="col-12 mb-3">
-              <label for="languages" class="form-label">Idiomas *</label>
-              <select class="form-control select2-multi" name="languages" id="languages" 
-                      data-placeholder="Selecciona uno o más idiomas" multiple required>
+              <label for="languages" class="form-label">{% trans "Languages *" %}</label>
+              <select class="form-control select2-multi" name="languages" id="languages"
+                      data-placeholder="{% trans 'Select one or more languages' %}" multiple required>
                 {% for language in all_languages %}
                   <option value="{{ language.id }}"
                           {% if language in profile_languages %}selected{% endif %}>
@@ -218,52 +217,51 @@
                   </option>
                 {% endfor %}
               </select>
-              <div class="form-text">Selecciona todos los idiomas que hablas</div>
+              <div class="form-text">{% trans "Select all the languages you speak" %}</div>
             </div>
           </div>
         </div>
       </div>
     </div>
-    
+
     <div class="card-footer">
       <div class="d-flex justify-content-between">
         <a href="{% url 'issuer_dashboard' %}" class="btn btn-outline-secondary">
-          <i class="bi bi-arrow-left"></i> Cancelar
+          <i class="bi bi-arrow-left"></i> {% trans "Cancel" %}
         </a>
         <a href="{% url 'account_settings' %}" class="btn btn-outline-danger ms-2">
-        <i class="bi bi-gear"></i> Configuración de Cuenta
-      </a>
+          <i class="bi bi-gear"></i> {% trans "Account Settings" %}
+        </a>
         <button type="submit" class="btn btn-primary" id="submitBtn">
-          <i class="bi bi-save"></i> Guardar Cambios
+          <i class="bi bi-save"></i> {% trans "Save Changes" %}
         </button>
       </div>
     </div>
   </form>
 </div>
 
-<!-- Modal OBLIGATORIO para recortar imagen -->
+<!-- Mandatory modal to crop image -->
 <div class="modal fade" id="cropperModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="cropperModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="cropperModalLabel">
-          <i class="bi bi-crop"></i> Recortar imagen de perfil (OBLIGATORIO)
+          <i class="bi bi-crop"></i> {% trans "Crop profile image (REQUIRED)" %}
         </h5>
       </div>
       <div class="modal-body">
         <div class="alert alert-warning">
           <i class="bi bi-exclamation-triangle"></i>
-          <strong>Debes recortar la imagen antes de continuar.</strong> 
-          Ajusta el área de recorte para obtener una imagen cuadrada de 500x500px. 
-          La imagen se comprimirá automáticamente.
+          <strong>{% trans "You must crop the image before continuing." %}</strong>
+          {% trans "Adjust the crop area to get a square image of 500x500px. The image will be automatically compressed." %}
         </div>
         <div class="image-cropper-container">
-          <img id="cropperImage" src="" alt="Imagen a recortar">
+          <img id="cropperImage" src="" alt="{% trans 'Image to crop' %}">
         </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-primary btn-lg w-100" id="cropButton">
-          <i class="bi bi-check-circle"></i> Recortar y Comprimir Imagen
+          <i class="bi bi-check-circle"></i> {% trans "Crop and Compress Image" %}
         </button>
       </div>
     </div>
@@ -289,22 +287,22 @@ jQuery(document).ready(function() {
       return jQuery(this).data('placeholder');
     }
   });
-  
+
   jQuery('.select2-country').select2({
     width: '100%',
-    placeholder: 'Selecciona un país'
+    placeholder: 'Select a country'
   });
-  
-  // Image cropper - OBLIGATORIO
+
+  // Image cropper - REQUIRED
   jQuery('#profile_picture').on('change', function(e) {
     handleImageSelection(e);
   });
-  
+
   // Crop button handler
   jQuery('#cropButton').on('click', function() {
     applyCrop();
   });
-  
+
   // Clean up cropper when modal is hidden
   jQuery('#cropperModal').on('hidden.bs.modal', function() {
     if (cropper) {
@@ -312,63 +310,63 @@ jQuery(document).ready(function() {
       cropper = null;
     }
   });
-  
+
   // Form submit validation
   jQuery('#submitBtn').on('click', function(e) {
     e.preventDefault();
-    
-    // Verificar si seleccionó imagen pero NO recortó
+
+    // Check if image was selected but NOT cropped
     if (imageSelected && !jQuery('#profile_picture_cropped').val()) {
-      alert('⚠️ Has seleccionado una imagen pero NO la has recortado. Por favor recorta la imagen o cancela la selección.');
+      alert('⚠️ You have selected an image but have NOT cropped it. Please crop the image or cancel the selection.');
       return;
     }
-    
-    // Mostrar indicador de carga
+
+    // Show loading indicator
     const btn = jQuery(this);
     const originalHtml = btn.html();
     btn.prop('disabled', true);
-    btn.html('<span class="spinner-border spinner-border-sm me-2"></span>Guardando...');
-    
-    // Deshabilitar también el botón de cancelar
+    btn.html('<span class="spinner-border spinner-border-sm me-2"></span>Saving...');
+
+    // Disable cancel button as well
     jQuery('a[href*="issuer_dashboard"]').addClass('disabled');
-    
+
     jQuery('#profileForm').submit();
   });
 });
 
 function handleImageSelection(e) {
   const file = e.target.files[0];
-  
+
   if (!file) return;
-  
+
   if (!file.type.match('image.*')) {
-    alert('Por favor selecciona un archivo de imagen válido.');
+    alert('Please select a valid image file.');
     e.target.value = '';
     return;
   }
-  
+
   imageSelected = true;
-  
+
   const reader = new FileReader();
   reader.onload = function(event) {
     const imageUrl = event.target.result;
-    
+
     // Set image in cropper modal
     jQuery('#cropperImage').attr('src', imageUrl);
-    
-    // Show modal (NO SE PUEDE CERRAR hasta recortar)
+
+    // Show modal (CANNOT BE CLOSED until cropped)
     const modal = new bootstrap.Modal(document.getElementById('cropperModal'), {
       backdrop: 'static',
       keyboard: false
     });
     modal.show();
-    
+
     // Initialize cropper after modal is shown
     jQuery('#cropperModal').on('shown.bs.modal', function() {
       if (cropper) {
         cropper.destroy();
       }
-      
+
       cropper = new Cropper(document.getElementById('cropperImage'), {
         aspectRatio: 1,
         viewMode: 2,
@@ -379,59 +377,59 @@ function handleImageSelection(e) {
       });
     });
   };
-  
+
   reader.readAsDataURL(file);
 }
 
 function applyCrop() {
   if (!cropper) return;
-  
-  // Get cropped canvas - SIEMPRE 500x500px
+
+  // Get cropped canvas - ALWAYS 500x500px
   const canvas = cropper.getCroppedCanvas({
     width: 500,
     height: 500,
     imageSmoothingEnabled: true,
     imageSmoothingQuality: 'high',
   });
-  
-  // Convert to blob con compresión
+
+  // Convert to blob with compression
   canvas.toBlob(function(blob) {
     const reader = new FileReader();
     reader.onloadend = function() {
       const base64data = reader.result;
-      
+
       // Store cropped image
       jQuery('#profile_picture_cropped').val(base64data);
       jQuery('#profilePicturePreview').attr('src', base64data);
       jQuery('#profilePicturePreview').removeClass('d-none');
-      
+
       const placeholder = jQuery('#profilePicturePlaceholder');
       if (placeholder.length) {
         placeholder.addClass('d-none');
       }
-      
-      imageSelected = false; // Ya se recortó
-      
+
+      imageSelected = false; // Already cropped
+
       // Reset remove picture flag
       jQuery('#remove_picture').val('false');
-      
+
       // Hide modal
       bootstrap.Modal.getInstance(document.getElementById('cropperModal')).hide();
     };
     reader.readAsDataURL(blob);
-  }, 'image/jpeg', 0.75); // JPEG con 75% calidad para mayor velocidad
+  }, 'image/jpeg', 0.75); // JPEG at 75% quality for faster loading
 }
 
 function removePicture() {
-  if (confirm('¿Estás seguro de que deseas eliminar tu foto de perfil?')) {
+  if (confirm('Are you sure you want to remove your profile picture?')) {
     document.getElementById('remove_picture').value = 'true';
     document.getElementById('profilePicturePreview').src = '';
     document.getElementById('profilePicturePreview').classList.add('d-none');
-    
+
     // Clear cropped data
     jQuery('#profile_picture_cropped').val('');
     imageSelected = false;
-    
+
     // Show placeholder
     const placeholder = document.getElementById('profilePicturePlaceholder');
     if (placeholder) {
@@ -446,7 +444,7 @@ function removePicture() {
       newPlaceholder.innerHTML = '<i class="bi bi-person-fill text-white" style="font-size: 5rem;"></i>';
       document.getElementById('profilePicturePreview').parentNode.insertBefore(newPlaceholder, document.getElementById('profilePicturePreview'));
     }
-    
+
     // Clear file input
     document.getElementById('profile_picture').value = '';
   }

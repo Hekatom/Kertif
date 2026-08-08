@@ -1,9 +1,114 @@
 {% extends "base/recipient_base.html" %}
+{% load i18n %}
 {% block content %}
+
+<!-- Digitization CTA -->
+<div class="card mb-4 border-0" style="background:linear-gradient(135deg,#f0f4ff 0%,#e8f0fe 100%);border:1px solid #c7d2fe!important;">
+  <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-3 py-3">
+    <div>
+      <h6 class="fw-bold mb-1" style="color:#3b5bdb;">
+        <i class="bi bi-file-earmark-arrow-up me-2"></i>{% trans "Do you have physical certificates?" %}
+      </h6>
+      <p class="mb-0 text-muted small">
+        {% trans "Digitize them and keep them all in one place — from $40 MXN per certificate." %}
+      </p>
+    </div>
+    <div class="d-flex gap-2 flex-shrink-0">
+      <a href="{% url 'digitization_upload_type' 'individual' %}" class="btn btn-sm btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>{% trans "Digitize 1" %}
+      </a>
+      <a href="{% url 'digitization_upload_type' 'bundle' %}" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-files me-1"></i>{% trans "Bundle of 10" %}
+      </a>
+      <a href="{% url 'digitization_list' %}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-collection me-1"></i>{% trans "My digitizations" %}
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Certificates pending linking -->
+{% if pending_certificates %}
+<div class="card card-warning card-outline mb-4">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="bi bi-bell-fill text-warning me-2"></i>
+            {% trans "Certificates issued to your email address not yet linked" %}
+            <span class="badge bg-warning text-dark ms-2">{{ pending_certificates|length }}</span>
+        </h3>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-bordered mb-0">
+            <thead>
+                <tr>
+                    <th style="width:20px;" class="text-center">{% trans "Action" %}</th>
+                    <th style="width:20px;">{% trans "ID" %}</th>
+                    <th>{% trans "Issuer" %}</th>
+                    <th>{% trans "Course" %}</th>
+                    <th style="width:100px;">{% trans "Issue date" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cert in pending_certificates %}
+                <tr class="align-middle">
+                    <td class="text-center">
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-warning text-dark dropdown-toggle"
+                                    data-bs-toggle="dropdown">
+                                <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'public_certificate_detail' cert.id %}">
+                                        <i class="bi bi-eye"></i> {% trans "View" %}
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" action="{% url 'recipient_accept_certificate' cert.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-success">
+                                            <i class="bi bi-link-45deg"></i> {% trans "Link to my account" %}
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                    <td><span class="badge bg-secondary">#{{ cert.id }}</span></td>
+                    <td>
+                        {% if cert.course and cert.course.issuer_profile %}
+                            <strong>{{ cert.course.issuer_profile.name }}</strong>
+                        {% else %}
+                            <span class="text-muted">{% trans "Unknown issuer" %}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ cert.course_name }}</strong>
+                        {% if cert.course and cert.course.duration_units %}
+                            <br><small class="text-muted">{{ cert.course.duration }} {{ cert.course.duration_units.unit_abbreviation }}</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if cert.issue_date %}{{ cert.issue_date|date:"d/m/Y" }}
+                        {% else %}<span class="text-muted">—</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer text-muted small">
+        <i class="bi bi-info-circle me-1"></i>
+        {% blocktrans with email=request.user.email %}These certificates were issued to your email <strong>{{ email }}</strong> but you have not yet linked them to your account. Clicking "Link" will make them available in your profile.{% endblocktrans %}
+    </div>
+</div>
+{% endif %}
+
 <div class="card mb-4">
     <div class="card-header">
         <div class="row">
-            <!-- Buscador -->
+            <!-- Search -->
             <div class="col-12 col-md-6 py-1">
                 <form method="get" action="">
                     <div class="input-group">
@@ -12,9 +117,9 @@
                             class="form-control"
                             name="search"
                             value="{{ search_query|default:'' }}"
-                            placeholder="Buscar por ID, emisor, curso..."
+                            placeholder="{% trans 'Search by ID, issuer, course...' %}"
                         />
-                        <span class="input-group-text justify-content-center" 
+                        <span class="input-group-text justify-content-center"
                               id="search-addon"
                               style="min-width: 45px; cursor:pointer;"
                               onclick="this.closest('form').submit()">
@@ -23,30 +128,30 @@
                     </div>
                 </form>
             </div>
-            <!-- Botón compartir -->
+            <!-- Share button -->
             <div class="col-12 col-md-6 py-1 text-md-end">
                 <button class="btn btn-outline-primary" type="button">
-                    Compartir todos mis certificados <i class="bi bi-share"></i>
+                    {% trans "Share all my certificates" %} <i class="bi bi-share"></i>
                 </button>
             </div>
         </div>
     </div>
-    <!-- Tabla -->
+    <!-- Table -->
     <div class="card-body p-0">
         {% if certificates %}
         <table class="table table-bordered" role="table">
             <thead>
                 <tr>
-                    <th style="width: 20px" class="text-center">Acciones</th>
-                    <th style="width: 20px">ID</th>
-                    <th>Emisor</th>
-                    <th>Curso</th>
+                    <th style="width: 20px" class="text-center">{% trans "Actions" %}</th>
+                    <th style="width: 20px">{% trans "ID" %}</th>
+                    <th>{% trans "Issuer" %}</th>
+                    <th>{% trans "Course" %}</th>
                 </tr>
             </thead>
             <tbody>
                 {% for cert in certificates %}
                 <tr class="align-middle">
-                    <!-- Acciones -->
+                    <!-- Actions -->
                     <td class="text-center">
                         <div class="btn-group">
                             <button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown">
@@ -55,22 +160,22 @@
                             <ul class="dropdown-menu">
                                 <li>
                                     <a class="dropdown-item" href="{% url 'recipient_certificate_detail' cert.id %}">
-                                        <i class="bi bi-eye"></i> Ver
+                                        <i class="bi bi-eye"></i> {% trans "View" %}
                                     </a>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item" href="#" 
+                                    <a class="dropdown-item" href="#"
                                     onclick="copyPublicLink('{% url 'public_certificate_detail' cert.id %}'); return false;">
-                                        <i class="bi bi-share"></i> Compartir
+                                        <i class="bi bi-share"></i> {% trans "Share" %}
                                     </a>
                                 </li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
-                                    <a class="dropdown-item text-danger" 
+                                    <a class="dropdown-item text-danger"
                                        href="#"
                                        data-bs-toggle="modal"
                                        data-bs-target="#unlinkModal{{ cert.id }}">
-                                        <i class="bi bi-link-45deg"></i> Desvincular
+                                        <i class="bi bi-link-45deg"></i> {% trans "Unlink" %}
                                     </a>
                                 </li>
                             </ul>
@@ -80,7 +185,7 @@
                     <td>
                         <span class="badge bg-secondary">#{{ cert.id }}</span>
                     </td>
-                    <!-- Emisor -->
+                    <!-- Issuer -->
                     <td>
                         {% if cert.course and cert.course.issuer_profile %}
                             <strong>{{ cert.course.issuer_profile.name }}</strong>
@@ -88,12 +193,12 @@
                                 {{ cert.course.issuer_profile.last_name }}
                             {% endif %}
                         {% else %}
-                            <span class="text-muted">Emisor desconocido</span>
+                            <span class="text-muted">{% trans "Unknown issuer" %}</span>
                         {% endif %}
                     </td>
-                    <!-- Curso -->
+                    <!-- Course -->
                     <td>
-                        <strong>{{ cert.course_name }}</strong>
+                        <strong>{{ cert.course_name }}</strong>{% include 'certificates/_open_badge_mini.html' with certificate=cert %}
                         {% if cert.course %}
                             <br>
                             <small class="text-muted">
@@ -102,8 +207,8 @@
                         {% endif %}
                     </td>
                 </tr>
-                
-                <!-- Modal de desvinculación -->
+
+                <!-- Unlink modal -->
                 <div class="modal fade" id="unlinkModal{{ cert.id }}" tabindex="-1"
                      aria-labelledby="unlinkModalLabel{{ cert.id }}" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered">
@@ -111,7 +216,7 @@
                             <div class="modal-header bg-danger text-white">
                                 <h5 class="modal-title" id="unlinkModalLabel{{ cert.id }}">
                                     <i class="bi bi-exclamation-triangle-fill"></i>
-                                    Confirmar Desvinculación
+                                    {% trans "Confirm Unlink" %}
                                 </h5>
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                             </div>
@@ -120,39 +225,39 @@
                                 <div class="modal-body">
                                     <div class="alert alert-warning">
                                         <i class="bi bi-exclamation-circle"></i>
-                                        <strong>Advertencia:</strong><br>
-                                        Si desvinculas este certificado:
+                                        <strong>{% trans "Warning:" %}</strong><br>
+                                        {% trans "If you unlink this certificate:" %}
                                         <ul class="mt-2 mb-0">
-                                            <li>Dejará de aparecer en tu tablero.</li>
-                                            <li>No se mostrará cuando compartas tu perfil públicamente.</li>
+                                            <li>{% trans "It will no longer appear in your dashboard." %}</li>
+                                            <li>{% trans "It will not be shown when you share your public profile." %}</li>
                                         </ul>
                                     </div>
                                     <p>
-                                        <strong>Certificado:</strong> #{{ cert.id }}<br>
-                                        <strong>Curso:</strong> {{ cert.course_name }}
+                                        <strong>{% trans "Certificate:" %}</strong> #{{ cert.id }}<br>
+                                        <strong>{% trans "Course:" %}</strong> {{ cert.course_name }}
                                     </p>
                                     <div class="alert alert-info">
-                                        Para volver a vincularlo, deberás contactar a 
-                                        <strong>Servicio al Cliente de Kertif</strong>.
+                                        {% trans "To re-link it, you must contact" %}
+                                        <strong>{% trans "Kertif Customer Service" %}</strong>.
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label">
-                                            Razón de la desvinculación <span class="text-danger">*</span>
+                                            {% trans "Reason for unlinking" %} <span class="text-danger">*</span>
                                         </label>
                                         <textarea name="unlink_reason" class="form-control" rows="3"
-                                                  placeholder="Explica por qué deseas desvincular este certificado..."
+                                                  placeholder="{% trans 'Explain why you want to unlink this certificate...' %}"
                                                   required></textarea>
                                         <div class="form-text">
-                                            Esta razón quedará registrada en el sistema.
+                                            {% trans "This reason will be recorded in the system." %}
                                         </div>
                                     </div>
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                        <i class="bi bi-x-circle"></i> Cancelar
+                                        <i class="bi bi-x-circle"></i> {% trans "Cancel" %}
                                     </button>
                                     <button type="submit" class="btn btn-danger">
-                                        <i class="bi bi-link-45deg"></i> Confirmar Desvinculación
+                                        <i class="bi bi-link-45deg"></i> {% trans "Confirm Unlink" %}
                                     </button>
                                 </div>
                             </form>
@@ -160,7 +265,7 @@
                     </div>
                 </div>
                 <!-- End Modal -->
-                
+
                 {% endfor %}
             </tbody>
         </table>
@@ -169,9 +274,9 @@
             <i class="bi bi-inbox" style="font-size:3rem;"></i>
             <p class="mt-3 mb-0">
                 {% if search_query %}
-                    No se encontraron certificados que coincidan con tu búsqueda.
+                    {% trans "No certificates found matching your search." %}
                 {% else %}
-                    Todavía no tienes certificados recibidos.
+                    {% trans "You do not have any received certificates yet." %}
                 {% endif %}
             </p>
         </div>
@@ -185,11 +290,10 @@
 function copyPublicLink(path) {
     const fullUrl = window.location.origin + path;
     navigator.clipboard.writeText(fullUrl).then(() => {
-        alert('¡Link público copiado al portapapeles!\n\n' + fullUrl);
+        alert('{% trans "Public link copied to clipboard!" %}\n\n' + fullUrl);
     }).catch(err => {
-        prompt('Copia este link:', fullUrl);
+        prompt('{% trans "Copy this link:" %}', fullUrl);
     });
 }
 </script>
 {% endblock extra_js %}
-

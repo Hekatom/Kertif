@@ -1,52 +1,60 @@
 {% extends "base/issuer_base.html" %}
+{% load i18n %}
 {% block content %}
 <div class="alert alert-info">
     <i class="bi bi-info-circle"></i>
-    <strong>Costo por certificado:</strong> ${{ CERTIFICATE_EMISSION_FEE }} MXN
+    <strong>{% trans "Cost per certificate:" %}</strong> ${{ CERTIFICATE_EMISSION_FEE }} MXN
     <br>
-    El certificado será agregado automáticamente a tu carrito después de crearlo.
+    {% trans "The certificate will be automatically added to your cart after creating it." %}
 </div>
 
-<!-- NUEVO: Alert de aviso sobre emisión -->
+<!-- Alert about issuance and payment -->
 <div class="alert alert-warning">
-    <i class="bi bi-exclamation-triangle"></i>
-    <strong>Importante:</strong> El certificado NO será emitido hasta que completes el pago en el carrito.
-    El estado del certificado será "Pending Payment" hasta que se procese el pago.
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    <strong>{% trans "Important:" %}</strong> {% trans "The certificate will NOT be issued until you complete payment in the cart." %}
+    {% trans "The certificate status will be \"Pending Payment\" until payment is processed." %}
+</div>
+
+<!-- Age restriction -->
+<div class="alert alert-secondary">
+    <i class="bi bi-person-x-fill me-1"></i>
+    <strong>{% trans "Age restriction:" %}</strong> {% trans "Kertif does not allow issuing certificates to persons under 13 years of age." %}
+    {% trans "By entering the recipient's email you confirm that the recipient is 13 years of age or older." %}
 </div>
 
 <!-- begin::Certificate Creation Form -->
 <div class="card card-primary card-outline mb-4">
   <!--begin::Header-->
   <div class="card-header">
-    <div class="card-title">Emitir Nuevo Certificado</div>
+    <div class="card-title">{% trans "Issue New Certificate" %}</div>
     <div class="card-tools">
-      <span class="badge bg-info">Los campos con * son requeridos</span>
+      <span class="badge bg-info">{% trans "Fields marked with * are required" %}</span>
     </div>
   </div>
   <!--end::Header-->
-  
+
   <!--begin::Form-->
   <form method="post" enctype="multipart/form-data" id="certificateForm">
     {% csrf_token %}
-    
+
     <!--begin::Body-->
     <div class="card-body">
       <div class="row g-3">
-        
+
         <!--begin::Col - Course Selection-->
         <div class="col-12">
-          <label for="course" class="form-label">Curso *</label>
-          <select 
-            class="form-select select2-course" 
-            id="course" 
-            name="course" 
+          <label for="course" class="form-label">{% trans "Course" %} *</label>
+          <select
+            class="form-select select2-course"
+            id="course"
+            name="course"
             required
             {% if selected_course %}disabled{% endif %}
             onchange="loadCourseData()">
-            <option value="">Selecciona un curso</option>
+            <option value="">{% trans "Select a course" %}</option>
             {% for course in user_courses %}
-              <option 
-                value="{{ course.id }}" 
+              <option
+                value="{{ course.id }}"
                 data-description="{{ course.description|default:'' }}"
                 {% if selected_course and selected_course.id == course.id %}selected{% endif %}>
                 {{ course.name }} - {{ course.duration }} {{ course.duration_units.unit_abbreviation }}
@@ -57,95 +65,95 @@
             <input type="hidden" name="course" value="{{ selected_course.id }}">
           {% endif %}
           <div class="form-text">
-            Selecciona el curso para el cual se emitirá este certificado.
+            {% trans "Select the course for which this certificate will be issued." %}
           </div>
         </div>
         <!--end::Col - Course Selection-->
-        
+
         <hr class="my-4">
-        
+
         <!--begin::Section Title-->
         <div class="col-12">
           <h5 class="text-primary mb-3">
-            <i class="bi bi-person-badge"></i> Información del Destinatario
+            <i class="bi bi-person-badge"></i> {% trans "Recipient Information" %}
           </h5>
         </div>
         <!--end::Section Title-->
-        
+
         <!--begin::Col - Recipient Email-->
         <div class="col-12">
-          <label for="recipient_email" class="form-label">Correo Electrónico del Destinatario *</label>
+          <label for="recipient_email" class="form-label">{% trans "Recipient Email Address" %} *</label>
           <div class="input-group">
             <input
               type="email"
               class="form-control"
               id="recipient_email"
               name="recipient_email"
-              placeholder="ejemplo@correo.com"
+              placeholder="{% trans 'example@email.com' %}"
               required
             />
-            <button 
-              class="btn btn-outline-primary" 
-              type="button" 
+            <button
+              class="btn btn-outline-primary"
+              type="button"
               id="searchEmailBtn"
               onclick="checkRecipientEmail()">
               <span id="searchBtnText">
-                <i class="bi bi-search"></i> Buscar Correo
+                <i class="bi bi-search"></i> {% trans "Search Email" %}
               </span>
               <span id="searchBtnLoading" style="display: none;">
-                <i class="bi bi-hourglass-split"></i> Buscando...
+                <i class="bi bi-hourglass-split"></i> {% trans "Searching..." %}
               </span>
             </button>
           </div>
           <div class="form-text">
-            Ingresa el correo del destinatario y haz clic en "Buscar Correo" para verificar si existe en el sistema.
+            {% trans "Enter the recipient's email and click \"Search Email\" to verify if it exists in the system." %}
           </div>
           <div id="emailStatus" class="mt-2"></div>
         </div>
         <!--end::Col - Recipient Email-->
-        
+
         <!--begin::Recipient Details Section (Hidden by default)-->
         <div id="recipientDetailsSection" style="display: none;">
-          
+
           <!--begin::Col - First Name-->
           <div class="col-md-6">
-              <label for="recipient_first_name" class="form-label">Nombre(s) *</label>
+              <label for="recipient_first_name" class="form-label">{% trans "First Name(s)" %} *</label>
               <input
                   type="text"
                   class="form-control"
                   id="recipient_first_name"
                   name="recipient_first_name"
-                  placeholder="Juan Carlos"
+                  placeholder="{% trans 'John Charles' %}"
                   required
               />
               <div class="form-text">
-                  <span id="first_name_help">OBLIGATORIO: Nombre del destinatario.</span>
+                  <span id="first_name_help">{% trans "REQUIRED: Recipient's first name." %}</span>
               </div>
           </div>
           <!--end::Col - First Name-->
-          
+
           <!--begin::Col - Last Name-->
           <div class="col-md-6">
-              <label for="recipient_last_name" class="form-label">Apellido(s) *</label>
+              <label for="recipient_last_name" class="form-label">{% trans "Last Name(s)" %} *</label>
               <input
                   type="text"
                   class="form-control"
                   id="recipient_last_name"
                   name="recipient_last_name"
-                  placeholder="García López"
+                  placeholder="{% trans 'Garcia Lopez' %}"
                   required
               />
               <div class="form-text">
-                  <span id="last_name_help">OBLIGATORIO: Apellidos del destinatario.</span>
+                  <span id="last_name_help">{% trans "REQUIRED: Recipient's last name(s)." %}</span>
               </div>
           </div>
           <!--end::Col - Last Name-->
-          
+
           <!--begin::Col - Country Code-->
           <div class="col-md-6">
-              <label for="country_code" class="form-label">País *</label>
+              <label for="country_code" class="form-label">{% trans "Country" %} *</label>
               <select class="form-select select2-country" id="country_code" name="country_code" required>
-                  <option value="">Selecciona un país</option>
+                  <option value="">{% trans "Select a country" %}</option>
                   {% for country in all_countries %}
                       <option value="{{ country.id }}">
                           {{ country.name }} ({{ country.english_name }}) {{ country.phone_code }}
@@ -153,64 +161,64 @@
                   {% endfor %}
               </select>
               <div class="form-text">
-                  <span id="country_help">OBLIGATORIO: Selecciona el país para el número de teléfono.</span>
+                  <span id="country_help">{% trans "REQUIRED: Select the country for the phone number." %}</span>
               </div>
           </div>
           <!--end::Col - Country Code-->
-          
+
           <!--begin::Col - Phone Number-->
           <div class="col-md-6">
-              <label for="phone_number" class="form-label">Número de Teléfono *</label>
-              <input 
-                  type="text" 
-                  class="form-control" 
-                  id="phone_number" 
-                  name="phone_number" 
+              <label for="phone_number" class="form-label">{% trans "Phone Number" %} *</label>
+              <input
+                  type="text"
+                  class="form-control"
+                  id="phone_number"
+                  name="phone_number"
                   placeholder="5512345678"
                   required
               />
               <div class="form-text">
-                  <span id="phone_help">OBLIGATORIO: Número de teléfono del destinatario.</span>
+                  <span id="phone_help">{% trans "REQUIRED: Recipient's phone number." %}</span>
               </div>
           </div>
           <!--end::Col - Phone Number-->
-          
+
           <!--begin::Col - Government ID-->
           <div class="col-12">
-            <label for="recipient_government_id" class="form-label">Identificación Oficial</label>
+            <label for="recipient_government_id" class="form-label">{% trans "Official ID" %}</label>
             <input
               type="text"
               class="form-control"
               id="recipient_government_id"
               name="recipient_government_id"
-              placeholder="RFC, CURP, INE, etc."
+              placeholder="{% trans 'RFC, CURP, ID, etc.' %}"
             />
             <div class="form-text">
-              OPCIONAL: Número de identificación oficial del destinatario.
+              {% trans "OPTIONAL: Recipient's official ID number." %}
             </div>
           </div>
           <!--end::Col - Government ID-->
-          
+
           <!--begin::Col - Add Custom Picture Checkbox-->
           <div class="col-12">
             <div class="form-check">
-              <input 
-                class="form-check-input" 
-                type="checkbox" 
-                id="add_custom_picture" 
+              <input
+                class="form-check-input"
+                type="checkbox"
+                id="add_custom_picture"
                 name="add_custom_picture"
                 onchange="toggleCustomPicture()"
               >
               <label class="form-check-label" for="add_custom_picture">
-                Agregar imagen personalizada del receptor
+                {% trans "Add custom recipient image" %}
               </label>
             </div>
           </div>
           <!--end::Col - Add Custom Picture Checkbox-->
-          
+
           <!--begin::Col - Override Picture (Hidden by default)-->
           <div class="col-12" id="customPictureWrapper" style="display: none;">
-            <label for="override_recipient_picture" class="form-label">Fotografía del Destinatario</label>
+            <label for="override_recipient_picture" class="form-label">{% trans "Recipient Photo" %}</label>
             <div class="input-group mb-3">
               <input
                 type="file"
@@ -219,30 +227,30 @@
                 name="override_recipient_picture"
                 accept="image/png, image/webp, image/jpeg, image/jpg"
               />
-              <label class="input-group-text" for="override_recipient_picture">Imagen</label>
+              <label class="input-group-text" for="override_recipient_picture">{% trans "Image" %}</label>
             </div>
             <div class="form-text">
-              Sube una foto específica para este certificado (sobrescribe la foto del perfil).
+              {% trans "Upload a specific photo for this certificate (overrides profile photo)." %}
             </div>
           </div>
           <!--end::Col - Override Picture-->
-          
+
         </div>
         <!--end::Recipient Details Section-->
-        
+
         <hr class="my-4">
-        
+
         <!--begin::Section Title-->
         <div class="col-12">
           <h5 class="text-primary mb-3">
-            <i class="bi bi-calendar-event"></i> Fechas y Validez
+            <i class="bi bi-calendar-event"></i> {% trans "Dates and Validity" %}
           </h5>
         </div>
         <!--end::Section Title-->
-        
+
         <!--begin::Col - Issue Date-->
         <div class="col-md-6">
-          <label for="issue_date" class="form-label">Fecha de Emisión</label>
+          <label for="issue_date" class="form-label">{% trans "Issue Date" %}</label>
           <input
             type="date"
             class="form-control"
@@ -250,14 +258,14 @@
             name="issue_date"
           />
           <div class="form-text">
-            OPCIONAL: Fecha en que se emite el certificado.
+            {% trans "OPTIONAL: Date the certificate is issued." %}
           </div>
         </div>
         <!--end::Col - Issue Date-->
-        
+
         <!--begin::Col - Expiration Date-->
         <div class="col-md-6">
-          <label for="expiration_date" class="form-label">Fecha de Expiración</label>
+          <label for="expiration_date" class="form-label">{% trans "Expiration Date" %}</label>
           <input
             type="date"
             class="form-control"
@@ -265,31 +273,31 @@
             name="expiration_date"
           />
           <div class="form-text">
-            OPCIONAL: Fecha en que expira el certificado (si aplica).
+            {% trans "OPTIONAL: Date the certificate expires (if applicable)." %}
           </div>
         </div>
         <!--end::Col - Expiration Date-->
-        
+
         <!--begin::Col - Renewal Required Checkbox-->
         <div class="col-12">
           <div class="form-check">
-            <input 
-              class="form-check-input" 
-              type="checkbox" 
-              id="renewal_required" 
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="renewal_required"
               name="renewal_required"
               onchange="toggleRenewalDate()"
             >
             <label class="form-check-label" for="renewal_required">
-              Requiere renovación
+              {% trans "Requires renewal" %}
             </label>
           </div>
         </div>
         <!--end::Col - Renewal Required Checkbox-->
-        
+
         <!--begin::Col - Renewal Date-->
         <div class="col-md-6" id="renewal_date_wrapper" style="display: none;">
-          <label for="renewal_date" class="form-label">Fecha de Renovación</label>
+          <label for="renewal_date" class="form-label">{% trans "Renewal Date" %}</label>
           <input
             type="date"
             class="form-control"
@@ -297,151 +305,149 @@
             name="renewal_date"
           />
           <div class="form-text">
-            Fecha en que el certificado debe ser renovado.
+            {% trans "Date the certificate must be renewed." %}
           </div>
         </div>
         <!--end::Col - Renewal Date-->
-        
-        <!-- ELIMINADO: Campo de Status ya no se muestra -->
-        
+
         <hr class="my-4">
-        
+
         <!--begin::Section Title-->
         <div class="col-12">
           <h5 class="text-primary mb-3">
-            <i class="bi bi-card-text"></i> Descripción y Notas
+            <i class="bi bi-card-text"></i> {% trans "Description and Notes" %}
           </h5>
         </div>
         <!--end::Section Title-->
-        
+
         <!--begin::Col - Inherit Description Checkbox-->
         <div class="col-12">
           <div class="form-check">
-            <input 
-              class="form-check-input" 
-              type="checkbox" 
-              id="inherit_description" 
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="inherit_description"
               name="inherit_description"
               checked
               onchange="toggleDescriptionField()"
             >
             <label class="form-check-label" for="inherit_description">
-              Heredar descripción del curso
+              {% trans "Inherit description from course" %}
             </label>
           </div>
         </div>
         <!--end::Col - Inherit Description Checkbox-->
-        
+
         <!--begin::Col - Description-->
         <div class="col-12">
-          <label for="description" class="form-label">Descripción</label>
+          <label for="description" class="form-label">{% trans "Description" %}</label>
           <textarea
             class="form-control"
             id="description"
             name="description"
             rows="4"
-            placeholder="Descripción del certificado..."
+            placeholder="{% trans 'Certificate description...' %}"
             disabled
           ></textarea>
           <div class="form-text">
-            Descripción general del certificado. Se hereda del curso por defecto.
+            {% trans "General description of the certificate. Inherited from the course by default." %}
           </div>
         </div>
         <!--end::Col - Description-->
-        
+
         <!--begin::Col - Individual Notes-->
         <div class="col-12">
-          <label for="individual_certificate_notes" class="form-label">Notas Individuales</label>
+          <label for="individual_certificate_notes" class="form-label">{% trans "Individual Notes" %}</label>
           <textarea
             class="form-control"
             id="individual_certificate_notes"
             name="individual_certificate_notes"
             rows="3"
-            placeholder="Notas específicas para este certificado..."
+            placeholder="{% trans 'Specific notes for this certificate...' %}"
           ></textarea>
           <div class="form-text">
-            OPCIONAL: Notas adicionales específicas para este certificado individual.
+            {% trans "OPTIONAL: Additional notes specific to this individual certificate." %}
           </div>
         </div>
         <!--end::Col - Individual Notes-->
-        
+
         <hr class="my-4">
-        
+
         <!--begin::Section Title-->
         <div class="col-12">
           <h5 class="text-primary mb-3">
-            <i class="bi bi-paperclip"></i> Diploma del Certificado
+            <i class="bi bi-paperclip"></i> {% trans "Certificate Diploma" %}
           </h5>
         </div>
         <!--end::Section Title-->
-        
+
         <!--begin::Diploma File Upload-->
         <div class="col-12">
-          <label for="diploma_file" class="form-label">Archivo del Diploma (Opcional)</label>
-          <input 
-            type="file" 
-            name="diploma_file" 
+          <label for="diploma_file" class="form-label">{% trans "Diploma File (Optional)" %}</label>
+          <input
+            type="file"
+            name="diploma_file"
             id="diploma_file"
             class="form-control"
             accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.html"
             onchange="previewDiplomaFile(this)"
           />
           <div class="form-text">
-            Formatos permitidos: Imágenes (JPG, PNG), PDF, DOC, DOCX, HTML. Máximo 4 MB.
+            {% trans "Allowed formats: Images (JPG, PNG), PDF, DOC, DOCX, HTML. Maximum 4 MB." %}
           </div>
         </div>
         <!--end::Diploma File Upload-->
-        
+
         <!--begin::Diploma Preview-->
         <div class="col-12" id="diplomaPreviewContainer" style="display: none;">
           <div class="card">
             <div class="card-header bg-light">
-              <h6 class="mb-0"><i class="bi bi-eye"></i> Vista Previa del Diploma</h6>
+              <h6 class="mb-0"><i class="bi bi-eye"></i> {% trans "Diploma Preview" %}</h6>
             </div>
             <div class="card-body">
-              <!-- Preview para imágenes -->
+              <!-- Preview for images -->
               <div id="diplomaImagePreview" class="text-center" style="display: none;">
-                <img id="diplomaImage" src="" alt="Vista previa" 
+                <img id="diplomaImage" src="" alt="{% trans 'Preview' %}"
                      class="img-fluid rounded border" style="max-height: 350px;">
               </div>
-              
-              <!-- Preview para PDF -->
+
+              <!-- Preview for PDF -->
               <div id="diplomaPDFPreview" style="display: none;">
                 <embed id="diplomaPDF" src="" type="application/pdf"
                        class="w-100 rounded border" style="height: 400px;" />
               </div>
-              
-              <!-- Preview para HTML -->
+
+              <!-- Preview for HTML -->
               <div id="diplomaHTMLPreview" style="display: none;">
-                <iframe id="diplomaHTML" src="" 
+                <iframe id="diplomaHTML" src=""
                         class="w-100 rounded border" style="height: 400px;"></iframe>
               </div>
-              
-              <!-- Mensaje para otros archivos -->
+
+              <!-- Message for other files -->
               <div id="diplomaOtherPreview" class="text-center" style="display: none;">
                 <i class="bi bi-file-earmark-text" style="font-size: 4rem; color: #6c757d;"></i>
                 <p class="mt-3 mb-0">
                   <strong id="diplomaFileName"></strong>
                   <br>
-                  <small class="text-muted">Archivo cargado correctamente</small>
+                  <small class="text-muted">{% trans "File loaded successfully" %}</small>
                 </p>
               </div>
             </div>
           </div>
         </div>
         <!--end::Diploma Preview-->
-        
+
       </div>
     </div>
     <!--end::Body-->
-    
+
     <!--begin::Footer-->
     <div class="card-footer">
       <button type="submit" class="btn btn-primary">
-        <i class="bi bi-cart-plus"></i> Agregar al Carrito
+        <i class="bi bi-cart-plus"></i> {% trans "Add to Cart" %}
       </button>
       <a href="{% url 'issuer_certificate_list' %}" class="btn btn-secondary">
-        <i class="bi bi-x-circle"></i> Cancelar
+        <i class="bi bi-x-circle"></i> {% trans "Cancel" %}
       </a>
     </div>
     <!--end::Footer-->
@@ -458,18 +464,18 @@ jQuery(document).ready(function() {
     jQuery('.select2-course').select2({
         allowClear: true,
         width: '100%',
-        placeholder: 'Selecciona un curso'
+        placeholder: '{% trans "Select a course" %}'
     });
-    
+
     jQuery('.select2-country').select2({
         allowClear: true,
         width: '100%',
-        placeholder: 'Selecciona un país'
+        placeholder: '{% trans "Select a country" %}'
     });
-    
+
     // Load course data on page load if course is pre-selected
     loadCourseData();
-    
+
     // Allow search on Enter key
     document.getElementById('recipient_email').addEventListener('keypress', function(e) {
         if (e.key === 'Enter') {
@@ -484,10 +490,10 @@ function loadCourseData() {
     const courseSelect = document.getElementById('course');
     const selectedOption = courseSelect.options[courseSelect.selectedIndex];
     const courseDescription = selectedOption.getAttribute('data-description') || '';
-    
+
     const descriptionField = document.getElementById('description');
     const inheritCheckbox = document.getElementById('inherit_description');
-    
+
     if (inheritCheckbox.checked && courseDescription) {
         descriptionField.value = courseDescription;
     }
@@ -497,7 +503,7 @@ function loadCourseData() {
 function toggleDescriptionField() {
     const inheritCheckbox = document.getElementById('inherit_description');
     const descriptionField = document.getElementById('description');
-    
+
     if (inheritCheckbox.checked) {
         descriptionField.disabled = true;
         loadCourseData();
@@ -510,7 +516,7 @@ function toggleDescriptionField() {
 function toggleRenewalDate() {
     const isChecked = document.getElementById('renewal_required').checked;
     const renewalWrapper = document.getElementById('renewal_date_wrapper');
-    
+
     if (renewalWrapper) {
         renewalWrapper.style.display = isChecked ? 'block' : 'none';
     }
@@ -520,7 +526,7 @@ function toggleRenewalDate() {
 function toggleCustomPicture() {
     const isChecked = document.getElementById('add_custom_picture').checked;
     const pictureWrapper = document.getElementById('customPictureWrapper');
-    
+
     if (pictureWrapper) {
         pictureWrapper.style.display = isChecked ? 'block' : 'none';
     }
@@ -534,25 +540,25 @@ function checkRecipientEmail() {
     const searchBtnText = document.getElementById('searchBtnText');
     const searchBtnLoading = document.getElementById('searchBtnLoading');
     const detailsSection = document.getElementById('recipientDetailsSection');
-    
+
     if (!email) {
-        statusDiv.innerHTML = '<small class="text-danger"><i class="bi bi-exclamation-circle"></i> Por favor ingresa un correo electrónico</small>';
+        statusDiv.innerHTML = '<small class="text-danger"><i class="bi bi-exclamation-circle"></i> {% trans "Please enter an email address" %}</small>';
         detailsSection.style.display = 'none';
         return;
     }
-    
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-        statusDiv.innerHTML = '<small class="text-danger"><i class="bi bi-exclamation-circle"></i> Formato de email inválido</small>';
+        statusDiv.innerHTML = '<small class="text-danger"><i class="bi bi-exclamation-circle"></i> {% trans "Invalid email format" %}</small>';
         detailsSection.style.display = 'none';
         return;
     }
-    
+
     searchBtn.disabled = true;
     searchBtnText.style.display = 'none';
     searchBtnLoading.style.display = 'inline-block';
-    statusDiv.innerHTML = '<small class="text-info"><i class="bi bi-hourglass-split"></i> Verificando email...</small>';
-    
+    statusDiv.innerHTML = '<small class="text-info"><i class="bi bi-hourglass-split"></i> {% trans "Verifying email..." %}</small>';
+
     fetch(`/certificates/check_recipient_email/?email=${encodeURIComponent(email)}`)
         .then(response => {
             if (!response.ok) {
@@ -564,31 +570,31 @@ function checkRecipientEmail() {
             searchBtn.disabled = false;
             searchBtnText.style.display = 'inline-block';
             searchBtnLoading.style.display = 'none';
-            
+
             detailsSection.style.display = 'block';
-            
+
             if (data.exists) {
-                statusDiv.innerHTML = '<small class="text-success"><i class="bi bi-check-circle-fill"></i> Destinatario encontrado. Datos cargados automáticamente.</small>';
-                
+                statusDiv.innerHTML = '<small class="text-success"><i class="bi bi-check-circle-fill"></i> {% trans "Recipient found. Data loaded automatically." %}</small>';
+
                 const firstNameField = document.getElementById('recipient_first_name');
                 const lastNameField = document.getElementById('recipient_last_name');
-                
+
                 if (data.first_name) {
                     firstNameField.value = data.first_name;
                 }
                 if (data.last_name) {
                     lastNameField.value = data.last_name;
                 }
-                
+
                 if (data.phone) {
                     jQuery('#country_code').val(data.phone.country_id).trigger('change');
                     document.getElementById('phone_number').value = data.phone.phone_number;
                 }
-                
+
                 disableRecipientFields();
-                
+
             } else {
-                statusDiv.innerHTML = '<small class="text-warning"><i class="bi bi-info-circle"></i> Destinatario no encontrado. Se creará un nuevo perfil con los datos proporcionados.</small>';
+                statusDiv.innerHTML = '<small class="text-warning"><i class="bi bi-info-circle"></i> {% trans "Recipient not found. A new profile will be created with the provided data." %}</small>';
                 clearRecipientFields();
                 enableRecipientFields();
             }
@@ -598,7 +604,7 @@ function checkRecipientEmail() {
             searchBtn.disabled = false;
             searchBtnText.style.display = 'inline-block';
             searchBtnLoading.style.display = 'none';
-            statusDiv.innerHTML = '<small class="text-danger"><i class="bi bi-x-circle"></i> Error al verificar email. Intenta de nuevo.</small>';
+            statusDiv.innerHTML = '<small class="text-danger"><i class="bi bi-x-circle"></i> {% trans "Error verifying email. Please try again." %}</small>';
             detailsSection.style.display = 'none';
         });
 }
@@ -616,18 +622,18 @@ function disableRecipientFields() {
     const lastNameField = document.getElementById('recipient_last_name');
     const countryField = jQuery('#country_code');
     const phoneField = document.getElementById('phone_number');
-    
+
     firstNameField.setAttribute('readonly', true);
     firstNameField.classList.add('bg-light');
-    
+
     lastNameField.setAttribute('readonly', true);
     lastNameField.classList.add('bg-light');
-    
+
     const countryValue = countryField.val();
     countryField.prop('disabled', true);
-    
+
     jQuery('#country_code_hidden').remove();
-    
+
     if (countryValue) {
         jQuery('<input>')
             .attr('type', 'hidden')
@@ -636,14 +642,14 @@ function disableRecipientFields() {
             .val(countryValue)
             .insertAfter(countryField);
     }
-    
+
     phoneField.setAttribute('readonly', true);
     phoneField.classList.add('bg-light');
-    
-    document.getElementById('first_name_help').innerHTML = 'Campo bloqueado - Usuario existente';
-    document.getElementById('last_name_help').innerHTML = 'Campo bloqueado - Usuario existente';
-    document.getElementById('country_help').innerHTML = 'Campo bloqueado - Usuario existente';
-    document.getElementById('phone_help').innerHTML = 'Campo bloqueado - Usuario existente';
+
+    document.getElementById('first_name_help').innerHTML = '{% trans "Field locked - Existing user" %}';
+    document.getElementById('last_name_help').innerHTML = '{% trans "Field locked - Existing user" %}';
+    document.getElementById('country_help').innerHTML = '{% trans "Field locked - Existing user" %}';
+    document.getElementById('phone_help').innerHTML = '{% trans "Field locked - Existing user" %}';
 }
 
 function enableRecipientFields() {
@@ -651,23 +657,23 @@ function enableRecipientFields() {
     const lastNameField = document.getElementById('recipient_last_name');
     const countryField = jQuery('#country_code');
     const phoneField = document.getElementById('phone_number');
-    
+
     firstNameField.removeAttribute('readonly');
     firstNameField.classList.remove('bg-light');
-    
+
     lastNameField.removeAttribute('readonly');
     lastNameField.classList.remove('bg-light');
-    
+
     countryField.prop('disabled', false);
     jQuery('#country_code_hidden').remove();
-    
+
     phoneField.removeAttribute('readonly');
     phoneField.classList.remove('bg-light');
-    
-    document.getElementById('first_name_help').innerHTML = 'OBLIGATORIO: Nombre del destinatario.';
-    document.getElementById('last_name_help').innerHTML = 'OBLIGATORIO: Apellidos del destinatario.';
-    document.getElementById('country_help').innerHTML = 'OBLIGATORIO: Selecciona el país para el número de teléfono.';
-    document.getElementById('phone_help').innerHTML = 'OBLIGATORIO: Número de teléfono del destinatario.';
+
+    document.getElementById('first_name_help').innerHTML = '{% filter escapejs %}{% trans "REQUIRED: Recipient\'s first name." %}{% endfilter %}';
+    document.getElementById('last_name_help').innerHTML = '{% filter escapejs %}{% trans "REQUIRED: Recipient\'s last name(s)." %}{% endfilter %}';
+    document.getElementById('country_help').innerHTML = '{% filter escapejs %}{% trans "REQUIRED: Select the country for the phone number." %}{% endfilter %}';
+    document.getElementById('phone_help').innerHTML = '{% filter escapejs %}{% trans "REQUIRED: Recipient\'s phone number." %}{% endfilter %}';
 }
 
 // Preview diploma file
@@ -677,43 +683,43 @@ function previewDiplomaFile(input) {
     const pdfPreview = document.getElementById('diplomaPDFPreview');
     const htmlPreview = document.getElementById('diplomaHTMLPreview');
     const otherPreview = document.getElementById('diplomaOtherPreview');
-    
-    // Ocultar todos los previews
+
+    // Hide all previews
     imagePreview.style.display = 'none';
     pdfPreview.style.display = 'none';
     htmlPreview.style.display = 'none';
     otherPreview.style.display = 'none';
     previewContainer.style.display = 'none';
-    
+
     if (input.files && input.files[0]) {
         const file = input.files[0];
         const fileType = file.type;
         const fileName = file.name;
         const fileExtension = fileName.split('.').pop().toLowerCase();
-        
-        // Mostrar contenedor
+
+        // Show container
         previewContainer.style.display = 'block';
-        
+
         if (fileType.startsWith('image/')) {
-            // Vista previa para imágenes
+            // Preview for images
             const reader = new FileReader();
             reader.onload = function(e) {
                 document.getElementById('diplomaImage').src = e.target.result;
                 imagePreview.style.display = 'block';
             };
             reader.readAsDataURL(file);
-            
+
         } else if (fileType === 'application/pdf' || fileExtension === 'pdf') {
-            // Vista previa para PDF
+            // Preview for PDF
             const reader = new FileReader();
             reader.onload = function(e) {
                 document.getElementById('diplomaPDF').src = e.target.result;
                 pdfPreview.style.display = 'block';
             };
             reader.readAsDataURL(file);
-            
+
         } else if (fileType === 'text/html' || fileExtension === 'html') {
-            // Vista previa para HTML
+            // Preview for HTML
             const reader = new FileReader();
             reader.onload = function(e) {
                 const blob = new Blob([e.target.result], { type: 'text/html' });
@@ -722,9 +728,9 @@ function previewDiplomaFile(input) {
                 htmlPreview.style.display = 'block';
             };
             reader.readAsText(file);
-            
+
         } else {
-            // Para DOC, DOCX y otros
+            // For DOC, DOCX and others
             document.getElementById('diplomaFileName').textContent = fileName;
             otherPreview.style.display = 'block';
         }

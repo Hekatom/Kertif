@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from django.db.models import Count
-from .models import PostCategory, PostTag, Post, PostComment, NewsletterSubscriber
+from .models import PostCategory, PostTag, Post, PostComment
 
 
 @admin.register(PostCategory)
@@ -237,51 +237,3 @@ class PostCommentAdmin(admin.ModelAdmin):
     delete_spam.short_description = '🗑️ Eliminar como spam'
 
 
-@admin.register(NewsletterSubscriber)
-class NewsletterSubscriberAdmin(admin.ModelAdmin):
-    list_display = (
-        'email',
-        'name',
-        'is_active_badge',
-        'subscribed_at',
-        'unsubscribed_at'
-    )
-    list_filter = ('is_active', 'subscribed_at')
-    search_fields = ('email', 'name')
-    readonly_fields = ('unsubscribe_token', 'subscribed_at', 'unsubscribed_at')
-    
-    fieldsets = (
-        ('Información del Suscriptor', {
-            'fields': ('email', 'name')
-        }),
-        ('Estado', {
-            'fields': ('is_active', 'subscribed_at', 'unsubscribed_at')
-        }),
-        ('Información Técnica', {
-            'fields': ('unsubscribe_token',),
-            'classes': ('collapse',)
-        }),
-    )
-    
-    actions = ['activate_subscribers', 'deactivate_subscribers']
-    
-    def is_active_badge(self, obj):
-        if obj.is_active:
-            return format_html(
-                '<span style="background-color: #28a745; color: white; padding: 3px 10px; border-radius: 3px;">✓ Activo</span>'
-            )
-        return format_html(
-            '<span style="background-color: #6c757d; color: white; padding: 3px 10px; border-radius: 3px;">✗ Inactivo</span>'
-        )
-    is_active_badge.short_description = 'Estado'
-    
-    def activate_subscribers(self, request, queryset):
-        queryset.update(is_active=True, unsubscribed_at=None)
-        self.message_user(request, f'{queryset.count()} suscriptor(es) activado(s).')
-    activate_subscribers.short_description = '✅ Activar suscriptores'
-    
-    def deactivate_subscribers(self, request, queryset):
-        from django.utils import timezone
-        queryset.update(is_active=False, unsubscribed_at=timezone.now())
-        self.message_user(request, f'{queryset.count()} suscriptor(es) desactivado(s).')
-    deactivate_subscribers.short_description = '🚫 Desactivar suscriptores'

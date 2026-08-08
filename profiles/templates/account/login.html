@@ -1,8 +1,8 @@
 {% extends "account/base_auth.html" %}
-{% load static %}
+{% load static i18n %}
 {% load socialaccount %}
 
-{% block title %}Iniciar Sesión{% endblock %}
+{% block title %}{% trans "Sign In" %}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -35,11 +35,11 @@
             <img src="{% static 'base/img/logo.png' %}" alt="Kertif Logo" style="max-width: 200px;" />
         </a>
     </div>
-    
+
     <div class="card">
         <div class="card-body login-card-body">
-            <p class="login-box-msg">Inicia sesión para comenzar</p>
-            
+            <p class="login-box-msg">{% trans "Sign in to get started" %}</p>
+
             {% if messages %}
                 {% for message in messages %}
                     <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
@@ -48,18 +48,18 @@
                     </div>
                 {% endfor %}
             {% endif %}
-            
+
             {% if form.non_field_errors %}
                 <div class="alert alert-danger alert-dismissible fade show">
                     {{ form.non_field_errors }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             {% endif %}
-            
-            <!-- Social Login Buttons (PRIMERO) -->
+
+            <!-- Social Login Buttons (FIRST) -->
             <div class="social-auth-links text-center mb-3 d-grid gap-2">
-                <p class="mb-2"><strong>Inicia sesión con:</strong></p>
-                
+                <p class="mb-2"><strong>{% trans "Sign in with:" %}</strong></p>
+
                 <!-- Google -->
                 <form method="post" action="{% provider_login_url 'google' %}">
                     {% csrf_token %}
@@ -67,7 +67,7 @@
                         <i class="bi bi-google me-2"></i> Google
                     </button>
                 </form>
-                
+
                 <!-- LinkedIn -->
                 <form method="post" action="{% provider_login_url 'linkedin' %}">
                     {% csrf_token %}
@@ -76,21 +76,21 @@
                     </button>
                 </form>
             </div>
-            
+
             {% comment %} <div class="text-center my-3">
-                <span class="text-muted">— O con tu correo —</span>
+                <span class="text-muted">— {% trans "Or with your email" %} —</span>
             </div>
-            
+
             <!-- Email/Password Form -->
             <form method="post" action="{% url 'account_login' %}">
                 {% csrf_token %}
-                
+
                 <div class="input-group mb-3">
                     <input
                         type="email"
                         name="login"
                         class="form-control {% if form.login.errors %}is-invalid{% endif %}"
-                        placeholder="Correo electrónico"
+                        placeholder="{% trans 'Email address' %}"
                         value="{{ form.login.value|default:'' }}"
                         required
                     />
@@ -101,13 +101,13 @@
                         <div class="invalid-feedback d-block">{{ form.login.errors }}</div>
                     {% endif %}
                 </div>
-                
+
                 <div class="input-group mb-3">
                     <input
                         type="password"
                         name="password"
                         class="form-control {% if form.password.errors %}is-invalid{% endif %}"
-                        placeholder="Contraseña"
+                        placeholder="{% trans 'Password' %}"
                         required
                     />
                     <div class="input-group-text">
@@ -117,41 +117,41 @@
                         <div class="invalid-feedback d-block">{{ form.password.errors }}</div>
                     {% endif %}
                 </div>
-                
+
                 <div class="row">
                     <div class="col-8">
                         <div class="form-check">
-                            <input 
-                                class="form-check-input" 
-                                type="checkbox" 
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
                                 name="remember"
-                                id="remember" 
-                                checked 
+                                id="remember"
+                                checked
                             />
                             <label class="form-check-label" for="remember">
-                                Recordarme
+                                {% trans "Remember me" %}
                             </label>
                         </div>
                     </div>
                     <div class="col-4">
                         <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-primary">Entrar</button>
+                            <button type="submit" class="btn btn-primary">{% trans "Sign in" %}</button>
                         </div>
                     </div>
                 </div>
-                
+
                 {% if redirect_field_value %}
                     <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
                 {% endif %}
             </form>
-            
+
             <hr class="my-3">
-            
+
             <p class="mb-1">
-                <a href="{% url 'account_reset_password' %}">Olvidé mi contraseña</a>
+                <a href="{% url 'account_reset_password' %}">{% trans "Forgot my password" %}</a>
             </p>
             <p class="mb-0">
-                <a href="{% url 'account_signup' %}">Registrarse</a>
+                <a href="{% url 'account_signup' %}">{% trans "Sign up" %}</a>
             </p> {% endcomment %}
         </div>
     </div>

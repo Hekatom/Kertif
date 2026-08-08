@@ -1,5 +1,5 @@
 {% extends 'base/issuer_base.html' %}
-{% load static %}
+{% load static i18n %}
 
 {% block content %}
 <div class="container-fluid">
@@ -8,64 +8,64 @@
             <div class="card card-warning">
                 <div class="card-header">
                     <h3 class="card-title">
-                        <i class="bi bi-clock-history"></i> Pago Pendiente
+                        <i class="bi bi-clock-history"></i> {% trans "Pending Payment" %}
                     </h3>
                 </div>
-                
+
                 <div class="card-body text-center">
                     <div class="mb-4">
                         <i class="bi bi-hourglass-split text-warning" style="font-size: 5rem;"></i>
                     </div>
-                    
-                    <h3 class="mb-3">Tu pago está siendo procesado</h3>
+
+                    <h3 class="mb-3">{% trans "Your payment is being processed" %}</h3>
                     <p class="text-muted mb-4">
-                        Estamos esperando la confirmación de tu pago.
+                        {% trans "We are waiting for confirmation of your payment." %}
                     </p>
-                    
+
                     <div class="alert alert-info">
-                        <h5><i class="bi bi-info-circle"></i> ¿Qué significa esto?</h5>
+                        <h5><i class="bi bi-info-circle"></i> {% trans "What does this mean?" %}</h5>
                         <p class="mb-0">
-                            Tu pago está en proceso de verificación. Esto puede tomar unos minutos o hasta 48 horas dependiendo del método de pago utilizado.
+                            {% trans "Your payment is being verified. This may take a few minutes or up to 48 hours depending on the payment method used." %}
                             <br><br>
-                            Recibirás una notificación por email cuando el pago sea confirmado.
+                            {% trans "You can check the status anytime in your Payment History." %}
                         </p>
                     </div>
-                    
+
                     <div class="card mb-4">
                         <div class="card-header bg-light">
-                            <h5 class="mb-0">Detalles del Pago</h5>
+                            <h5 class="mb-0">{% trans "Payment Details" %}</h5>
                         </div>
                         <div class="card-body">
                             <table class="table table-borderless">
                                 <tr>
-                                    <td class="text-end"><strong>ID de Pago:</strong></td>
+                                    <td class="text-end"><strong>{% trans "Payment ID:" %}</strong></td>
                                     <td class="text-start">#{{ payment.id }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-end"><strong>Monto:</strong></td>
+                                    <td class="text-end"><strong>{% trans "Amount:" %}</strong></td>
                                     <td class="text-start">${{ payment.total }} MXN</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-end"><strong>Estado:</strong></td>
+                                    <td class="text-end"><strong>{% trans "Status:" %}</strong></td>
                                     <td class="text-start"><span class="badge bg-warning">{{ payment.status.name }}</span></td>
                                 </tr>
                                 <tr>
-                                    <td class="text-end"><strong>Fecha:</strong></td>
+                                    <td class="text-end"><strong>{% trans "Date:" %}</strong></td>
                                     <td class="text-start">{{ payment.created_date|date:"d/m/Y H:i" }}</td>
                                 </tr>
                             </table>
                         </div>
                     </div>
-                    
+
                     <div class="d-grid gap-2">
                         <a href="{% url 'payment_detail' payment.id %}" class="btn btn-primary btn-lg">
-                            <i class="bi bi-file-earmark-text"></i> Ver Detalles
+                            <i class="bi bi-file-earmark-text"></i> {% trans "View Details" %}
                         </a>
                         <a href="{% url 'payment_history' %}" class="btn btn-outline-secondary">
-                            <i class="bi bi-clock-history"></i> Ver Historial de Pagos
+                            <i class="bi bi-clock-history"></i> {% trans "View Payment History" %}
                         </a>
                         <a href="{% url 'issuer_dashboard' %}" class="btn btn-outline-secondary">
-                            <i class="bi bi-speedometer"></i> Ir al Dashboard
+                            <i class="bi bi-speedometer"></i> {% trans "Go to Dashboard" %}
                         </a>
                     </div>
                 </div>

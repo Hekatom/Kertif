@@ -1,12 +1,12 @@
-{% load static %}
+{% load static i18n %}
 <!doctype html>
-<html lang="es" data-bs-theme="dark">
+<html lang="{{ LANGUAGE_CODE }}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Kertif - Plataforma de certificación digital para instituciones educativas. Emite certificados verificables y compatibles con LinkedIn." />
+    <meta name="description" content="{% trans 'Kertif - Digital certification platform for educational institutions. Issue verifiable certificates compatible with LinkedIn.' %}" />
     <meta name="author" content="Patrick Fernandez Barcena" />
-    <title>Kertif - Certificación Digital Profesional</title>
+    <title>{% trans "Kertif - Professional Digital Certification" %}</title>
     <link rel="icon" type="image/x-icon" href="{% static 'base/img/favicon.png' %}">
     <link rel="stylesheet" href="{% static 'base/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
@@ -62,30 +62,27 @@
       .icon-warning { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
       .icon-danger { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
       .icon-secondary { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
-      
-      .stats-section {
-        background: linear-gradient(135deg,  rgba(4, 45, 89, 0.73) 0%,  rgba(2, 17, 33, 0.73) 100%);
-        padding: 4rem 0;
-      }
+
       .stat-number {
         font-size: 3rem;
         font-weight: bold;
-        color: #ffc107;
+        color: #ffd700;
       }
       .benefit-card {
-        background: rgba(255, 255, 255, 0.05);
+        background: #fff;
         border-radius: 15px;
         padding: 2rem;
         height: 100%;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid #e2e8f0;
         transition: all 0.3s ease;
       }
       .benefit-card:hover {
-        background: rgba(255, 255, 255, 0.1);
+        background: #f8fafc;
         transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0,0,0,.08);
       }
       .blog-cta {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #0f2d6e 0%, #0a1e4a 100%);
         border-radius: 15px;
         padding: 3rem 2rem;
         margin: 3rem 0;
@@ -94,175 +91,441 @@
       }
     </style>
   </head>
-  <body lang="es" data-bs-theme="dark">
+  <body>
+    {% get_current_language as CURRENT_LANG %}
+    {% get_available_languages as AVAILABLE_LANGUAGES %}
+    {% get_language_info_list for AVAILABLE_LANGUAGES as lang_list %}
+    <div style="position:fixed;top:10px;right:12px;z-index:9999;">
+      <div class="dropdown">
+        <button class="btn btn-sm btn-light shadow-sm dropdown-toggle d-flex align-items-center gap-1"
+                type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                style="font-size:12px;padding:4px 10px;">
+          <i class="bi bi-translate" style="font-size:13px;"></i>
+          <span class="d-none d-sm-inline">{% if CURRENT_LANG == 'en' %}English (US){% elif CURRENT_LANG == 'es-mx' %}Español (MX){% else %}{{ CURRENT_LANG }}{% endif %}</span>
+          <span class="d-sm-none">{% if CURRENT_LANG == 'en' %}EN{% elif CURRENT_LANG == 'es-mx' %}ES{% else %}{{ CURRENT_LANG|upper }}{% endif %}</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end" style="min-width:150px;font-size:13px;">
+          {% for l in lang_list %}
+          <li>
+            <form action="{% url 'set_language' %}" method="post" class="m-0">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <input type="hidden" name="language" value="{{ l.code }}">
+              <button type="submit" class="dropdown-item d-flex align-items-center gap-2 py-2 {% if l.code == CURRENT_LANG %}active{% endif %}">
+                {% if l.code == CURRENT_LANG %}<i class="bi bi-check2" style="width:14px;"></i>{% else %}<span style="width:14px;display:inline-block;"></span>{% endif %}
+                {% if l.code == 'en' %}English (US){% elif l.code == 'es-mx' %}Español (MX){% else %}{{ l.name_local }}{% endif %}
+              </button>
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
     <main>
       <!-- HERO SECTION -->
       <section class="hero-section text-center text-white"
-               style="background: url('{% static 'base/img/certificated.jpg' %}') center center / cover no-repeat;">
+               style="background: url('{% static 'base/img/hero_bg.jpg' %}') center center / cover no-repeat;">
         <div class="container">
           <div class="row justify-content-center">
             <div class="col-lg-10">
               <!-- LOGO -->
-              <img src="{% static 'base/img/logo_dark.png'%}" alt="Kertif Logo" class="hero-logo mb-4" />
-              
+              <img src="{% static 'base/img/logo_dark.png'%}" alt="{% trans 'Kertif Logo' %}" class="hero-logo mb-4" />
+
               <!-- TITLE AND TEXT -->
-              <h1 class="display-4 fw-bold mb-4">Certificación Digital Profesional</h1>
+              <h1 class="display-4 fw-bold mb-4">{% trans "Professional Digital Certification" %}</h1>
               <p class="lead fs-4 mb-5">
-                La plataforma que conecta instituciones educativas con profesionales. 
-                Emite certificados verificables, seguros y compatibles con LinkedIn.
+                {% trans "The platform that connects educational institutions with professionals. Issue verifiable, secure certificates compatible with LinkedIn." %}
               </p>
-              
+
               <!-- CALL TO ACTION CARDS -->
               <div class="row g-4 justify-content-center mb-4">
-                <div class="col-md-5">
-                  <a href="{% url 'issuer_dashboard' %}" 
+                <div class="col-md-4">
+                  <a href="{% url 'issuer_dashboard' %}"
                      class="text-decoration-none d-block action-card">
-                    <div class="bg-warning bg-gradient text-white p-4">
+                    <div class="bg-warning bg-gradient text-white p-4 rounded-3">
                       <i class="bi bi-building fs-1 mb-3 d-block"></i>
-                      <h3 class="fw-bold mb-2">Para Instituciones</h3>
-                      <p class="mb-3">Digitaliza tus certificaciones y ofrece un servicio premium a tus estudiantes</p>
-                      <span class="btn btn-light btn-lg">
-                        <i class="bi bi-speedometer me-2"></i>Acceder al Panel
+                      <h4 class="fw-bold mb-2">{% trans "For Institutions" %}</h4>
+                      <p class="mb-3 small">{% trans "Issue verifiable digital certificates for your courses and programs" %}</p>
+                      <span class="btn btn-light btn-lg w-100">
+                        <i class="bi bi-speedometer me-2"></i>{% trans "Access Dashboard" %}
                       </span>
                     </div>
                   </a>
                 </div>
-                
-                <div class="col-md-5">
-                  <a href="{% url 'recipient_certificate_list' %}" 
+
+                <div class="col-md-4">
+                  <a href="{% url 'recipient_certificate_list' %}"
                      class="text-decoration-none d-block action-card">
-                    <div class="bg-success bg-gradient text-white p-4">
+                    <div class="bg-success bg-gradient text-white p-4 rounded-3">
                       <i class="bi bi-person-badge fs-1 mb-3 d-block"></i>
-                      <h3 class="fw-bold mb-2">Para Profesionales</h3>
-                      <p class="mb-3">Gestiona y comparte tus certificados digitales de forma profesional</p>
-                      <span class="btn btn-light btn-lg">
-                        <i class="bi bi-collection me-2"></i>Ver Mis Certificados
+                      <h4 class="fw-bold mb-2">{% trans "For Professionals" %}</h4>
+                      <p class="mb-3 small">{% trans "Manage and share your digital certificates professionally" %}</p>
+                      <span class="btn btn-light btn-lg w-100">
+                        <i class="bi bi-collection me-2"></i>{% trans "View My Certificates" %}
+                      </span>
+                    </div>
+                  </a>
+                </div>
+
+                <div class="col-md-4">
+                  <a href="{% url 'digitization_upload' %}"
+                     class="text-decoration-none d-block action-card">
+                    <div class="bg-info bg-gradient text-white p-4 rounded-3">
+                      <i class="bi bi-file-earmark-arrow-up fs-1 mb-3 d-block"></i>
+                      <h4 class="fw-bold mb-2">{% trans "Digitize Your Certificates" %}</h4>
+                      <p class="mb-3 small">{% trans "Convert your physical certificates into verifiable digital ones" %}</p>
+                      <span class="btn btn-light btn-lg w-100">
+                        <i class="bi bi-upload me-2"></i>{% trans "Digitize" %}
                       </span>
                     </div>
                   </a>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CERTIFICATE PREVIEW SECTION (100% client-side, no server calls) -->
+      <section class="py-5" id="preview-section" style="background:#f8fafc;border-top:1px solid #e2e8f0;">
+        <div class="container">
+          <div class="text-center mb-5">
+            <span class="badge bg-primary px-3 py-2 fs-6 mb-3">
+              <i class="bi bi-eye me-1"></i> {% trans "Free Preview" %}
+            </span>
+            <h2 class="display-5 fw-bold text-dark mb-2">{% trans "This is how your digital certificate will look" %}</h2>
+            <p class="lead text-muted">{% trans "Enter your information and see the result in real time — no account needed" %}</p>
+          </div>
+
+          <div class="row g-4 align-items-center justify-content-center">
+            <!-- Form -->
+            <div class="col-lg-4">
+              <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                  <h5 class="fw-bold mb-4 text-dark"><i class="bi bi-pencil-square me-2 text-primary"></i>{% trans "Your information" %}</h5>
+                  <div class="mb-3">
+                    <label class="form-label text-muted small">{% trans "Your full name" %}</label>
+                    <input id="prev-name" type="text" class="form-control" placeholder="{% trans 'E.g. María García López' %}">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label text-muted small">{% trans "Course / certification name" %}</label>
+                    <input id="prev-course" type="text" class="form-control" placeholder="{% trans 'E.g. Diploma in Applied AI' %}">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label text-muted small">{% trans "Issuing institution" %}</label>
+                    <input id="prev-issuer" type="text" class="form-control" placeholder="{% trans 'E.g. National University' %}">
+                  </div>
+                  <div class="mb-4">
+                    <label class="form-label text-muted small">{% trans "Issue date" %}</label>
+                    <input id="prev-date" type="date" class="form-control">
+                  </div>
+                  <a href="#pricing-section" class="btn btn-primary w-100 fw-bold">
+                    <i class="bi bi-rocket-takeoff me-2"></i>{% trans "View plans and pricing" %}
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Certificate Preview -->
+            <div class="col-lg-7">
+              <div id="certificate-preview"
+                   style="background:#fff;border:2px solid #0f2d6e;border-radius:20px;padding:2.5rem;
+                          position:relative;overflow:hidden;min-height:320px;
+                          box-shadow:0 8px 32px rgba(79,70,229,.12);">
+                <!-- Decorative corner ornaments -->
+                <div style="position:absolute;top:16px;left:16px;width:40px;height:40px;
+                            border-top:3px solid #0f2d6e;border-left:3px solid #0f2d6e;border-radius:4px 0 0 0;"></div>
+                <div style="position:absolute;top:16px;right:16px;width:40px;height:40px;
+                            border-top:3px solid #0f2d6e;border-right:3px solid #0f2d6e;border-radius:0 4px 0 0;"></div>
+                <div style="position:absolute;bottom:16px;left:16px;width:40px;height:40px;
+                            border-bottom:3px solid #0f2d6e;border-left:3px solid #0f2d6e;border-radius:0 0 0 4px;"></div>
+                <div style="position:absolute;bottom:16px;right:16px;width:40px;height:40px;
+                            border-bottom:3px solid #0f2d6e;border-right:3px solid #0f2d6e;border-radius:0 0 4px 0;"></div>
+
+                <div class="text-center" style="position:relative;z-index:2;">
+                  <!-- Header badge -->
+                  <div class="mb-3 d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                    <span style="background:#0f2d6e;color:#fff;padding:.4rem 1.2rem;border-radius:20px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;">
+                      <i class="bi bi-patch-check-fill me-1"></i> {% trans "Verifiable Digital Certificate" %}
+                    </span>
+                    <span style="display:inline-flex;align-items:center;gap:.4rem;background:linear-gradient(135deg,#0f2d6e,#1d4ed8);color:#fff;border-radius:20px;padding:.3rem .85rem .3rem .35rem;font-size:.78rem;font-weight:600;">
+                      <img src="{% static 'base/img/openbadges-logo.png' %}" alt="Open Badge 3.0"
+                           style="width:24px;height:24px;border-radius:50%;background:#fff;padding:1px;">
+                      {% trans "Open Badge 3.0" %} · {% trans "Verifiable" %}
+                    </span>
+                  </div>
+
+                  <!-- Issuer name -->
+                  <p id="cert-issuer" class="text-muted mb-1" style="font-size:.95rem;letter-spacing:.04em;">
+                    {% trans "National University" %}
+                  </p>
+
+                  <!-- "Certifica que" -->
+                  <p class="mb-2" style="color:#94a3b8;font-size:.85rem;font-style:italic;">{% trans "awards this certificate to" %}</p>
+
+                  <!-- Recipient name (large) -->
+                  <h2 id="cert-name" class="fw-bold mb-3"
+                      style="font-size:2rem;color:#1e293b;font-family:Georgia,serif;
+                             border-bottom:1px solid rgba(79,70,229,.25);padding-bottom:.75rem;">
+                    {% trans "Your Full Name" %}
+                  </h2>
+
+                  <!-- Course name -->
+                  <p class="text-muted small mb-1">{% trans "for having successfully completed" %}</p>
+                  <h4 id="cert-course" class="fw-semibold mb-3" style="color:#0f2d6e;font-size:1.2rem;">
+                    {% trans "Course or Certification Name" %}
+                  </h4>
+
+                  <!-- Date + badge row -->
+                  <div class="d-flex justify-content-center align-items-center gap-4 mt-3 flex-wrap">
+                    <div class="text-center">
+                      <p class="mb-0 text-muted" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;">{% trans "Issue date" %}</p>
+                      <p id="cert-date" class="mb-0 fw-bold text-dark" style="font-size:.95rem;">—</p>
+                    </div>
+                    <div style="width:1px;height:40px;background:#e2e8f0;"></div>
+                    <div class="text-center">
+                      <p class="mb-0 text-muted" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;">{% trans "Verification" %}</p>
+                      <p class="mb-0 fw-bold" style="font-size:.85rem;color:#16a34a;">
+                        <i class="bi bi-shield-check me-1"></i>{% trans "Valid online" %}
+                      </p>
+                    </div>
+                    <div style="width:1px;height:40px;background:#e2e8f0;"></div>
+                    <div class="text-center">
+                      <p class="mb-0 text-muted" style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;">LinkedIn</p>
+                      <p class="mb-0 fw-bold" style="font-size:.85rem;color:#0a66c2;">
+                        <i class="bi bi-linkedin me-1"></i>{% trans "Compatible" %}
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Kertif watermark -->
+                  <div class="mt-3 pt-3" style="border-top:1px solid #e2e8f0;">
+                    <small style="color:#94a3b8;font-size:.72rem;letter-spacing:.06em;">
+                      {% trans "Issued and verified by" %} <strong style="color:#0f2d6e;">Kertif</strong> · ID: KRTF-DEMO-2024
+                    </small>
+                    <div class="mt-2 d-flex justify-content-center align-items-center gap-2">
+                      <img src="{% static 'base/img/openbadges-logo.png' %}" alt="Open Badges" style="width:20px;height:20px;">
+                      <small style="color:#475569;font-size:.74rem;font-weight:600;">
+                        {% trans "We follow the industry standard: Open Badges 3.0" %}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-center text-muted mt-3 small">
+                <i class="bi bi-info-circle me-1"></i>
+                {% trans "This is a preview. The real certificate includes your photo, issuer signature, and unique QR code." %}
+              </p>
             </div>
           </div>
         </div>
       </section>
 
       <!-- STATS SECTION -->
-      <section class="stats-section text-white text-center">
+      <section class="py-5 text-center" style="background:linear-gradient(135deg,#0a1e4a 0%,#0f2d6e 100%);">
         <div class="container">
           <div class="row">
             <div class="col-md-4 mb-4 mb-md-0">
               <div class="stat-number">100%</div>
-              <h4>Verificables</h4>
-              <p>Todos los certificados pueden ser verificados en línea</p>
+              <h4 class="text-white">{% trans "Verifiable" %}</h4>
+              <p class="text-white-50">{% trans "All certificates can be verified online" %}</p>
             </div>
             <div class="col-md-4 mb-4 mb-md-0">
               <div class="stat-number"><i class="bi bi-linkedin"></i></div>
-              <h4>Compatible con LinkedIn</h4>
-              <p>Integración directa con perfiles profesionales</p>
+              <h4 class="text-white">{% trans "LinkedIn Compatible" %}</h4>
+              <p class="text-white-50">{% trans "Direct integration with professional profiles" %}</p>
             </div>
             <div class="col-md-4">
               <div class="stat-number"><i class="bi bi-shield-check"></i></div>
-              <h4>Seguro y Confiable</h4>
-              <p>Tecnología blockchain para máxima seguridad</p>
+              <h4 class="text-white">{% trans "Secure and Reliable" %}</h4>
+              <p class="text-white-50">{% trans "Secure infrastructure with real-time verification" %}</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- BLOG CTA SECTION - NUEVO -->
+      <!-- BLOG CTA SECTION -->
       <section class="py-5">
         <div class="container">
           <div class="blog-cta">
             <i class="bi bi-journal-text display-1 mb-3 d-block"></i>
-            <h2 class="display-6 fw-bold mb-3">Visita Nuestro Blog</h2>
+            <h2 class="display-6 fw-bold mb-3">{% trans "Visit Our Blog" %}</h2>
             <p class="lead mb-4">
-              Descubre artículos, tutoriales y las últimas noticias sobre certificación digital
+              {% trans "Discover articles, tutorials and the latest news on digital certification" %}
             </p>
             <a href="{% url 'blog_home' %}" class="btn btn-light btn-lg px-5">
-              <i class="bi bi-book me-2"></i>Explorar el Blog
+              <i class="bi bi-book me-2"></i>{% trans "Explore the Blog" %}
             </a>
           </div>
         </div>
       </section>
 
+      <!-- CUPONES VIGENTES SECTION (only rendered if there are active public coupons) -->
+      {% if landing_coupons %}
+      <section class="py-5" style="background:#fff;border-top:1px solid #e2e8f0;">
+        <div class="container">
+          <div class="text-center mb-4">
+            <span class="badge bg-warning text-dark px-3 py-2 fs-6 mb-3">
+              <i class="bi bi-ticket-perforated-fill me-1"></i> {% trans "Exclusive Offers" %}
+            </span>
+            <h2 class="display-6 fw-bold text-dark mb-2">{% trans "Active Coupons" %}</h2>
+            <p class="text-muted lead">
+              {% trans "Take advantage of these discounts and start digitizing your certificates today" %}
+            </p>
+          </div>
+
+          <div class="row g-4 justify-content-center">
+            {% for coupon in landing_coupons %}
+            <div class="col-md-6 col-lg-4">
+              <div class="card h-100 border-0 shadow-sm" style="border-radius:16px;border:1px solid #e2e8f0!important;">
+                <div class="card-body p-4">
+                  <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="badge bg-light text-dark font-monospace fs-5 px-3 py-2 border">
+                      {{ coupon.code }}
+                    </span>
+                    {% if coupon.discount_type == 'percentage' %}
+                    <span class="badge bg-info text-dark fs-6 px-3 py-2">
+                      <i class="bi bi-percent me-1"></i>{{ coupon.discount_value }}% off
+                    </span>
+                    {% else %}
+                    <span class="badge bg-success fs-6 px-3 py-2">
+                      ${{ coupon.discount_value }} MXN off
+                    </span>
+                    {% endif %}
+                  </div>
+
+                  {% if coupon.description %}
+                  <p class="text-muted small mb-3">{{ coupon.description }}</p>
+                  {% endif %}
+
+                  {% if coupon.show_message and coupon.message_text %}
+                  <div class="alert alert-{{ coupon.message_color }} py-2 small mb-3">
+                    <i class="bi bi-info-circle-fill me-1"></i>{{ coupon.message_text }}
+                  </div>
+                  {% endif %}
+
+                  <div class="d-flex flex-column gap-1 mb-3">
+                    {% if coupon.valid_until %}
+                    <small class="text-white-50">
+                      <i class="bi bi-calendar-event me-1 text-warning"></i>
+                      {% blocktrans with date=coupon.valid_until|date:"d/m/Y" %}Valid until <strong class="text-white">{{ date }}</strong>{% endblocktrans %}
+                    </small>
+                    {% else %}
+                    <small class="text-success">
+                      <i class="bi bi-infinity me-1"></i>{% trans "No expiration date" %}
+                    </small>
+                    {% endif %}
+
+                    {% with remaining=coupon.uses_remaining %}
+                    {% if remaining is not None %}
+                    <small class="{% if remaining <= 5 %}text-danger fw-bold{% else %}text-white-50{% endif %}">
+                      <i class="bi bi-people me-1"></i>
+                      {% if remaining == 0 %}{% trans "No uses available" %}
+                      {% else %}{% blocktrans with remaining=remaining %}{{ remaining }} use(s) available{% endblocktrans %}{% endif %}
+                    </small>
+                    {% else %}
+                    <small class="text-white-50">
+                      <i class="bi bi-infinity me-1"></i>{% trans "Unlimited uses" %}
+                    </small>
+                    {% endif %}
+                    {% endwith %}
+                  </div>
+
+                  <a href="{% url 'checkout' %}" class="btn btn-warning w-100 fw-bold">
+                    <i class="bi bi-cart-check me-1"></i>{% trans "Use this coupon" %}
+                  </a>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="text-center mt-4">
+            <a href="{% url 'blog_active_coupons' %}" class="btn btn-outline-light btn-sm">
+              <i class="bi bi-arrow-right me-1"></i>{% trans "View all available coupons" %}
+            </a>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
       <!-- FEATURES SECTION -->
       <section class="py-5">
         <div class="container">
           <div class="text-center mb-5">
-            <h2 class="display-5 fw-bold mb-3">¿Por qué elegir Kertif?</h2>
-            <p class="lead text-muted">Una solución completa para certificación digital</p>
+            <h2 class="display-5 fw-bold mb-3">{% trans "Why choose Kertif?" %}</h2>
+            <p class="lead text-muted">{% trans "A complete solution for digital certification" %}</p>
           </div>
-          
+
           <div class="row g-4">
             <div class="col-lg-4 col-md-6">
               <div class="text-center">
                 <div class="feature-icon icon-primary">
                   <i class="bi bi-lightning-charge-fill text-white"></i>
                 </div>
-                <h3 class="h4 mb-3">Emisión Rápida</h3>
+                <h3 class="h4 mb-3">{% trans "Fast Issuance" %}</h3>
                 <p class="text-muted">
-                  Genera certificados en segundos. Carga listas masivas o emite certificados individuales con solo unos clics.
+                  {% trans "Generate certificates in seconds. Upload bulk lists or issue individual certificates with just a few clicks." %}
                 </p>
               </div>
             </div>
-            
+
             <div class="col-lg-4 col-md-6">
               <div class="text-center">
                 <div class="feature-icon icon-success">
                   <i class="bi bi-patch-check-fill text-white"></i>
                 </div>
-                <h3 class="h4 mb-3">Verificación Instantánea</h3>
+                <h3 class="h4 mb-3">{% trans "Instant Verification" %}</h3>
                 <p class="text-muted">
-                  Cada certificado incluye un código único y enlace de verificación. Autenticidad garantizada en tiempo real.
+                  {% trans "Each certificate includes a unique code and verification link. Authenticity guaranteed in real time." %}
                 </p>
               </div>
             </div>
-            
+
             <div class="col-lg-4 col-md-6">
               <div class="text-center">
                 <div class="feature-icon icon-info">
                   <i class="bi bi-linkedin text-white"></i>
                 </div>
-                <h3 class="h4 mb-3">Integración LinkedIn</h3>
+                <h3 class="h4 mb-3">{% trans "LinkedIn Integration" %}</h3>
                 <p class="text-muted">
-                  Los profesionales pueden agregar sus certificados directamente a su perfil de LinkedIn con un solo clic.
+                  {% trans "Professionals can add their certificates directly to their LinkedIn profile with a single click." %}
                 </p>
               </div>
             </div>
-            
+
             <div class="col-lg-4 col-md-6">
               <div class="text-center">
                 <div class="feature-icon icon-warning">
                   <i class="bi bi-briefcase-fill text-white"></i>
                 </div>
-                <h3 class="h4 mb-3">Presentación Profesional</h3>
+                <h3 class="h4 mb-3">{% trans "Professional Presentation" %}</h3>
                 <p class="text-muted">
-                  Emite certificados con formato claro y estandarizado, asegurando una imagen profesional en cada documento.
+                  {% trans "Issue certificates with a clear, standardized format, ensuring a professional image on every document." %}
                 </p>
               </div>
             </div>
-            
+
             <div class="col-lg-4 col-md-6">
               <div class="text-center">
                 <div class="feature-icon icon-danger">
                   <i class="bi bi-graph-up-arrow text-white"></i>
                 </div>
-                <h3 class="h4 mb-3">Analytics</h3>
+                <h3 class="h4 mb-3">{% trans "Analytics" %}</h3>
                 <p class="text-muted">
-                  Monitorea certificados emitidos, cursos populares y estadísticas de verificación en tiempo real.
+                  {% trans "Monitor certificates issued, popular courses and verification statistics in real time." %}
                 </p>
               </div>
             </div>
-            
+
             <div class="col-lg-4 col-md-6">
               <div class="text-center">
                 <div class="feature-icon icon-secondary">
                   <i class="bi bi-currency-dollar text-white"></i>
                 </div>
-                <h3 class="h4 mb-3">Monetiza tus Cursos</h3>
+                <h3 class="h4 mb-3">{% trans "Monetize Your Courses" %}</h3>
                 <p class="text-muted">
-                  Cobra por certificados como un servicio premium. Tarifa fija por certificado emitido, sin complicaciones.
+                  {% trans "Charge for certificates as a premium service. Fixed fee per certificate issued, no complications." %}
                 </p>
               </div>
             </div>
@@ -274,10 +537,10 @@
       <section class="py-5 bg-body-secondary">
         <div class="container">
           <div class="text-center mb-5">
-            <h2 class="display-5 fw-bold mb-3">¿Cómo funciona?</h2>
-            <p class="lead text-muted">Tres simples pasos para comenzar</p>
+            <h2 class="display-5 fw-bold mb-3">{% trans "How does it work?" %}</h2>
+            <p class="lead text-muted">{% trans "Three simple steps to get started" %}</p>
           </div>
-          
+
           <div class="row align-items-center mb-5">
             <div class="col-md-6 mb-4 mb-md-0">
               <div class="d-flex align-items-start">
@@ -285,8 +548,8 @@
                   <span class="fs-3 fw-bold">1</span>
                 </div>
                 <div>
-                  <h3 class="h4 mb-2">Regístrate como Institución</h3>
-                  <p class="text-muted">Crea tu cuenta, configura el perfil de tu institución y personaliza tus plantillas de certificados.</p>
+                  <h3 class="h4 mb-2">{% trans "Register as an Institution" %}</h3>
+                  <p class="text-muted">{% trans "Create your account, set up your institution profile and customize your certificate templates." %}</p>
                 </div>
               </div>
             </div>
@@ -304,8 +567,8 @@
                   <span class="fs-3 fw-bold">2</span>
                 </div>
                 <div>
-                  <h3 class="h4 mb-2">Crea Cursos y Emite Certificados</h3>
-                  <p class="text-muted">Registra tus cursos, agrega estudiantes y emite certificados digitales de forma masiva o individual.</p>
+                  <h3 class="h4 mb-2">{% trans "Create Courses and Issue Certificates" %}</h3>
+                  <p class="text-muted">{% trans "Register your courses, add students and issue digital certificates in bulk or individually." %}</p>
                 </div>
               </div>
             </div>
@@ -323,8 +586,8 @@
                   <span class="fs-3 fw-bold">3</span>
                 </div>
                 <div>
-                  <h3 class="h4 mb-2">Estudiantes Reciben y Comparten</h3>
-                  <p class="text-muted">Los estudiantes acceden a sus certificados, los descargan y los agregan a LinkedIn con un solo clic.</p>
+                  <h3 class="h4 mb-2">{% trans "Students Receive and Share" %}</h3>
+                  <p class="text-muted">{% trans "Students access their certificates, download them and add them to LinkedIn with a single click." %}</p>
                 </div>
               </div>
             </div>
@@ -341,40 +604,40 @@
       <section class="py-5">
         <div class="container">
           <div class="text-center mb-5">
-            <h2 class="display-5 fw-bold mb-3">Beneficios para tu institución</h2>
-            <p class="lead text-muted">Moderniza tu proceso de certificación</p>
+            <h2 class="display-5 fw-bold mb-3">{% trans "Benefits for your institution" %}</h2>
+            <p class="lead text-muted">{% trans "Modernize your certification process" %}</p>
           </div>
-          
+
           <div class="row g-4">
             <div class="col-md-6 col-lg-3">
               <div class="benefit-card">
                 <i class="bi bi-coin fs-1 text-warning d-block mb-3"></i>
-                <h4 class="mb-3">Ingresos Adicionales</h4>
-                <p class="text-muted mb-0">Cobra por certificados como servicio premium y genera ingresos recurrentes.</p>
+                <h4 class="mb-3">{% trans "Additional Revenue" %}</h4>
+                <p class="text-muted mb-0">{% trans "Charge for certificates as a premium service and generate recurring revenue." %}</p>
               </div>
             </div>
-            
+
             <div class="col-md-6 col-lg-3">
               <div class="benefit-card">
                 <i class="bi bi-star-fill fs-1 text-warning d-block mb-3"></i>
-                <h4 class="mb-3">Más Prestigio</h4>
-                <p class="text-muted mb-0">Ofrece certificados digitales profesionales que elevan el valor de tus cursos.</p>
+                <h4 class="mb-3">{% trans "More Prestige" %}</h4>
+                <p class="text-muted mb-0">{% trans "Offer professional digital certificates that raise the value of your courses." %}</p>
               </div>
             </div>
-            
+
             <div class="col-md-6 col-lg-3">
               <div class="benefit-card">
                 <i class="bi bi-clock-history fs-1 text-info d-block mb-3"></i>
-                <h4 class="mb-3">Ahorra Tiempo</h4>
-                <p class="text-muted mb-0">Automatiza la emisión de certificados y olvídate de procesos manuales.</p>
+                <h4 class="mb-3">{% trans "Save Time" %}</h4>
+                <p class="text-muted mb-0">{% trans "Automate certificate issuance and forget about manual processes." %}</p>
               </div>
             </div>
-            
+
             <div class="col-md-6 col-lg-3">
               <div class="benefit-card">
                 <i class="bi bi-tree fs-1 text-success d-block mb-3"></i>
-                <h4 class="mb-3">Eco-Friendly</h4>
-                <p class="text-muted mb-0">Elimina el papel y contribuye al cuidado del medio ambiente.</p>
+                <h4 class="mb-3">{% trans "Eco-Friendly" %}</h4>
+                <p class="text-muted mb-0">{% trans "Eliminate paper and contribute to environmental care." %}</p>
               </div>
             </div>
           </div>
@@ -382,36 +645,409 @@
       </section>
 
       <!-- CTA SECTION -->
-      <section class="py-5 bg-gradient text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+      <section class="py-5 text-white" style="background: linear-gradient(135deg, #0a1e4a 0%, #0f2d6e 100%);">
         <div class="container text-center">
-          <h2 class="display-5 fw-bold mb-4">¿Listo para digitalizar tus certificados?</h2>
-          <p class="lead mb-4">Únete a las instituciones que ya confían en Kertif</p>
+          <h2 class="display-5 fw-bold mb-4">{% trans "Ready to digitize your certificates?" %}</h2>
+          <p class="lead mb-4">{% trans "Join the institutions that already trust Kertif" %}</p>
           <div class="d-flex gap-3 justify-content-center flex-wrap">
             <a href="{% url 'issuer_dashboard' %}" class="btn btn-light btn-lg px-5">
-              <i class="bi bi-building me-2"></i>Comienza como Institución
+              <i class="bi bi-building me-2"></i>{% trans "Get started as an Institution" %}
             </a>
             <a href="{% url 'recipient_certificate_list' %}" class="btn btn-outline-light btn-lg px-5">
-              <i class="bi bi-person-badge me-2"></i>Acceder como Estudiante
+              <i class="bi bi-person-badge me-2"></i>{% trans "Access as a Student" %}
             </a>
           </div>
         </div>
       </section>
+
+      <!-- SERVICES SECTION -->
+      <section class="py-5" id="services-section" style="background:#f8fafc;border-top:1px solid #e2e8f0;">
+        <div class="container">
+          <div class="text-center mb-5">
+            <span class="badge bg-success px-3 py-2 fs-6 mb-3">
+              <i class="bi bi-grid-3x3-gap me-1"></i> {% trans "Our Services" %}
+            </span>
+            <h2 class="display-5 fw-bold text-dark mb-2">{% trans "Everything in one place" %}</h2>
+            <p class="lead text-muted">{% trans "Digital certification solutions for every need" %}</p>
+          </div>
+
+          <div class="row g-4">
+            <!-- Service 1: Digitization for individuals -->
+            <div class="col-lg-4">
+              <div class="h-100 p-4 rounded-4 bg-white"
+                   style="border:2px solid #eff6ff;box-shadow:0 4px 16px rgba(79,70,229,.08);">
+                <div class="mb-3">
+                  <span class="badge bg-primary">{% trans "For Individuals" %}</span>
+                </div>
+                <div class="feature-icon icon-primary mb-3" style="width:64px;height:64px;font-size:1.6rem;">
+                  <i class="bi bi-file-earmark-arrow-up-fill text-white"></i>
+                </div>
+                <h3 class="fw-bold fs-4 mb-3 text-dark">{% trans "Certificate Digitization" %}</h3>
+                <p class="text-muted mb-4">
+                  {% trans "Do you have accumulated physical certificates? We digitize them and host them on your Kertif professional profile. Share them on LinkedIn, with employers or with anyone, in seconds." %}
+                </p>
+                <ul class="list-unstyled text-muted mb-4">
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-primary me-2"></i>{% trans "PDF, image or any format" %}</li>
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-primary me-2"></i>{% trans "Published immediately upon payment" %}</li>
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-primary me-2"></i>{% trans "Public URL and unique QR code" %}</li>
+                  <li><i class="bi bi-check-circle-fill text-primary me-2"></i>{% trans "LinkedIn compatible" %}</li>
+                </ul>
+                <a href="#pricing-section" class="btn btn-outline-primary w-100">{% trans "View pricing" %}</a>
+              </div>
+            </div>
+
+            <!-- Service 2: Certificate issuance for issuers -->
+            <div class="col-lg-4">
+              <div class="h-100 p-4 rounded-4 bg-white"
+                   style="border:2px solid #dcfce7;box-shadow:0 4px 16px rgba(22,163,74,.08);">
+                <div class="mb-3">
+                  <span class="badge bg-success">{% trans "For Institutions" %}</span>
+                </div>
+                <div class="feature-icon icon-success mb-3" style="width:64px;height:64px;font-size:1.6rem;">
+                  <i class="bi bi-building-fill-check text-white"></i>
+                </div>
+                <h3 class="fw-bold fs-4 mb-3 text-dark">{% trans "Digital Certificate Issuance" %}</h3>
+                <p class="text-muted mb-4">
+                  {% trans "Issue verifiable digital certificates for your courses, diplomas and programs. Individually or in bulk via Excel upload. Your students receive them automatically in their Kertif profile." %}
+                </p>
+                <ul class="list-unstyled text-muted mb-4">
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>{% trans "Individual and bulk issuance (Excel)" %}</li>
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>{% trans "Full management dashboard" %}</li>
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>{% trans "Automatic notification to student" %}</li>
+                  <li><i class="bi bi-check-circle-fill text-success me-2"></i>{% trans "Credential verification included" %}</li>
+                </ul>
+                <a href="{% url 'issuer_dashboard' %}" class="btn btn-outline-success w-100">{% trans "Start issuing" %}</a>
+              </div>
+            </div>
+
+            <!-- Service 3: Credential verification for educators -->
+            <div class="col-lg-4">
+              <div class="h-100 p-4 rounded-4 bg-white"
+                   style="border:2px solid #fef3c7;box-shadow:0 4px 16px rgba(217,119,6,.08);">
+                <div class="mb-3">
+                  <span class="badge bg-warning text-dark">{% trans "For Educators" %}</span>
+                </div>
+                <div class="feature-icon icon-warning mb-3" style="width:64px;height:64px;font-size:1.6rem;">
+                  <i class="bi bi-shield-fill-check text-white"></i>
+                </div>
+                <h3 class="fw-bold fs-4 mb-3 text-dark">{% trans "Credential Verification" %}</h3>
+                <p class="text-muted mb-4">
+                  {% trans "Verify the authenticity of certificates from your candidates, instructors or collaborators with a single link. Included in your activation fee — no additional cost." %}
+                </p>
+                <ul class="list-unstyled text-muted mb-4">
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-warning me-2"></i>{% trans "Instant verification by URL" %}</li>
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-warning me-2"></i>{% trans "QR code on each certificate" %}</li>
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-warning me-2"></i>{% trans "Renewal history" %}</li>
+                  <li><i class="bi bi-check-circle-fill text-warning me-2"></i>{% trans "Included in activation fee" %}</li>
+                </ul>
+                <a href="#pricing-section" class="btn btn-outline-warning w-100">{% trans "View activation fee" %}</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRICING SECTION -->
+      <section class="py-5" id="pricing-section" style="background:#fff;border-top:1px solid #e2e8f0;">
+        <div class="container">
+          <div class="text-center mb-5">
+            <span class="badge bg-warning text-dark px-3 py-2 fs-6 mb-3">
+              <i class="bi bi-tag-fill me-1"></i> {% trans "Clear Pricing" %}
+            </span>
+            <h2 class="display-5 fw-bold text-dark mb-2">{% trans "Simple rates, no surprises" %}</h2>
+            <p class="lead text-muted">{% trans "Pay only for what you use" %}</p>
+          </div>
+
+          <div class="row g-4 justify-content-center">
+
+            <!-- Digitization: Individual -->
+            <div class="col-md-6 col-lg-4">
+              <div class="card h-100 shadow-sm" style="border:2px solid #eff6ff;border-radius:20px;">
+                <div class="card-body p-4">
+                  <div class="text-center mb-4">
+                    <div class="feature-icon icon-primary mb-3" style="width:60px;height:60px;font-size:1.4rem;margin:0 auto 1rem;">
+                      <i class="bi bi-file-earmark-arrow-up text-white"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark">{% trans "Individual Digitization" %}</h4>
+                    <div class="my-3">
+                      <span class="display-5 fw-bold text-dark">$40</span>
+                      <span class="text-muted"> MXN</span>
+                    </div>
+                    <p class="text-muted small">{% trans "per certificate" %}</p>
+                  </div>
+                  <ul class="list-unstyled text-muted mb-4">
+                    <li class="mb-2"><i class="bi bi-check text-primary me-2"></i>{% trans "1 physical certificate digitized" %}</li>
+                    <li class="mb-2"><i class="bi bi-check text-primary me-2"></i>{% trans "Published immediately" %}</li>
+                    <li class="mb-2"><i class="bi bi-check text-primary me-2"></i>{% trans "Public URL + QR code" %}</li>
+                    <li><i class="bi bi-check text-primary me-2"></i>{% trans "Shareable on LinkedIn" %}</li>
+                  </ul>
+                  <a href="{% url 'digitization_upload_type' 'individual' %}" class="btn btn-primary w-100 fw-bold">{% trans "Digitize now" %}</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Digitization: Bundle -->
+            <div class="col-md-6 col-lg-4">
+              <div class="card h-100 shadow-sm" style="border:2px solid #0f2d6e;border-radius:20px;position:relative;">
+                <div style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+                            background:#0f2d6e;color:#fff;padding:.3rem 1.2rem;border-radius:20px;
+                            font-size:.8rem;font-weight:700;white-space:nowrap;">
+                  ⭐ {% trans "Best value — Save $50 MXN" %}
+                </div>
+                <div class="card-body p-4">
+                  <div class="text-center mb-4">
+                    <div class="feature-icon mb-3" style="width:60px;height:60px;font-size:1.4rem;margin:0 auto 1rem;
+                                background:linear-gradient(135deg,#0f2d6e,#0a1e4a);">
+                      <i class="bi bi-files text-white"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark">{% trans "10-Certificate Bundle" %}</h4>
+                    <div class="my-3">
+                      <span class="display-5 fw-bold text-dark">$350</span>
+                      <span class="text-muted"> MXN</span>
+                    </div>
+                    <p class="text-muted small">{% trans "$35 per certificate · all 10 together" %}</p>
+                  </div>
+                  <ul class="list-unstyled text-muted mb-4">
+                    <li class="mb-2"><i class="bi bi-check text-primary me-2"></i>{% trans "10 physical certificates digitized" %}</li>
+                    <li class="mb-2"><i class="bi bi-check text-primary me-2"></i>{% trans "All published immediately" %}</li>
+                    <li class="mb-2"><i class="bi bi-check text-primary me-2"></i>{% trans "Public URL + QR for each one" %}</li>
+                    <li><i class="bi bi-check text-primary me-2"></i>{% trans "Shareable on LinkedIn" %}</li>
+                  </ul>
+                  <a href="{% url 'digitization_upload_type' 'bundle' %}" class="btn btn-primary w-100 fw-bold">{% trans "Digitize 10 certificates" %}</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Issuer Activation -->
+            <div class="col-md-6 col-lg-4">
+              <div class="card h-100 shadow-sm" style="border:2px solid #dcfce7;border-radius:20px;">
+                <div class="card-body p-4">
+                  <div class="text-center mb-4">
+                    <div class="feature-icon icon-success mb-3" style="width:60px;height:60px;font-size:1.4rem;margin:0 auto 1rem;">
+                      <i class="bi bi-building text-white"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark">{% trans "Certificate Issuer" %}</h4>
+                    <div class="my-3">
+                      <span class="display-5 fw-bold text-dark">$499</span>
+                      <span class="text-muted"> MXN</span>
+                    </div>
+                    <p class="text-muted small">{% trans "one-time activation + $35/cert issued" %}</p>
+                  </div>
+                  <ul class="list-unstyled text-muted mb-4">
+                    <li class="mb-2"><i class="bi bi-check text-success me-2"></i>{% trans "Individual and bulk issuance" %}</li>
+                    <li class="mb-2"><i class="bi bi-check text-success me-2"></i>{% trans "Full management dashboard" %}</li>
+                    <li class="mb-2"><i class="bi bi-check text-success me-2"></i>{% trans "Credential verification included" %}</li>
+                    <li><i class="bi bi-check text-success me-2"></i>{% trans "Priority support" %}</li>
+                  </ul>
+                  <a href="{% url 'issuer_dashboard' %}" class="btn btn-outline-success w-100 fw-bold">{% trans "Activate account" %}</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Enterprise / Custom Pricing note -->
+          <div class="mt-5 p-4 rounded-4 text-center" style="background:#f8fafc;border:1px solid #e2e8f0;">
+            <i class="bi bi-buildings display-6 text-muted d-block mb-3"></i>
+            <h4 class="fw-bold text-dark mb-2">{% trans "High issuance volumes" %}</h4>
+            <p class="text-muted mb-3" style="max-width:600px;margin:0 auto 1rem;">
+              {% blocktrans %}If your institution issues <strong class="text-dark">more than 500 certificates per month</strong>, we can design a custom rate that adapts to your scale of operations. We work directly with you to structure an agreement that maximizes value for your organization.{% endblocktrans %}
+            </p>
+            <a href="#contact-section" class="btn btn-outline-primary px-5">
+              <i class="bi bi-envelope me-2"></i>{% trans "Request custom pricing" %}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT SECTION -->
+      <section class="py-5" id="contact-section" style="background:#f1f5f9;border-top:1px solid #e2e8f0;">
+        <div class="container">
+          <div class="row justify-content-center">
+            <div class="col-lg-7">
+              <div class="text-center mb-5">
+                <span class="badge bg-secondary px-3 py-2 fs-6 mb-3">
+                  <i class="bi bi-chat-dots me-1"></i> {% trans "Contact Us" %}
+                </span>
+                <h2 class="display-5 fw-bold text-dark mb-2">{% trans "Let's talk about your project" %}</h2>
+                <p class="lead text-muted">
+                  {% trans "High volumes, special integrations or just a question — we're here." %}
+                </p>
+              </div>
+
+              <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-5">
+                  <div id="contact-success-msg" class="alert alert-success d-none" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <span id="contact-success-text"></span>
+                  </div>
+                  <div id="contact-error-msg" class="alert alert-danger d-none" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <span id="contact-error-text"></span>
+                  </div>
+
+                  <form id="contact-form" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <label class="form-label text-muted small">{% trans "Full name" %} *</label>
+                        <input name="name" type="text" class="form-control" required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label text-muted small">{% trans "Company / Institution" %}</label>
+                        <input name="company" type="text" class="form-control">
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label text-muted small">{% trans "Email address" %} *</label>
+                        <input name="email" type="email" class="form-control" required>
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label text-muted small">{% trans "Country" %}</label>
+                        <select name="phone_country_code" class="form-select">
+                          <option value="">{% trans "Select a country" %}</option>
+                          {% for country in all_countries %}
+                          <option value="{{ country.get_phone_code_display }}"
+                                  data-phone-code="{{ country.get_phone_code_display }}"
+                                  {% if user_phone_country_id == country.id %}selected{% endif %}>
+                            {{ country.name }}{% if country.english_name and country.english_name != country.name %} ({{ country.english_name }}){% endif %} {{ country.get_phone_code_display }}
+                          </option>
+                          {% endfor %}
+                        </select>
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label text-muted small">{% trans "Phone number" %}</label>
+                        <input name="phone_number" type="tel" class="form-control"
+                               placeholder="5512345678"
+                               value="{{ user_phone_number }}">
+                        <div class="form-text text-muted" style="font-size:.75rem;">{% trans "OPTIONAL. Numbers only." %}</div>
+                      </div>
+                      <div class="col-12">
+                        <label class="form-label text-muted small">{% trans "Type of inquiry" %}</label>
+                        <select name="request_type" class="form-select">
+                          <option value="custom_pricing">{% trans "Custom pricing / high volume" %}</option>
+                          <option value="digitization">{% trans "Certificate digitization" %}</option>
+                          <option value="general">{% trans "General information" %}</option>
+                          <option value="other">{% trans "Other" %}</option>
+                        </select>
+                      </div>
+                      <div class="col-12">
+                        <label class="form-label text-muted small">{% trans "Message" %} *</label>
+                        <textarea name="message" class="form-control" rows="4"
+                                  placeholder="{% trans 'Tell us about your project, approximate number of certificates, deadlines, etc.' %}" required></textarea>
+                      </div>
+                      <div class="col-12">
+                        <button id="contact-submit-btn" type="submit" class="btn btn-primary w-100 fw-bold py-3">
+                          <i class="bi bi-send me-2"></i>{% trans "Send message" %}
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
 
     <!-- FOOTER -->
-    <footer class="py-4 bg-dark text-white-50">
-      <div class="container text-center">
+    <footer class="py-4 bg-light border-top">
+      <div class="container text-center text-muted">
         <p class="mb-2">
-          <strong class="text-white">Kertif</strong> - Certificación Digital Profesional
+          <strong class="text-dark">Kertif</strong> — {% trans "Professional Digital Certification" %}
         </p>
         <p class="mb-2">
           <i class="bi bi-envelope me-2"></i>
-          <a href="mailto:contacto@kertif.com" class="text-white-50 text-decoration-none">contacto@kertif.com</a>
+          <a href="mailto:contacto@kertif.com" class="text-muted text-decoration-none">contacto@kertif.com</a>
         </p>
-        <p class="mb-0">&copy; 2025 Kertif. Todos los derechos reservados.</p>
+        <p class="mb-2">
+          <a href="{% url 'privacy' %}" class="text-muted text-decoration-none me-3">{% trans "Privacy Policy" %}</a>
+          <a href="{% url 'terms' %}" class="text-muted text-decoration-none me-3">{% trans "Terms and Conditions" %}</a>
+          <a href="{% url 'faq' %}" class="text-muted text-decoration-none">FAQ</a>
+        </p>
+        <p class="mb-0 small">&copy; 2026 Kertif. {% trans "All rights reserved. Service intended for users over 13 years of age." %}</p>
       </div>
     </footer>
+    {% include "base/cookie_banner.html" %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // ── Certificate Preview (100% client-side) ────────────────────────────
+      (function () {
+        const nameEl = document.getElementById('prev-name');
+        const courseEl = document.getElementById('prev-course');
+        const issuerEl = document.getElementById('prev-issuer');
+        const dateEl = document.getElementById('prev-date');
+
+        const certName = document.getElementById('cert-name');
+        const certCourse = document.getElementById('cert-course');
+        const certIssuer = document.getElementById('cert-issuer');
+        const certDate = document.getElementById('cert-date');
+
+        function formatDate(val) {
+          if (!val) return '—';
+          const d = new Date(val + 'T00:00:00');
+          return d.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        function update() {
+          certName.textContent = nameEl.value.trim() || 'Tu Nombre Completo';
+          certCourse.textContent = courseEl.value.trim() || 'Nombre del Curso o Certificación';
+          certIssuer.textContent = issuerEl.value.trim() || 'Universidad Nacional';
+          certDate.textContent = formatDate(dateEl.value);
+        }
+
+        [nameEl, courseEl, issuerEl, dateEl].forEach(el => el.addEventListener('input', update));
+      })();
+
+      // ── Contact Form AJAX ─────────────────────────────────────────────────
+      (function () {
+        const form = document.getElementById('contact-form');
+        const btn = document.getElementById('contact-submit-btn');
+        const successMsg = document.getElementById('contact-success-msg');
+        const successText = document.getElementById('contact-success-text');
+        const errorMsg = document.getElementById('contact-error-msg');
+        const errorText = document.getElementById('contact-error-text');
+
+        if (!form) return;
+
+        form.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          btn.disabled = true;
+          btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Enviando…';
+          successMsg.classList.add('d-none');
+          errorMsg.classList.add('d-none');
+
+          const formData = new FormData(form);
+
+          try {
+            const res = await fetch('{% url "contact_request_create" %}', {
+              method: 'POST',
+              body: formData,
+              headers: { 'X-CSRFToken': formData.get('csrfmiddlewaretoken') },
+            });
+            const data = await res.json();
+            if (data.success) {
+              successText.textContent = data.message;
+              successMsg.classList.remove('d-none');
+              form.reset();
+            } else {
+              errorText.textContent = data.error || 'Ocurrió un error. Intenta de nuevo.';
+              errorMsg.classList.remove('d-none');
+            }
+          } catch (_) {
+            errorText.textContent = 'Error de conexión. Intenta de nuevo.';
+            errorMsg.classList.remove('d-none');
+          } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-send me-2"></i>Enviar mensaje';
+          }
+        });
+      })();
+    </script>
+  <script>
+    console.log('[i18n] Browser language:', navigator.language || navigator.userLanguage);
+    console.log('[i18n] Active language:  ', '{{ LANGUAGE_CODE }}');
+  </script>
   </body>
 </html>

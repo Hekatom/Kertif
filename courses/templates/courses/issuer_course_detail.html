@@ -1,14 +1,48 @@
 {% extends "base/issuer_base.html" %}
+{% load i18n %}
 {% load static %}
 
 {% block content %}
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
+  <!-- Back button -->
   <a href="{% url 'issuer_course_list' %}" class="btn btn-outline-secondary mb-2 mb-md-0">
-    <i class="bi bi-arrow-left me-1"></i> Volver a la lista de cursos
+    <i class="bi bi-arrow-left me-1"></i> {% trans "Back to list" %}
   </a>
-  <a href="{% url 'issuer_certificate_create_from_course' course.id %}" class="btn btn-success btn-lg shadow-sm">
-    <i class="bi bi-award me-2"></i> Emitir certificados
-  </a>
+
+  <!-- Issue Certificates Dropdown -->
+  <div class="btn-group shadow-sm">
+    <button type="button" class="btn btn-success btn-lg">
+      <i class="bi bi-award me-2"></i> {% trans "Issue Certificates" %}
+    </button>
+    <button type="button" class="btn btn-success btn-lg dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+      <span class="visually-hidden">Toggle Dropdown</span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+      <li>
+        <h6 class="dropdown-header">
+          <i class="bi bi-award text-success"></i> {% trans "Select an option" %}
+        </h6>
+      </li>
+      <li><hr class="dropdown-divider"></li>
+      <li>
+        <a class="dropdown-item" href="{% url 'issuer_certificate_create_single_from_course' course.id %}">
+          <i class="bi bi-award me-2 text-primary"></i>
+          <strong>{% trans "One certificate" %}</strong>
+          <br>
+          <small class="text-muted">{% trans "Issue for a single recipient" %}</small>
+        </a>
+      </li>
+      <li><hr class="dropdown-divider"></li>
+      <li>
+        <a class="dropdown-item" href="{% url 'issuer_certificate_create_bulk_from_course' course.id %}">
+          <i class="bi bi-award-fill me-2 text-success"></i>
+          <strong>{% trans "Multiple certificates" %}</strong>
+          <br>
+          <small class="text-muted">{% trans "Bulk issuance for multiple recipients" %}</small>
+        </a>
+      </li>
+    </ul>
+  </div>
 </div>
 <!-- Course Header Card -->
 <div class="card mb-4">
@@ -19,11 +53,11 @@
       </h4>
       <a href="{% url 'issuer_course_edit' course.id %}" class="btn btn-warning">
       {% comment %} <a href="#" class="btn btn-warning"> {% endcomment %}
-        <i class="bi bi-pencil"></i> Editar Curso
+        <i class="bi bi-pencil"></i> {% trans "Edit Course" %}
       </a>
     </div>
   </div>
-  
+
   <div class="card-body">
     <div class="row">
       <!-- Course Image -->
@@ -36,79 +70,79 @@
           </div>
         {% endif %}
       </div>
-      
+
       <!-- Course Details -->
       <div class="col-md-9">
         <div class="row">
           <div class="col-md-6 mb-3">
-            <h6 class="text-muted mb-1">Tipo de Curso</h6>
+            <h6 class="text-muted mb-1">{% trans "Course Type" %}</h6>
             <p class="mb-0">
               <span class="badge bg-info text-dark">
                 {{ course.course_type.name|default:"No especificado" }}
               </span>
             </p>
           </div>
-          
+
           <div class="col-md-6 mb-3">
-            <h6 class="text-muted mb-1">Duración</h6>
+            <h6 class="text-muted mb-1">{% trans "Duration" %}</h6>
             <p class="mb-0">
-              <i class="bi bi-clock"></i> 
+              <i class="bi bi-clock"></i>
               {{ course.duration }} {{ course.duration_units.unit_abbreviation|default:"unidades" }}
             </p>
           </div>
-          
+
           <div class="col-md-6 mb-3">
-            <h6 class="text-muted mb-1">Fecha de Creación</h6>
+            <h6 class="text-muted mb-1">{% trans "Creation Date" %}</h6>
             <p class="mb-0">
-              <i class="bi bi-calendar-check"></i> 
+              <i class="bi bi-calendar-check"></i>
               {{ course.creation_date|date:"d/m/Y" }}
             </p>
           </div>
-          
+
           <div class="col-md-6 mb-3">
-            <h6 class="text-muted mb-1">Certificados Emitidos</h6>
+            <h6 class="text-muted mb-1">{% trans "Issued Certificates" %}</h6>
             <p class="mb-0">
               <span class="badge bg-primary rounded-pill" style="font-size: 1rem;">
                 {{ total_certificates }}
               </span>
             </p>
           </div>
-          
+
           <div class="col-md-12 mb-3">
-            <h6 class="text-muted mb-1">Idiomas del Curso</h6>
+            <h6 class="text-muted mb-1">{% trans "Course Languages" %}</h6>
             <p class="mb-0">
               {% for lang_rel in course_languages %}
                 <span class="badge bg-secondary me-1">
                   {{ lang_rel.language.name }} ({{ lang_rel.language.name_iso_639_1 }})
                 </span>
               {% empty %}
-                <span class="text-muted">No especificado</span>
+                <span class="text-muted">{% trans "Not specified" %}</span>
               {% endfor %}
             </p>
           </div>
-          
+
           <!-- Official Validity -->
           {% if course.official_validity %}
             <div class="col-md-12 mb-3">
               <h6 class="text-muted mb-1">
-                <i class="bi bi-patch-check-fill text-success"></i> Validez Oficial
+                <i class="bi bi-patch-check-fill text-success"></i> {% trans "Official Validity" %}
               </h6>
-              
+
               {% if course.official_validity_number %}
                 <p class="mb-2">
-                  <strong>Número de Validez:</strong> {{ course.official_validity_number }}
+                  <strong>{% trans "Validity Number:" %}</strong> {{ course.official_validity_number }}
                 </p>
               {% endif %}
-              
+
               {% if validity_institutions %}
-                <p class="mb-2"><strong>Instituciones:</strong></p>
+                <p class="mb-2"><strong>{% trans "Institutions:" %}</strong></p>
                 <div class="d-flex flex-wrap gap-2">
                   {% for rel in validity_institutions %}
                     <div class="border rounded p-2 text-center" style="min-width: 120px;">
                       {% if rel.official_validity_institution.image %}
-                        <img src="{{ rel.official_validity_institution.image.url }}" 
-                             alt="{{ rel.official_validity_institution.display_name }}" 
-                             class="img-fluid mb-1" 
+                        <img src="{{ rel.official_validity_institution.image.url }}"
+                             alt="{{ rel.official_validity_institution.display_name }}"
+                             class="img-fluid mb-1"
                              style="max-height: 40px;">
                       {% endif %}
                       <small class="d-block">{{ rel.official_validity_institution.display_name }}</small>
@@ -116,15 +150,15 @@
                   {% endfor %}
                 </div>
               {% endif %}
-              
+
               {% if course.official_validity_institution_override_name %}
                 <p class="mb-2 mt-2">
-                  <strong>Otra Institución:</strong> {{ course.official_validity_institution_override_name }}
+                  <strong>{% trans "Other Institution:" %}</strong> {{ course.official_validity_institution_override_name }}
                 </p>
                 {% if course.official_validity_institution_override_image %}
-                  <img src="{{ course.official_validity_institution_override_image.url }}" 
-                       alt="{{ course.official_validity_institution_override_name }}" 
-                       class="img-fluid rounded" 
+                  <img src="{{ course.official_validity_institution_override_image.url }}"
+                       alt="{{ course.official_validity_institution_override_name }}"
+                       class="img-fluid rounded"
                        style="max-height: 60px;">
                 {% endif %}
               {% endif %}
@@ -142,7 +176,7 @@
     <div class="row">
       <div class="col-12 col-md-6">
         <h5 class="mb-0">
-          <i class="bi bi-award"></i> Certificados Emitidos
+          <i class="bi bi-award"></i> {% trans "Issued Certificates" %}
         </h5>
       </div>
       <div class="col-12 col-md-6 mt-2 mt-md-0">
@@ -151,7 +185,7 @@
             type="text"
             class="form-control"
             id="searchInput"
-            placeholder="Buscar por ID, receptor, email..."
+            placeholder="{% trans 'Search by ID, recipient, email...' %}"
             aria-describedby="search-addon"
             value="{{ search_query }}"
           />
@@ -171,9 +205,11 @@
   <div class="card-body pb-0">
     <p class="text-muted">
       {% if total_certificates > 0 %}
-        Mostrando {{ start_index }}-{{ end_index }} de {{ total_certificates }} certificado{{ total_certificates|pluralize }}
+        {% blocktrans with start=start_index end=end_index total=total_certificates %}
+        Showing {{ start }}-{{ end }} of {{ total }} certificate{{ total|pluralize }}
+        {% endblocktrans %}
       {% else %}
-        No se encontraron certificados
+        {% trans "No certificates found" %}
       {% endif %}
     </p>
   </div>
@@ -185,11 +221,11 @@
         <thead class="table-light">
           <tr>
             <th style="width: 100px" scope="col">ID</th>
-            <th scope="col">Receptor</th>
-            <th style="width: 150px" scope="col">Email</th>
-            <th style="width: 130px" scope="col">Fecha de Emisión</th>
-            <th style="width: 80px" class="text-center" scope="col">Estado</th>
-            <th style="width: 100px" class="text-center" scope="col">Acciones</th>
+            <th scope="col">{% trans "Recipient" %}</th>
+            <th style="width: 150px" scope="col">{% trans "Email" %}</th>
+            <th style="width: 130px" scope="col">{% trans "Issue Date" %}</th>
+            <th style="width: 80px" class="text-center" scope="col">{% trans "Status" %}</th>
+            <th style="width: 100px" class="text-center" scope="col">{% trans "Actions" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -200,7 +236,7 @@
                 {% if certificate.recipient %}
                   {{ certificate.recipient.get_full_name|default:certificate.recipient.username }}
                 {% else %}
-                  <span class="text-muted">No vinculado</span>
+                  <span class="text-muted">{% trans "Not linked" %}</span>
                 {% endif %}
               </td>
               <td>
@@ -210,22 +246,22 @@
                 {% if certificate.issue_date %}
                   {{ certificate.issue_date|date:"d/m/Y" }}
                 {% else %}
-                  <span class="text-muted">Sin fecha</span>
+                  <span class="text-muted">{% trans "No date" %}</span>
                 {% endif %}
               </td>
               <td class="text-center">
                 {% if certificate.status %}
                   {% if certificate.status.name == "Activo" or certificate.status.name == "Active" %}
-                    <i class="bi bi-circle-fill text-success" title="Activo"></i>
+                    <i class="bi bi-circle-fill text-success" title="{% trans 'Active' %}"></i>
                   {% elif certificate.status.name == "Revocado" or certificate.status.name == "Revoked" %}
-                    <i class="bi bi-circle-fill text-danger" title="Revocado"></i>
+                    <i class="bi bi-circle-fill text-danger" title="{% trans 'Revoked' %}"></i>
                   {% elif certificate.status.name == "Pendiente" or certificate.status.name == "Pending" %}
-                    <i class="bi bi-circle-fill text-warning" title="Pendiente"></i>
+                    <i class="bi bi-circle-fill text-warning" title="{% trans 'Pending' %}"></i>
                   {% else %}
                     <i class="bi bi-circle-fill text-secondary" title="{{ certificate.status.name }}"></i>
                   {% endif %}
                 {% else %}
-                  <i class="bi bi-circle-fill text-secondary" title="Sin estado"></i>
+                  <i class="bi bi-circle-fill text-secondary" title="{% trans 'No status' %}"></i>
                 {% endif %}
               </td>
               <td class="text-center">
@@ -236,23 +272,23 @@
                   <ul class="dropdown-menu dropdown-menu-end">
                     <li>
                       <a class="dropdown-item" href="#">
-                        <i class="bi bi-eye"></i> Ver
+                        <i class="bi bi-eye"></i> {% trans "View" %}
                       </a>
                     </li>
                     <li>
                       <a class="dropdown-item" href="#">
-                        <i class="bi bi-pencil"></i> Editar
+                        <i class="bi bi-pencil"></i> {% trans "Edit" %}
                       </a>
                     </li>
                     <li>
                       <a class="dropdown-item" href="#">
-                        <i class="bi bi-share"></i> Compartir
+                        <i class="bi bi-share"></i> {% trans "Share" %}
                       </a>
                     </li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
                       <a class="dropdown-item text-danger" href="#">
-                        <i class="bi bi-person-x"></i> Desvincular de receptor
+                        <i class="bi bi-person-x"></i> {% trans "Unlink from recipient" %}
                       </a>
                     </li>
                   </ul>
@@ -263,7 +299,7 @@
             <tr>
               <td colspan="6" class="text-center py-4 text-muted">
                 <i class="bi bi-inbox" style="font-size: 3rem;"></i>
-                <p class="mt-2">No hay certificados emitidos para este curso</p>
+                <p class="mt-2">{% trans "There are no certificates issued for this course" %}</p>
               </td>
             </tr>
           {% endfor %}
@@ -275,7 +311,7 @@
   <!-- Pagination -->
   {% if certificates.has_other_pages %}
     <div class="card-footer">
-      <nav aria-label="Navegación de certificados">
+      <nav aria-label="{% trans 'Certificate navigation' %}">
         <ul class="pagination pagination-sm mb-0 justify-content-center">
           {% if certificates.has_previous %}
             <li class="page-item">
@@ -331,16 +367,16 @@ document.getElementById('searchInput').addEventListener('input', function() {
   searchTimeout = setTimeout(function() {
     const searchQuery = document.getElementById('searchInput').value;
     const currentUrl = new URL(window.location.href);
-    
+
     if (searchQuery) {
       currentUrl.searchParams.set('search', searchQuery);
     } else {
       currentUrl.searchParams.delete('search');
     }
-    
+
     // Reset to page 1 when searching
     currentUrl.searchParams.delete('page');
-    
+
     window.location.href = currentUrl.toString();
   }, 500); // Wait 500ms after user stops typing
 });

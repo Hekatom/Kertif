@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kertif — Documentación Empresarial</title>
+<style>
+  :root {
+    --navy: #0f2d6e;
+    --navy-dark: #0a1e4a;
+    --navy-light: #1a3d8a;
+    --blue: #3b82f6;
+    --blue-light: #dbeafe;
+    --green: #22c55e;
+    --green-light: #dcfce7;
+    --amber: #f59e0b;
+    --amber-light: #fef3c7;
+    --red: #ef4444;
+    --red-light: #fee2e2;
+    --gray: #6b7280;
+    --gray-light: #f9fafb;
+    --border: #e5e7eb;
+    --text: #111827;
+    --text-muted: #6b7280;
+    --sidebar-w: 260px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: var(--text); background: #f8fafc; line-height: 1.6; }
+
+  /* SIDEBAR */
+  #sidebar {
+    position: fixed; top: 0; left: 0; width: var(--sidebar-w); height: 100vh;
+    background: var(--navy-dark); color: #fff; overflow-y: auto; z-index: 100;
+    display: flex; flex-direction: column;
+  }
+  #sidebar .logo {
+    padding: 24px 20px 16px; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  #sidebar .logo h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  #sidebar .logo span { color: var(--blue); }
+  #sidebar .logo p { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  #sidebar nav { flex: 1; padding: 12px 0; }
+  #sidebar nav a {
+    display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+    color: rgba(255,255,255,0.7); text-decoration: none; font-size: 13.5px;
+    border-left: 3px solid transparent; transition: all 0.15s;
+  }
+  #sidebar nav a:hover, #sidebar nav a.active {
+    color: #fff; background: rgba(255,255,255,0.08); border-left-color: var(--blue);
+  }
+  #sidebar nav .section-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px;
+    color: rgba(255,255,255,0.3); padding: 16px 20px 4px; font-weight: 600;
+  }
+  #sidebar .footer {
+    padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 11px; color: rgba(255,255,255,0.3);
+  }
+
+  /* MAIN */
+  #main { margin-left: var(--sidebar-w); min-height: 100vh; }
+  .section { padding: 56px 48px; max-width: 960px; }
+  .section:nth-child(even) { background: #fff; }
+  .section-header { margin-bottom: 32px; }
+  .section-header .tag {
+    display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--blue); background: var(--blue-light);
+    padding: 3px 10px; border-radius: 20px; margin-bottom: 10px;
+  }
+  .section-header h2 { font-size: 28px; font-weight: 800; color: var(--navy-dark); line-height: 1.2; }
+  .section-header p { color: var(--text-muted); margin-top: 8px; font-size: 15px; max-width: 680px; }
+
+  /* COMPONENTS */
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+  .card-navy { background: var(--navy-dark); color: #fff; border: none; border-radius: 12px; padding: 24px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  /* STAT CARDS */
+  .stat { text-align: center; padding: 24px; border-radius: 12px; }
+  .stat.blue { background: var(--blue-light); }
+  .stat.green { background: var(--green-light); }
+  .stat.amber { background: var(--amber-light); }
+  .stat.red { background: var(--red-light); }
+  .stat .value { font-size: 32px; font-weight: 800; line-height: 1; }
+  .stat.blue .value { color: #1d4ed8; }
+  .stat.green .value { color: #15803d; }
+  .stat.amber .value { color: #b45309; }
+  .stat.red .value { color: #b91c1c; }
+  .stat .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray); margin-top: 6px; font-weight: 600; }
+
+  /* REVENUE TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th { background: var(--navy-dark); color: #fff; padding: 12px 16px; text-align: left; font-weight: 600; }
+  thead th:first-child { border-radius: 8px 0 0 0; }
+  thead th:last-child { border-radius: 0 8px 0 0; }
+  tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  tbody tr:hover { background: var(--gray-light); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* FLOW DIAGRAM */
+  .flow { display: flex; align-items: flex-start; gap: 0; flex-wrap: nowrap; overflow-x: auto; padding: 8px 0 16px; }
+  .flow-step {
+    display: flex; flex-direction: column; align-items: center; min-width: 120px; position: relative;
+  }
+  .flow-step:not(:last-child)::after {
+    content: '→'; position: absolute; right: -14px; top: 22px;
+    font-size: 20px; color: var(--gray); z-index: 1;
+  }
+  .flow-step .icon {
+    width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 20px; margin-bottom: 8px;
+  }
+  .flow-step .icon.navy { background: var(--navy-dark); }
+  .flow-step .icon.blue { background: var(--blue-light); }
+  .flow-step .icon.green { background: var(--green-light); }
+  .flow-step .icon.amber { background: var(--amber-light); }
+  .flow-step p { font-size: 11px; text-align: center; color: var(--text-muted); max-width: 110px; line-height: 1.3; }
+  .flow-step strong { display: block; font-size: 12px; text-align: center; color: var(--text); margin-bottom: 2px; }
+
+  /* PROCESS STEPS */
+  .process { display: flex; flex-direction: column; gap: 0; }
+  .process-step { display: flex; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--border); }
+  .process-step:last-child { border-bottom: none; }
+  .step-num {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--navy-dark); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px;
+    flex-shrink: 0;
+  }
+  .step-content h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .step-content p { font-size: 13px; color: var(--text-muted); }
+  .step-content .badge {
+    display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px;
+    margin-top: 6px; font-weight: 600;
+  }
+  .badge.green { background: var(--green-light); color: #15803d; }
+  .badge.blue { background: var(--blue-light); color: #1d4ed8; }
+  .badge.amber { background: var(--amber-light); color: #b45309; }
+  .badge.red { background: var(--red-light); color: #b91c1c; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 24px; }
+  .tab-btn {
+    padding: 10px 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+    border: none; background: none; color: var(--gray); border-bottom: 2px solid transparent;
+    margin-bottom: -2px; transition: all 0.15s;
+  }
+  .tab-btn.active { color: var(--navy-dark); border-bottom-color: var(--navy-dark); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* CALCULATOR */
+  .calc { background: var(--navy-dark); border-radius: 16px; padding: 32px; color: #fff; }
+  .calc h3 { font-size: 20px; font-weight: 700; margin-bottom: 24px; }
+  .calc-row { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .calc-row label { flex: 0 0 200px; font-size: 13px; color: rgba(255,255,255,0.8); }
+  .calc-row input[type=range] { flex: 1; accent-color: var(--blue); }
+  .calc-row .val { flex: 0 0 80px; text-align: right; font-weight: 700; color: var(--blue); font-size: 16px; }
+  .calc-result { border-top: 1px solid rgba(255,255,255,0.15); padding-top: 24px; margin-top: 8px; }
+  .calc-result .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .calc-result .item { text-align: center; }
+  .calc-result .item .num { font-size: 28px; font-weight: 800; color: var(--blue); }
+  .calc-result .item .lbl { font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+
+  /* MARKET CARDS */
+  .market-card { border-radius: 12px; padding: 20px; border-left: 4px solid; }
+  .market-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .market-card p { font-size: 13px; color: var(--text-muted); }
+  .market-card .size { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 8px; }
+  .market-card.tier1 { background: #f0f9ff; border-color: #0ea5e9; }
+  .market-card.tier1 .size { color: #0369a1; }
+  .market-card.tier2 { background: #f0fdf4; border-color: #22c55e; }
+  .market-card.tier2 .size { color: #15803d; }
+  .market-card.tier3 { background: #fffbeb; border-color: #f59e0b; }
+  .market-card.tier3 .size { color: #b45309; }
+
+  /* CALLOUT */
+  .callout { border-radius: 10px; padding: 16px 20px; display: flex; gap: 12px; align-items: flex-start; margin: 16px 0; }
+  .callout.info { background: var(--blue-light); border-left: 4px solid var(--blue); }
+  .callout.warning { background: var(--amber-light); border-left: 4px solid var(--amber); }
+  .callout.danger { background: var(--red-light); border-left: 4px solid var(--red); }
+  .callout.success { background: var(--green-light); border-left: 4px solid var(--green); }
+  .callout p { font-size: 13px; }
+  .callout strong { display: block; margin-bottom: 4px; font-size: 13px; }
+
+  /* LLM SECTION */
+  .llm-block { background: #0f172a; border-radius: 12px; padding: 24px; color: #e2e8f0; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-x: auto; }
+  .llm-block .comment { color: #64748b; }
+  .llm-block .key { color: #7dd3fc; }
+  .llm-block .val { color: #86efac; }
+
+  /* ACCORDION */
+  .accordion { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .accordion-item { border-bottom: 1px solid var(--border); }
+  .accordion-item:last-child { border-bottom: none; }
+  .accordion-btn {
+    width: 100%; text-align: left; padding: 16px 20px; background: #fff; border: none;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; font-weight: 600; color: var(--text); transition: background 0.15s;
+  }
+  .accordion-btn:hover { background: var(--gray-light); }
+  .accordion-btn .arrow { transition: transform 0.2s; font-size: 12px; color: var(--gray); }
+  .accordion-btn.open .arrow { transform: rotate(180deg); }
+  .accordion-body { display: none; padding: 0 20px 20px; font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+  .accordion-body.open { display: block; }
+
+  /* MISC */
+  hr.divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  .highlight { background: var(--blue-light); padding: 2px 6px; border-radius: 4px; font-weight: 600; color: #1d4ed8; font-size: 13px; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; margin: 2px; }
+  .pill.navy { background: var(--navy-dark); color: #fff; }
+  .pill.blue { background: var(--blue-light); color: #1d4ed8; }
+  .pill.green { background: var(--green-light); color: #15803d; }
+  .pill.amber { background: var(--amber-light); color: #b45309; }
+  h3.sub { font-size: 17px; font-weight: 700; color: var(--navy-dark); margin: 28px 0 12px; }
+  h3.sub:first-child { margin-top: 0; }
+  .text-muted { color: var(--text-muted); font-size: 13px; }
+  .mt-16 { margin-top: 16px; }
+  .mt-24 { margin-top: 24px; }
+
+  @media (max-width: 900px) {
+    #sidebar { display: none; }
+    #main { margin-left: 0; }
+    .section { padding: 32px 20px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="logo">
+    <h1>Kertif<span>.</span></h1>
+    <p>Documentación Empresarial</p>
+  </div>
+  <nav>
+    <div class="section-label">Visión General</div>
+    <a href="#resumen" onclick="scrollTo('resumen')">📋 Resumen Ejecutivo</a>
+    <a href="#problema" onclick="scrollTo('problema')">🎯 Problema &amp; Solución</a>
+    <a href="#plataforma" onclick="scrollTo('plataforma')">🏗 La Plataforma</a>
+
+    <div class="section-label">Negocio</div>
+    <a href="#revenue" onclick="scrollTo('revenue')">💰 Modelo de Revenue</a>
+    <a href="#calculadora" onclick="scrollTo('calculadora')">🧮 Calculadora</a>
+    <a href="#mercados" onclick="scrollTo('mercados')">🌍 Mercados</a>
+    <a href="#competencia" onclick="scrollTo('competencia')">⚔️ Competencia</a>
+    <a href="#open-badges" onclick="scrollTo('open-badges')">🏅 Open Badges 3.0</a>
+
+    <div class="section-label">Marketing &amp; Growth</div>
+    <a href="#youtube" onclick="scrollTo('youtube')">📹 Canal de YouTube</a>
+
+    <div class="section-label">Operaciones</div>
+    <a href="#flujos" onclick="scrollTo('flujos')">🔄 Flujos de Usuario</a>
+    <a href="#pagos" onclick="scrollTo('pagos')">💳 Flujo de Pagos</a>
+    <a href="#legal" onclick="scrollTo('legal')">⚖️ Legal &amp; Compliance</a>
+
+    <div class="section-label">Técnico</div>
+    <a href="#stack" onclick="scrollTo('stack')">🛠 Stack &amp; Servidor</a>
+    <a href="#roadmap" onclick="scrollTo('roadmap')">🗺 Roadmap</a>
+    <a href="#llm" onclick="scrollTo('llm')">🤖 Contexto LLM</a>
+  </nav>
+  <div class="footer">
+    Actualizado: junio 2026<br>
+    v2.0 — Producción activa
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main id="main">
+
+<!-- ═══════════════════════════ RESUMEN EJECUTIVO ═══════════════════════════ -->
+<section class="section" id="resumen">
+  <div class="section-header">
+    <span class="tag">Resumen Ejecutivo</span>
+    <h2>Kertif — Infraestructura de Certificados Digitales</h2>
+    <p>SaaS B2B2C que permite a cualquier institución emitir, gestionar y verificar certificados digitales de forma instantánea, con distribución pública y herramientas de credenciales profesionales para los receptores.</p>
+  </div>
+
+  <div class="grid-4 mt-24">
+    <div class="stat blue">
+      <div class="value">$499</div>
+      <div class="label">Activación Emisor (MXN)</div>
+    </div>
+    <div class="stat green">
+      <div class="value">$35</div>
+      <div class="label">Por Certificado (MXN)</div>
+    </div>
+    <div class="stat amber">
+      <div class="value">$40</div>
+      <div class="label">Digitalización (MXN)</div>
+    </div>
+    <div class="stat red">
+      <div class="value">3</div>
+      <div class="label">Streams de Revenue</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="grid-2">
+    <div class="card">
+      <h3 class="sub">¿Qué es Kertif?</h3>
+      <p style="font-size:14px; color:var(--text-muted); line-height:1.8;">
+        Kertif es una plataforma SaaS que actúa como la <strong>infraestructura de certificación digital</strong> de México. Permite a instituciones educativas, empresas, asociaciones y organizaciones de cualquier tipo emitir certificados digitales verificables, que los receptores pueden compartir públicamente en redes como LinkedIn.
+      </p>
+      <div style="margin-top:14px;">
+        <span class="pill navy">B2B2C</span>
+        <span class="pill blue">SaaS</span>
+        <span class="pill green">México</span>
+        <span class="pill amber">MercadoPago</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="sub">Propuesta de Valor</h3>
+      <div class="process" style="gap:0;">
+        <div class="process-step" style="padding:10px 0;">
+          <div class="step-num" style="width:28px;height:28px;font-size:12px;">→</div>
+          <div class="step-content"><p><strong>Para Emisores:</strong> Emite certificados individuales o masivos en minutos, sin infraestructura propia.</p></div>
+        </div>
+        <div class="process-step" style="padding:10px 0;">
+          <div class="step-num" style="width:28px;height:28px;font-size:12px;">→</div>
+          <div class="step-content"><p><strong>Para Receptores:</strong> Un perfil profesional verificado con todos sus certificados, compartible y con QR.</p></div>
+        </div>
+        <div class="process-step" style="padding:10px 0; border:none;">
+          <div class="step-num" style="width:28px;height:28px;font-size:12px;">→</div>
+          <div class="step-content"><p><strong>Para el Mercado:</strong> Verificación instantánea de credenciales por cualquier persona, sin fricción.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout success mt-24">
+    <div>
+      <strong>Estado actual: Producción activa en kertif.com</strong>
+      <p>La plataforma está desplegada y operativa. Todas las funcionalidades core están implementadas incluyendo pagos, emisión masiva, digitalización, verificación y perfil público.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ PROBLEMA & SOLUCIÓN ═══════════════════════════ -->
+<section class="section" id="problema">
+  <div class="section-header">
+    <span class="tag">Problema &amp; Solución</span>
+    <h2>El problema que resuelve Kertif</h2>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3 class="sub" style="color:#b91c1c;">❌ El Problema</h3>
+      <div class="accordion">
+        <div class="accordion-item">
+          <button class="accordion-btn" onclick="toggleAccordion(this)">Los certificados en papel son fácilmente falsificables <span class="arrow">▼</span></button>
+          <div class="accordion-body">México tiene un serio problema de fraude académico. Los títulos y certificados en papel no tienen mecanismo de verificación instantáneo, lo que permite falsificaciones que afectan a empleadores, universidades y al mercado laboral en general.</div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-btn" onclick="toggleAccordion(this)">La verificación es lenta y cara <span class="arrow">▼</span></button>
+          <div class="accordion-body">Verificar un certificado físico requiere contactar directamente a la institución emisora, un proceso que puede tardar días o semanas y tiene un costo operativo alto para ambas partes.</div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-btn" onclick="toggleAccordion(this)">Las instituciones no tienen infraestructura digital de certificación <span class="arrow">▼</span></button>
+          <div class="accordion-body">La mayoría de las instituciones educativas y empresas pequeñas y medianas no tienen sistemas para emitir certificados digitales. Construir uno propio requiere inversión en desarrollo, infraestructura, hosting y mantenimiento continuo.</div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-btn" onclick="toggleAccordion(this)">Los certificados físicos se pierden, dañan o quedan desactualizados <span class="arrow">▼</span></button>
+          <div class="accordion-body">Los receptores pierden sus certificados físicos y no tienen forma de recuperarlos fácilmente. Un certificado digital con URL permanente y QR resuelve este problema de raíz.</div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-btn" onclick="toggleAccordion(this)">No hay una forma estándar de compartir credenciales profesionales en México <span class="arrow">▼</span></button>
+          <div class="accordion-body">LinkedIn tiene su sección de certificaciones, pero sin un sistema de verificación local. Kertif crea el estándar mexicano de credenciales digitales verificables, con integración directa a LinkedIn.</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 class="sub" style="color:#15803d;">✅ La Solución</h3>
+      <div class="accordion">
+        <div class="accordion-item">
+          <button class="accordion-btn" onclick="toggleAccordion(this)">Certificados con URL única y QR verificable <span class="arrow">▼</span></button>
+          <div class="accordion-body">Cada certificado emitido en Kertif tiene una URL pública permanente con código QR. Cualquier persona puede escanear el QR o visitar la URL para verificar la autenticidad del certificado en tiempo real, sin necesidad de contactar a la institución.</div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-btn" onclick="toggleAccordion(this)">Emisión individual y masiva en minutos <span class="arrow">▼</span></button>
+          <div class="accordion-body">Un emisor puede emitir un certificado individual o cientos de certificados mediante carga masiva (CSV/Excel), todo desde un dashboard web sin ninguna instalación. El costo se cobra por certificado emitido.</div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-btn" onclick="toggleAccordion(this)">Perfil público profesional para receptores <span class="arrow">▼</span></button>
+          <div class="accordion-body">Los receptores tienen un perfil público en Kertif donde se muestran todos sus certificados verificados. Pueden compartirlo en LinkedIn, CV, email y redes sociales. Construye su historial de credenciales a lo largo del tiempo.</div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-btn" onclick="toggleAccordion(this)">Digitalización de certificados físicos existentes <span class="arrow">▼</span></button>
+          <div class="accordion-body">Los receptores pueden digitalizar certificados físicos que ya tienen (de instituciones que no usan Kertif), creando una versión digital verificable. Kertif valida la autenticidad del documento antes de emitir la versión digital.</div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-btn" onclick="toggleAccordion(this)">Integración directa con LinkedIn <span class="arrow">▼</span></button>
+          <div class="accordion-body">El botón de compartir en LinkedIn está integrado directamente en cada certificado público, generando el URL de compartir con todos los metadatos prellenados (nombre de cert, emisor, fecha, URL de verificación).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ LA PLATAFORMA ═══════════════════════════ -->
+<section class="section" id="plataforma">
+  <div class="section-header">
+    <span class="tag">Plataforma</span>
+    <h2>Arquitectura del producto</h2>
+    <p>Kertif tiene dos roles de usuario principales y un panel de administración interno. Cada usuario tiene ambos perfiles simultáneamente.</p>
+  </div>
+
+  <div class="grid-3">
+    <div class="card-navy">
+      <div style="font-size:32px; margin-bottom:12px;">🏛</div>
+      <h4 style="font-size:16px; font-weight:700; margin-bottom:8px;">Emisor (Issuer)</h4>
+      <p style="font-size:13px; color:rgba(255,255,255,0.7); line-height:1.7;">Institución o persona que emite certificados. Paga activación única ($499) y por certificado emitido ($35). Crea cursos, emite certs individuales o masivos, gestiona su historial de pagos.</p>
+      <div style="margin-top:14px;">
+        <span class="pill amber">Paga activación</span>
+        <span class="pill amber">Paga por cert</span>
+      </div>
+    </div>
+    <div class="card-navy">
+      <div style="font-size:32px; margin-bottom:12px;">🎓</div>
+      <h4 style="font-size:16px; font-weight:700; margin-bottom:8px;">Receptor (Recipient)</h4>
+      <p style="font-size:13px; color:rgba(255,255,255,0.7); line-height:1.7;">Persona que recibe los certificados. Tiene perfil público con todos sus certs. Puede reclamar certificados emitidos a su email, digitalizar físicos, compartir en LinkedIn.</p>
+      <div style="margin-top:14px;">
+        <span class="pill blue">Paga digitalización</span>
+        <span class="pill blue">Perfil público</span>
+      </div>
+    </div>
+    <div class="card-navy">
+      <div style="font-size:32px; margin-bottom:12px;">⚙️</div>
+      <h4 style="font-size:16px; font-weight:700; margin-bottom:8px;">Management (Staff)</h4>
+      <p style="font-size:13px; color:rgba(255,255,255,0.7); line-height:1.7;">Panel interno de administración. Control total de usuarios, pagos, certificados, precios personalizados por emisor, verificaciones de identidad, cupones y configuración global.</p>
+      <div style="margin-top:14px;">
+        <span class="pill green">Solo staff</span>
+        <span class="pill green">Control total</span>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub mt-24">Apps del sistema</h3>
+  <table>
+    <thead><tr><th>App</th><th>Función</th><th>Usuarios</th></tr></thead>
+    <tbody>
+      <tr><td><span class="highlight">base</span></td><td>Landing page, página de inicio, solicitudes de contacto, catálogos (países, idiomas)</td><td>Público</td></tr>
+      <tr><td><span class="highlight">profiles</span></td><td>Perfiles issuer y recipient, completado de perfil, middleware de acceso, autenticación social</td><td>Todos</td></tr>
+      <tr><td><span class="highlight">courses</span></td><td>Gestión de cursos del emisor. Un curso es el "contexto" de un certificado.</td><td>Emisor</td></tr>
+      <tr><td><span class="highlight">certificates</span></td><td>Emisión (individual y masiva), detalle, perfil público, vinculación/desvinculación, relinks</td><td>Emisor + Receptor</td></tr>
+      <tr><td><span class="highlight">cart</span></td><td>Carrito de compras. Soporta activación, emisión de certs y verificación como ítems.</td><td>Emisor</td></tr>
+      <tr><td><span class="highlight">payments</span></td><td>Checkout, MercadoPago Brick, webhooks, historial, cupones, precios personalizados por emisor</td><td>Emisor</td></tr>
+      <tr><td><span class="highlight">digitization</span></td><td>Digitalización de certificados físicos. Upload → pago → revisión → digital cert</td><td>Receptor</td></tr>
+      <tr><td><span class="highlight">verifications</span></td><td>Verificación de identidad del emisor (documentos). Aprobado por staff.</td><td>Emisor + Staff</td></tr>
+      <tr><td><span class="highlight">notifications</span></td><td>Sistema de notificaciones in-app: desvinculaciones, relinks, solicitudes.</td><td>Emisor + Receptor</td></tr>
+      <tr><td><span class="highlight">management</span></td><td>Panel de control interno: usuarios, pagos, verificaciones, cupones, precios, config global.</td><td>Staff</td></tr>
+      <tr><td><span class="highlight">blog</span></td><td>Blog público con CKEditor. Categorías, tags, cupones activos.</td><td>Público</td></tr>
+      <tr><td><span class="highlight">static_pages</span></td><td>Páginas legales dinámicas: Privacidad, Términos, FAQ.</td><td>Público</td></tr>
+      <tr><td><span class="highlight">openbadges</span> <span class="badge green">Nuevo</span></td><td>Open Badges 3.0: convierte cada certificado en credencial verificable (W3C VC, Ed25519, did:web), interoperable con LinkedIn/Credly/Canvas. Firma única por emisor, retroactivo, $0.</td><td>Emisor + Receptor + Público</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">Tipos de curso soportados</h3>
+  <p class="text-muted" style="margin-bottom:12px;">El emisor clasifica cada curso en uno de estos tipos, lo que aparece en el certificado emitido:</p>
+  <div style="display:flex; flex-wrap:wrap; gap:6px;">
+    <span class="pill navy">Curso</span><span class="pill navy">Clase</span><span class="pill navy">Materia</span>
+    <span class="pill navy">Asignatura</span><span class="pill navy">Diplomado</span><span class="pill navy">Especialidad</span>
+    <span class="pill navy">Maestría</span><span class="pill navy">Doctorado</span><span class="pill navy">Licenciatura</span>
+    <span class="pill navy">Ingeniería</span><span class="pill navy">Técnico</span><span class="pill navy">Carrera Técnica</span>
+    <span class="pill navy">Certificación</span><span class="pill navy">Actualización</span><span class="pill navy">Capacitación</span>
+    <span class="pill navy">Entrenamiento</span><span class="pill navy">Taller</span><span class="pill navy">Workshop</span>
+    <span class="pill navy">Seminario</span><span class="pill navy">Webinar</span><span class="pill navy">+ más...</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ REVENUE MODEL ═══════════════════════════ -->
+<section class="section" id="revenue">
+  <div class="section-header">
+    <span class="tag">Modelo de Revenue</span>
+    <h2>Tres fuentes de ingreso</h2>
+    <p>Kertif combina ingresos recurrentes por uso con una barrera de entrada de activación, creando un modelo con alta predictibilidad y bajo churn.</p>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Stream</th><th>Producto</th><th>Precio (MXN)</th><th>Pagador</th><th>Frecuencia</th><th>Margen</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="badge green">Stream 1</span></td>
+        <td>Tarifa de Activación</td>
+        <td><strong>$499</strong></td>
+        <td>Emisor</td>
+        <td>Una sola vez por emisor</td>
+        <td>~100%</td>
+      </tr>
+      <tr>
+        <td><span class="badge blue">Stream 2</span></td>
+        <td>Emisión de Certificado</td>
+        <td><strong>$35</strong> (personalizable)</td>
+        <td>Emisor</td>
+        <td>Por cada certificado emitido</td>
+        <td>~95%</td>
+      </tr>
+      <tr>
+        <td><span class="badge amber">Stream 3A</span></td>
+        <td>Digitalización Individual</td>
+        <td><strong>$40</strong></td>
+        <td>Receptor</td>
+        <td>Por certificado físico</td>
+        <td>~90%</td>
+      </tr>
+      <tr>
+        <td><span class="badge amber">Stream 3B</span></td>
+        <td>Digitalización Paquete (x10)</td>
+        <td><strong>$350</strong></td>
+        <td>Receptor</td>
+        <td>Paquete de 10 certs físicos</td>
+        <td>~90%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">Precios personalizados por emisor (IssuerPricing)</h3>
+  <p class="text-muted">El staff puede configurar precios custom para emisores de alto volumen o con acuerdos comerciales especiales. El precio por certificado puede ser diferente al estándar de $35 MXN sin modificar la configuración global.</p>
+
+  <div class="callout info mt-16">
+    <div>
+      <strong>Palanca de crecimiento: el efecto red</strong>
+      <p>Cada certificado emitido llega al receptor via email. El receptor crea su cuenta Kertif para reclamarlo. Esto genera un flujo orgánico de nuevos usuarios receptores a costo cero — quienes en el futuro pueden convertirse en emisores o usar digitalización.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Unit Economics — Emisor</h3>
+  <div class="grid-3">
+    <div class="card">
+      <div style="font-size:24px; font-weight:800; color:var(--navy-dark);">$499</div>
+      <div style="font-size:12px; color:var(--text-muted); margin-top:4px; text-transform:uppercase; letter-spacing:0.5px;">Activación (one-time)</div>
+      <hr style="margin:12px 0; border-color:var(--border);">
+      <p style="font-size:12px; color:var(--text-muted);">Barrera de entrada que genera commitment del emisor desde el primer día.</p>
+    </div>
+    <div class="card">
+      <div style="font-size:24px; font-weight:800; color:var(--navy-dark);">$35 × N</div>
+      <div style="font-size:12px; color:var(--text-muted); margin-top:4px; text-transform:uppercase; letter-spacing:0.5px;">Revenue recurrente</div>
+      <hr style="margin:12px 0; border-color:var(--border);">
+      <p style="font-size:12px; color:var(--text-muted);">Si un emisor emite 100 certs/mes, genera $3,500 MXN/mes de revenue recurrente.</p>
+    </div>
+    <div class="card">
+      <div style="font-size:24px; font-weight:800; color:var(--navy-dark);">Alta retención</div>
+      <div style="font-size:12px; color:var(--text-muted); margin-top:4px; text-transform:uppercase; letter-spacing:0.5px;">LTV estructuralmente alto</div>
+      <hr style="margin:12px 0; border-color:var(--border);">
+      <p style="font-size:12px; color:var(--text-muted);">Un emisor que migra su proceso de certificación a Kertif tiene un costo de cambio alto — sus certificados ya emitidos están en la plataforma.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Sistema de Cupones</h3>
+  <p class="text-muted">El management puede crear cupones de descuento con porcentaje o monto fijo, límite de usos, fecha de expiración y aplicación por tipo de ítem (activación, emisión, verificación). Visibles públicamente en el blog o distribuidos privadamente.</p>
+</section>
+
+<!-- ═══════════════════════════ CALCULADORA ═══════════════════════════ -->
+<section class="section" id="calculadora">
+  <div class="section-header">
+    <span class="tag">Calculadora de Revenue</span>
+    <h2>Proyección de ingresos</h2>
+  </div>
+
+  <div class="calc">
+    <h3>Escenario de crecimiento</h3>
+    <div class="calc-row">
+      <label>Emisores activos</label>
+      <input type="range" id="rIssuers" min="1" max="1000" value="50" oninput="calcRevenue()">
+      <div class="val" id="vIssuers">50</div>
+    </div>
+    <div class="calc-row">
+      <label>Certs por emisor / mes</label>
+      <input type="range" id="rCerts" min="1" max="500" value="30" oninput="calcRevenue()">
+      <div class="val" id="vCerts">30</div>
+    </div>
+    <div class="calc-row">
+      <label>Emisores nuevos / mes</label>
+      <input type="range" id="rNew" min="0" max="100" value="10" oninput="calcRevenue()">
+      <div class="val" id="vNew">10</div>
+    </div>
+    <div class="calc-row">
+      <label>Digitalizaciones / mes</label>
+      <input type="range" id="rDig" min="0" max="500" value="20" oninput="calcRevenue()">
+      <div class="val" id="vDig">20</div>
+    </div>
+    <div class="calc-result">
+      <div class="grid">
+        <div class="item">
+          <div class="num" id="rActivaciones">$4,990</div>
+          <div class="lbl">Activaciones / mes</div>
+        </div>
+        <div class="item">
+          <div class="num" id="rEmisiones">$52,500</div>
+          <div class="lbl">Emisiones / mes</div>
+        </div>
+        <div class="item">
+          <div class="num" id="rTotal">$58,290</div>
+          <div class="lbl">Revenue total / mes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ MERCADOS ═══════════════════════════ -->
+<section class="section" id="mercados">
+  <div class="section-header">
+    <span class="tag">Mercados</span>
+    <h2>Segmentos de mercado objetivo</h2>
+    <p>Kertif opera en una intersección de múltiples mercados. El mercado total es cualquier organización que emita algún tipo de constancia, diploma, certificado o reconocimiento.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('tier1')">🔵 Prioridad Alta</button>
+    <button class="tab-btn" onclick="showTab('tier2')">🟢 Prioridad Media</button>
+    <button class="tab-btn" onclick="showTab('tier3')">🟡 Expansión</button>
+    <button class="tab-btn" onclick="showTab('receptor')">🎓 Mercado Receptor</button>
+  </div>
+
+  <div id="tab-tier1" class="tab-panel active">
+    <div class="grid-2">
+      <div class="market-card tier1">
+        <h4>📚 Capacitación Corporativa</h4>
+        <p>Empresas que capacitan a sus empleados (STPS, ISO, habilidades). Obligatoriedad legal de DC-3 en México impulsa la demanda. Emisores de alto volumen con ciclos de emisión regulares.</p>
+        <div class="size">🔵 Mercado enorme · Ciclos regulares · Alta frecuencia</div>
+      </div>
+      <div class="market-card tier1">
+        <h4>🏫 Cursos y Diplomados Privados</h4>
+        <p>Escuelas de idiomas, plataformas de cursos, institutos de capacitación, centros de entrenamiento corporativo. Emiten certs frecuentemente, no tienen infraestructura propia, son sensibles al costo.</p>
+        <div class="size">🔵 Alta densidad · Sensible al precio · Fácil cierre</div>
+      </div>
+      <div class="market-card tier1">
+        <h4>💼 Asociaciones Profesionales y Gremiales</h4>
+        <p>Colegios de profesionistas, cámaras empresariales, asociaciones de industria. Emiten constancias de membresía, cursos de actualización y certificaciones de competencia.</p>
+        <div class="size">🔵 Alto presupuesto · Credibilidad institucional · Recurrente</div>
+      </div>
+      <div class="market-card tier1">
+        <h4>🌐 EdTech / Plataformas Online</h4>
+        <p>Plataformas de cursos en línea que necesitan emitir certificados a sus estudiantes. Volumen masivo, proceso automatizable via API (roadmap). Ticket de emisión bajo pero volumen muy alto.</p>
+        <div class="size">🔵 Altísimo volumen · Potencial API/white-label</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-tier2" class="tab-panel">
+    <div class="grid-2">
+      <div class="market-card tier2">
+        <h4>🎓 Educación Superior Privada</h4>
+        <p>Universidades privadas que quieren digitalizar sus constancias de cursos, diplomados y programas de educación continua. Los títulos de grado tienen regulación SEP, pero los certificados de cursos son libres.</p>
+        <div class="size">🟢 Ciclo de venta largo · Ticket alto · Recurrente</div>
+      </div>
+      <div class="market-card tier2">
+        <h4>🏥 Salud — Educación Médica Continua</h4>
+        <p>Hospitales, clínicas, laboratorios y asociaciones médicas que emiten constancias de educación médica continua (EMC). Regulado pero activo. Requiere alta credibilidad del emisor.</p>
+        <div class="size">🟢 Regulación favorable · Alta necesidad de verificación</div>
+      </div>
+      <div class="market-card tier2">
+        <h4>🏛 Gobierno y Sector Público</h4>
+        <p>Municipios, dependencias federales y estatales que emiten constancias de cursos de capacitación a servidores públicos. Ciclos largos de compra (licitación), pero contratos grandes.</p>
+        <div class="size">🟢 Contratos grandes · Proceso largo · Requiere facturación</div>
+      </div>
+      <div class="market-card tier2">
+        <h4>🔧 Certificaciones Técnicas y Competencias</h4>
+        <p>Organismos certificadores de competencias laborales (CONOCER), instituciones técnicas, ICATEP, CECATI. Emiten certificaciones de competencia con validez oficial.</p>
+        <div class="size">🟢 Validez oficial · Volumen alto · Proceso estandarizado</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-tier3" class="tab-panel">
+    <div class="grid-2">
+      <div class="market-card tier3">
+        <h4>🌎 Expansión LATAM</h4>
+        <p>Colombia, Argentina, Chile, Perú tienen el mismo problema. La plataforma ya es multilingüe en estructura. Expansión posible con adaptación de métodos de pago (Stripe, PayU, etc.) y ajuste de precios.</p>
+        <div class="size">🟡 Expansión natural · Requiere adaptación de pagos</div>
+      </div>
+      <div class="market-card tier3">
+        <h4>🎨 Creators y Educadores Independientes</h4>
+        <p>Coaches, instructores de YouTube, creadores de contenido que venden cursos y quieren dar certificados profesionales. Mercado masivo pero ticket bajo. Modelo freemium podría funcionar.</p>
+        <div class="size">🟡 Volumen enorme · Ticket bajo · Viral</div>
+      </div>
+      <div class="market-card tier3">
+        <h4>🏆 Reconocimientos y Awards Corporativos</h4>
+        <p>Empresas que emiten reconocimientos, badges y premios a empleados (employee recognition). Usos creativos del sistema de certificados más allá de la educación formal.</p>
+        <div class="size">🟡 Nuevo segmento · Alto valor percibido</div>
+      </div>
+      <div class="market-card tier3">
+        <h4>⚡ API / White-Label B2B</h4>
+        <p>Ofrecer Kertif como servicio de backend para que otras plataformas (LMS, HRMS, ERP) integren emisión de certificados via API. Revenue por volumen de API calls o por cert emitido.</p>
+        <div class="size">🟡 Requiere desarrollo API · Alto potencial</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-receptor" class="tab-panel">
+    <div class="card">
+      <h3 class="sub">El mercado receptor — el otro lado de la red</h3>
+      <p style="font-size:14px; color:var(--text-muted); margin-bottom:16px;">Los receptores son usuarios B2C. Llegan orgánicamente cuando un emisor les envía un certificado. Una vez dentro, pueden usar el servicio de digitalización.</p>
+      <div class="grid-3">
+        <div style="padding:16px; background:var(--gray-light); border-radius:10px;">
+          <strong style="font-size:14px;">👨‍🎓 Profesionista</strong>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">Quiere tener todos sus certificados en un solo lugar, verificables y compartibles en LinkedIn. Ideal para perfiles en búsqueda activa de empleo.</p>
+        </div>
+        <div style="padding:16px; background:var(--gray-light); border-radius:10px;">
+          <strong style="font-size:14px;">🎓 Estudiante</strong>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">Acumula certificados de cursos, talleres y diplomados para complementar su CV. El perfil público Kertif actúa como portafolio de credenciales.</p>
+        </div>
+        <div style="padding:16px; background:var(--gray-light); border-radius:10px;">
+          <strong style="font-size:14px;">🏢 Empleado Corporativo</strong>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">Recibe certificados de capacitaciones de su empresa. Acumula credenciales a lo largo de su carrera. Puede digitalizar certs antiguos en papel.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ COMPETENCIA ═══════════════════════════ -->
+<section class="section" id="competencia">
+  <div class="section-header">
+    <span class="tag">Competencia</span>
+    <h2>Landscape competitivo</h2>
+  </div>
+
+  <table>
+    <thead><tr><th>Competidor</th><th>Modelo</th><th>Fortaleza</th><th>Debilidad vs. Kertif</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Credly (US)</strong></td>
+        <td>Badges digitales, B2B</td>
+        <td>Estándar global, Open Badges</td>
+        <td>Caro, en inglés, no integra MercadoPago, no orientado a México</td>
+      </tr>
+      <tr>
+        <td><strong>Accredible (US)</strong></td>
+        <td>Certificados y badges, B2B</td>
+        <td>Integraciones con LMS</td>
+        <td>Pricing en USD, sin soporte para pagos MX, sin digitalización</td>
+      </tr>
+      <tr>
+        <td><strong>Canva + PDF manual</strong></td>
+        <td>DIY, sin plataforma</td>
+        <td>Gratuito, flexible en diseño</td>
+        <td>Sin verificación, sin URL pública, sin gestión de receptores</td>
+      </tr>
+      <tr>
+        <td><strong>Google Forms + Certificado</strong></td>
+        <td>DIY con automatización</td>
+        <td>Gratuito con Google Workspace</td>
+        <td>Sin verificación, sin perfil de receptor, no escalable</td>
+      </tr>
+      <tr>
+        <td><strong>LinkedIn Learning</strong></td>
+        <td>Cursos propios de LinkedIn</td>
+        <td>Integración nativa LinkedIn</td>
+        <td>No permite que terceros emitan certs, solo su propio contenido</td>
+      </tr>
+      <tr>
+        <td><strong>Instituciones in-house</strong></td>
+        <td>Sistema propio</td>
+        <td>Control total</td>
+        <td>Costo de desarrollo $$$, mantenimiento, sin interoperabilidad</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout success mt-24">
+    <div>
+      <strong>Ventaja competitiva de Kertif</strong>
+      <p>Única plataforma en México con: (1) precios en MXN + MercadoPago, (2) emisión masiva + individual, (3) digitalización de certs físicos, (4) perfil público de receptor, y (5) verificación de identidad del emisor — todo en español para el mercado local.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ OPEN BADGES 3.0 ═══════════════════════════ -->
+<section class="section" id="open-badges">
+  <div class="section-header">
+    <span class="tag">Credenciales Interoperables</span>
+    <h2>Open Badges 3.0 — credenciales que el mundo reconoce</h2>
+    <p>Kertif emite cada certificado también como un <strong>Open Badge 3.0</strong>: el estándar abierto y global de credenciales digitales (1EdTech + W3C Verifiable Credentials). Esto convierte un certificado de Kertif en una credencial verificable que LinkedIn, Credly, Canvas y verificadores de más de 90 países entienden — sin costo adicional y sin depender de ningún proveedor.</p>
+  </div>
+
+  <div class="grid-4 mt-24">
+    <div class="stat green">
+      <div class="value">$0</div>
+      <div class="label">Costo de la tecnología</div>
+    </div>
+    <div class="stat blue">
+      <div class="value">90+</div>
+      <div class="label">Países que reconocen el estándar</div>
+    </div>
+    <div class="stat red">
+      <div class="value">1.84M+</div>
+      <div class="label">Badges emitidos en el mundo</div>
+    </div>
+    <div class="stat amber">
+      <div class="value">100%</div>
+      <div class="label">Retroactivo a certs históricos</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="grid-2">
+    <div class="card">
+      <h3 class="sub">Beneficios para el negocio</h3>
+      <ul style="font-size:14px; color:var(--text-muted); line-height:1.9; padding-left:18px;">
+        <li><strong>Interoperabilidad global:</strong> el receptor agrega su credencial a LinkedIn con un clic; cualquier verificador del ecosistema (Credly, Canvas, universidades) la valida.</li>
+        <li><strong>Costo cero:</strong> estándar abierto, firma criptográfica local, <strong>sin blockchain, sin comisiones, sin servicios externos y sin membresía obligatoria</strong>.</li>
+        <li><strong>Estándar neutral:</strong> respaldado por el consorcio sin fines de lucro 1EdTech y por el W3C — no es tecnología propietaria de una empresa.</li>
+        <li><strong>Infalsificable:</strong> cada badge va firmado con criptografía Ed25519; alterar un solo byte invalida la credencial.</li>
+        <li><strong>Firma única por emisor:</strong> cada institución tiene su propia identidad criptográfica (<code>did:web</code>) alojada en kertif.com, sin que el emisor tenga que registrarse en ningún lado.</li>
+        <li><strong>Retroactivo:</strong> al activarlo, se generan badges para <em>todos</em> los certificados históricos del emisor, con la <strong>fecha original</strong> de cada uno.</li>
+        <li><strong>Verificación pública sin login:</strong> endpoints abiertos que cualquier tercero consulta para confirmar autenticidad y vigencia.</li>
+        <li><strong>A prueba de futuro:</strong> la arquitectura ya está lista para la prueba Data Integrity que exige la certificación oficial 1EdTech, sin rehacer nada.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 class="sub">¿Por qué Open Badges y no blockchain (OpenCerts)?</h3>
+      <p style="font-size:14px; color:var(--text-muted); line-height:1.8;">
+        Se evaluó OpenCerts/OpenAttestation (basado en blockchain). Open Badges resultó superior para Kertif en los dos criterios clave:
+      </p>
+      <table style="margin-top:12px;">
+        <thead><tr><th>Criterio</th><th>Open Badges</th><th>OpenCerts</th></tr></thead>
+        <tbody>
+          <tr><td>Costo</td><td><span class="badge green">$0</span></td><td><span class="badge amber">Gas fees recurrentes</span></td></tr>
+          <tr><td>Implementación</td><td>Python puro (encaja)</td><td>Node + cripto/contratos</td></tr>
+          <tr><td>Reconocimiento</td><td>Global (LinkedIn, etc.)</td><td>Singapur / comercio</td></tr>
+          <tr><td>Derecho al olvido</td><td><span class="badge green">Revoca + borra</span></td><td><span class="badge red">Inmutable (conflicto legal)</span></td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:13px; color:var(--text-muted); line-height:1.7; margin-top:12px;">
+        La inmutabilidad de blockchain choca con las obligaciones de cancelación de datos (LFPDPPP/GDPR) que Kertif debe cumplir. Open Badges permite <strong>revocar y borrar PII</strong> cuando la ley lo exige.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout success mt-24">
+    <div>
+      <strong>Posicionamiento competitivo</strong>
+      <p>Open Badges 3.0 coloca a Kertif al nivel de Credly y Accredible en interoperabilidad de credenciales — pero en <strong>MXN, en español, con MercadoPago y a costo cero</strong> de tecnología de credenciales. Es un diferenciador directo frente a los certificados PDF/DIY y frente a las soluciones extranjeras caras.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ CANAL DE YOUTUBE ═══════════════════════════ -->
+<section class="section" id="youtube">
+  <div class="section-header">
+    <span class="tag">Marketing &amp; Growth</span>
+    <h2>Canal de YouTube "Kertif" — el playbook Platzi</h2>
+    <p>Atraer clientela con contenido educativo gratuito que construye audiencia, autoridad y deseo de certificarse. El video no vende Kertif: vende la idea de que <strong>demostrar lo que sabes</strong> es lo que cambia tu carrera. Kertif aparece al final, como la herramienta natural para hacerlo.</p>
+  </div>
+
+  <!-- ── La estrategia ────────────────────────────────────────────── -->
+  <h3 class="sub">La estrategia: contenido como motor de adquisición</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h4 style="font-size:15px;font-weight:700;margin-bottom:8px;color:var(--navy-dark);">📈 Cómo se viralizó Platzi</h4>
+      <p style="font-size:13.5px;color:var(--text-muted);line-height:1.8;">
+        Platzi no empezó vendiendo cursos: empezó <strong>regalando conocimiento</strong>. Charlas en vivo, contenido motivacional sobre crecimiento profesional, clips cortos virales y una narrativa repetida hasta el cansancio — <em>"el título universitario ya no es suficiente, lo que importa es lo que sabes hacer"</em>. Ese mensaje creó una audiencia emocionalmente comprometida <strong>antes</strong> de pedirle un peso. El curso fue solo la consecuencia.
+      </p>
+    </div>
+    <div class="card">
+      <h4 style="font-size:15px;font-weight:700;margin-bottom:8px;color:var(--navy-dark);">🎯 Cómo lo replicamos en Kertif</h4>
+      <p style="font-size:13.5px;color:var(--text-muted);line-height:1.8;">
+        Mismo mecanismo, ángulo propio: Kertif no enseña habilidades — Kertif es la <strong>prueba</strong> de que las tienes. Nuestro contenido habla de la historia, el valor y el futuro de <strong>cómo demostramos el conocimiento</strong>. Cada video deja al espectador con la misma conclusión: <em>"necesito acumular y custodiar mis credenciales"</em>. Ahí entra Kertif, sin fricción.
+      </p>
+    </div>
+  </div>
+
+  <!-- ── El funnel ────────────────────────────────────────────── -->
+  <h3 class="sub mt-24">El funnel de contenido</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-step"><div class="icon amber">🎬</div><strong>Atraer</strong><p>Shorts virales sobre historia y futuro del conocimiento</p></div>
+      <div class="flow-step"><div class="icon blue">🧠</div><strong>Educar</strong><p>Videos largos: credenciales, carrera modular, casos</p></div>
+      <div class="flow-step"><div class="icon green">❤️</div><strong>Convertir deseo</strong><p>"Necesito proteger y mostrar lo que sé"</p></div>
+      <div class="flow-step"><div class="icon navy">🏅</div><strong>Adquirir</strong><p>Receptor crea perfil; emisor descubre Kertif</p></div>
+    </div>
+    <div class="callout info" style="margin-bottom:0;">
+      <div>
+        <strong>Doble cosecha</strong>
+        <p>El contenido alimenta los dos lados de la red: el <strong>receptor</strong> que quiere coleccionar credenciales, y la <strong>institución/emisor</strong> que ve la demanda y decide emitir con Kertif. Un solo video trabaja para ambos mercados.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Pilares de contenido ────────────────────────────────────────────── -->
+  <h3 class="sub mt-24">Pilares de contenido del canal</h3>
+  <div class="grid-3">
+    <div class="market-card tier1">
+      <h4>🏛 Historia &amp; cultura</h4>
+      <p>Cómo la humanidad ha demostrado el conocimiento a lo largo del tiempo. Alto potencial viral, bajo tono comercial.</p>
+      <div class="size">Gancho / Top of funnel</div>
+    </div>
+    <div class="market-card tier2">
+      <h4>🧭 Carrera moderna</h4>
+      <p>Aprendizaje modular, micro-credenciales, cómo construir un portafolio de logros que sí importa.</p>
+      <div class="size">Educación / Mid funnel</div>
+    </div>
+    <div class="market-card tier3">
+      <h4>🛠 Producto &amp; casos</h4>
+      <p>Tutoriales, historias de emisores, demostraciones de verificación y perfil público.</p>
+      <div class="size">Conversión / Bottom funnel</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ════════════════ VIDEO #1 ════════════════ -->
+  <h3 class="sub">🎬 Video #1 (corto) — "Cómo demostramos lo que sabemos"</h3>
+  <p style="font-size:14px;color:var(--text-muted);line-height:1.8;">
+    Primer video del pilar <strong>Historia &amp; cultura</strong>. El protagonista es el <strong>valor histórico de la información</strong>: un recorrido por las formas en que la humanidad ha probado el conocimiento. El giro final introduce la idea de la carrera modular y las certificaciones digitales — y solo ahí se menciona Kertif, en una frase.
+  </p>
+
+  <div style="margin:14px 0;">
+    <span class="pill navy">Formato vertical 9:16</span>
+    <span class="pill amber">Duración 50–60 s</span>
+    <span class="pill blue">YouTube Shorts</span>
+    <span class="pill blue">TikTok</span>
+    <span class="pill blue">Instagram Reels</span>
+    <span class="pill green">Objetivo: alcance</span>
+  </div>
+
+  <div class="callout warning">
+    <div>
+      <strong>Regla de oro del guion</strong>
+      <p>≈90% del video es historia pura y fascinante. Kertif aparece solo en los últimos ~7 segundos, como conclusión natural — nunca como interrupción comercial. Si se siente a anuncio, perdimos el alcance.</p>
+    </div>
+  </div>
+
+  <!-- Guion beat por beat -->
+  <h4 style="font-size:15px;font-weight:700;margin:24px 0 12px;color:var(--navy-dark);">Guion — locución + visual</h4>
+  <div class="process">
+
+    <div class="process-step">
+      <div class="step-num">0s</div>
+      <div class="step-content">
+        <h4>Gancho (0:00–0:04)</h4>
+        <p><strong>Locución:</strong> "Durante miles de años, demostrar lo que sabías no era cuestión de un papel… podía definir tu lugar en la sociedad."</p>
+        <p style="margin-top:6px;"><strong>Visual:</strong> Plano cerrado de manos abriendo un pergamino con sello de cera. Texto en pantalla: <em>"¿Cómo pruebas lo que sabes?"</em></p>
+        <span class="badge amber">Hook fuerte primeros 3s</span>
+      </div>
+    </div>
+
+    <div class="process-step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>El aprendiz y el maestro (0:04–0:12)</h4>
+        <p><strong>Locución:</strong> "En la antigüedad no había títulos. Aprendías junto a un maestro durante años, y tu única credencial era… el trabajo de tus propias manos."</p>
+        <p style="margin-top:6px;"><strong>Visual:</strong> Taller artesanal, herramientas antiguas, un aprendiz observando. Texto: <em>"La prueba eras tú."</em></p>
+      </div>
+    </div>
+
+    <div class="process-step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>El diploma de bronce romano (0:12–0:22)</h4>
+        <p><strong>Locución:</strong> "Roma fue más lejos: a sus soldados veteranos les entregaba un <em>diploma</em> grabado en bronce. La palabra significaba 'documento doblado'. Era prueba oficial de servicio… y de ciudadanía."</p>
+        <p style="margin-top:6px;"><strong>Visual:</strong> Tablilla de bronce con inscripción latina, museo. Texto: <em>"Diploma = 'documento doblado' (griego)."</em></p>
+        <span class="badge blue">Dato curioso = retención</span>
+      </div>
+    </div>
+
+    <div class="process-step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>La obra maestra de los gremios (0:22–0:32)</h4>
+        <p><strong>Locución:</strong> "En la Edad Media, para pasar de aprendiz a maestro tenías que crear una pieza única: tu 'obra maestra'. El gremio la juzgaba, y solo entonces podías ejercer. De ahí viene la palabra."</p>
+        <p style="margin-top:6px;"><strong>Visual:</strong> Vitral, herrería, un objeto finamente trabajado. Texto: <em>"'Obra maestra' = tu examen final."</em></p>
+      </div>
+    </div>
+
+    <div class="process-step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Nacen las universidades (0:32–0:42)</h4>
+        <p><strong>Locución:</strong> "En 1088 abrió Bolonia, la primera universidad. Con ella llegó la <em>licentia docendi</em>: el permiso oficial para enseñar. El primer 'título' de la historia. Por mil años, ese papel fue la máxima prueba de conocimiento."</p>
+        <p style="margin-top:6px;"><strong>Visual:</strong> Manuscritos, sellos lacrados, aula medieval. Texto: <em>"1088 — el primer título."</em></p>
+      </div>
+    </div>
+
+    <div class="process-step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <h4>El giro: el conocimiento se volvió modular (0:42–0:53)</h4>
+        <p><strong>Locución:</strong> "Pero algo cambió. Hoy ya no necesitas una licenciatura o maestría completa para demostrar que sabes algo. El conocimiento se volvió modular: lo aprendes por piezas, cuando lo necesitas. Y la mejor forma de probarlo es acumular tus certificaciones digitales — cada una, una prueba viva de lo que dominas."</p>
+        <p style="margin-top:6px;"><strong>Visual:</strong> Transición de pergamino antiguo a credenciales digitales / badges apilándose en una pantalla. Texto: <em>"El conocimiento ya no se mide en años, sino en pruebas."</em></p>
+        <span class="badge green">Mensaje central</span>
+      </div>
+    </div>
+
+    <div class="process-step">
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <h4>Cierre + Kertif (0:53–1:00)</h4>
+        <p><strong>Locución:</strong> "Mantén tus certificaciones en orden y mejora tus oportunidades profesionales. En <strong>Kertif</strong> guardas, compartes y verificas todas tus credenciales en un solo lugar."</p>
+        <p style="margin-top:6px;"><strong>Visual:</strong> Perfil público de Kertif con varias credenciales y código QR. Logo Kertif. Texto: <em>"Tus credenciales, verificables. — kertif.com"</em></p>
+        <span class="badge red">Única mención de marca</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CTA & distribución -->
+  <div class="grid-2 mt-24">
+    <div class="card">
+      <h4 style="font-size:15px;font-weight:700;margin-bottom:8px;color:var(--navy-dark);">📝 Texto en pantalla / título</h4>
+      <p style="font-size:13.5px;color:var(--text-muted);line-height:1.8;">
+        <strong>Título:</strong> "Así demostramos lo que sabemos (en 3,000 años)"<br>
+        <strong>Descripción:</strong> Del pergamino al badge digital — la historia de cómo probamos el conocimiento, y por qué hoy tus certificaciones valen más que nunca.<br>
+        <strong>CTA fijado:</strong> "¿Coleccionas tus certificaciones? 👇"
+      </p>
+    </div>
+    <div class="card">
+      <h4 style="font-size:15px;font-weight:700;margin-bottom:8px;color:var(--navy-dark);">#️⃣ Hashtags sugeridos</h4>
+      <div style="margin-top:6px;">
+        <span class="pill blue">#historia</span>
+        <span class="pill blue">#conocimiento</span>
+        <span class="pill blue">#desarrolloprofesional</span>
+        <span class="pill blue">#certificaciones</span>
+        <span class="pill blue">#aprendizaje</span>
+        <span class="pill blue">#carrera</span>
+        <span class="pill green">#Kertif</span>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.7;margin-top:12px;">
+        Publicar simultáneo en Shorts, TikTok y Reels. Misma versión, sin marcas de agua de otras plataformas. Probar 2–3 ganchos distintos (A/B) en los primeros 3 segundos.
+      </p>
+    </div>
+  </div>
+
+  <div class="callout success mt-24">
+    <div>
+      <strong>Por qué este video funciona</strong>
+      <p>Entrega valor real (historia memorable y compartible) sin pedir nada, igual que el playbook de Platzi. El espectador termina sintiendo que <em>sus</em> credenciales importan — y Kertif aparece justo cuando esa idea está más viva. El alcance lo da la historia; la conversión, la conclusión.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FLUJOS DE USUARIO ═══════════════════════════ -->
+<section class="section" id="flujos">
+  <div class="section-header">
+    <span class="tag">Flujos de Usuario</span>
+    <h2>Journeys completos de cada rol</h2>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('flow-issuer')">🏛 Emisor</button>
+    <button class="tab-btn" onclick="showTab('flow-recipient')">🎓 Receptor</button>
+    <button class="tab-btn" onclick="showTab('flow-digit')">📄 Digitalización</button>
+    <button class="tab-btn" onclick="showTab('flow-verif')">✅ Verificación</button>
+  </div>
+
+  <div id="tab-flow-issuer" class="tab-panel active">
+    <h3 class="sub">Flujo completo del Emisor</h3>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="icon navy">📝</div>
+        <strong>Registro</strong>
+        <p>Email o Google/LinkedIn via allauth</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon blue">👤</div>
+        <strong>Completar perfil</strong>
+        <p>Nombre, logo, datos de emisor</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon amber">💳</div>
+        <strong>Pago activación</strong>
+        <p>$499 MXN via MercadoPago</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon green">📚</div>
+        <strong>Crear curso</strong>
+        <p>Nombre, tipo, duración, descripción</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon blue">🏆</div>
+        <strong>Emitir certs</strong>
+        <p>Individual o masivo (CSV)</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon amber">💰</div>
+        <strong>Pago por cert</strong>
+        <p>$35 MXN × N certificados</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon green">✉️</div>
+        <strong>Notificación</strong>
+        <p>Email al receptor con link</p>
+      </div>
+    </div>
+
+    <h3 class="sub" style="margin-top:32px;">Proceso de emisión detallado</h3>
+    <div class="process">
+      <div class="process-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Crear un Curso</h4>
+          <p>El emisor crea el "contexto" del certificado: nombre del curso, tipo (Diplomado, Capacitación, Certificación, etc.), duración, idioma, imagen, validez oficial (REVOE u otra institución). El curso puede reutilizarse para múltiples grupos/generaciones.</p>
+          <span class="badge green">Sin costo</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Seleccionar modo de emisión</h4>
+          <p>Desde el detalle del curso, el emisor elige entre emitir <strong>un certificado</strong> (formulario individual) o <strong>varios certificados</strong> (emisión masiva via CSV con template descargable).</p>
+          <span class="badge blue">Individual o masivo</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Datos del receptor</h4>
+          <p>Por cada certificado: nombre, apellido, email del receptor, CURP (opcional), teléfono, foto, fecha de inicio y fin del curso, calificación (si aplica). El sistema verifica si el email ya tiene cuenta en Kertif para pre-vincular.</p>
+          <span class="badge amber">Datos sensibles — encriptados en prod</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Agregar al carrito y checkout</h4>
+          <p>Los certificados se agregan al carrito como ítems de tipo <code>certificate_emission</code> a $35 c/u (o el precio custom del emisor). Se puede aplicar cupón antes de pagar. El checkout crea el registro de Payment en estado <code>pending</code>.</p>
+          <span class="badge blue">Precio snapshot en el momento del checkout</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>Pago con MercadoPago Card Brick</h4>
+          <p>El Card Payment Brick de MercadoPago se muestra en el checkout. El emisor paga con tarjeta. MercadoPago envía el webhook de confirmación a Kertif.</p>
+          <span class="badge amber">3D Secure incluido</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <h4>Activación de certificados</h4>
+          <p>Al recibir el webhook de pago aprobado, <code>process_approved_payment()</code> activa los certificados (status → <code>Active</code>). El proceso es idempotente: pagos duplicados del mismo issuer son marcados como <code>superseded</code>.</p>
+          <span class="badge green">Automático via webhook</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-flow-recipient" class="tab-panel">
+    <h3 class="sub">Flujo completo del Receptor</h3>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="icon amber">✉️</div>
+        <strong>Recibe email</strong>
+        <p>Notificación de cert emitido a su nombre</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon blue">📝</div>
+        <strong>Registro / Login</strong>
+        <p>Con el mismo email del cert</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon blue">👤</div>
+        <strong>Completar perfil</strong>
+        <p>Nombre, foto, LinkedIn, website</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon green">🔗</div>
+        <strong>Reclamar cert</strong>
+        <p>Vincula el cert a su cuenta</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon navy">🌐</div>
+        <strong>Perfil público</strong>
+        <p>Cert aparece en su perfil</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon blue">🔗</div>
+        <strong>Compartir</strong>
+        <p>LinkedIn, QR, URL pública</p>
+      </div>
+    </div>
+
+    <div class="callout info mt-24">
+      <div>
+        <strong>Vinculación automática</strong>
+        <p>Si el receptor ya tiene cuenta en Kertif con el mismo email al que se emitió el certificado, el sistema lo pre-vincula automáticamente al momento de la emisión. No necesita hacer nada extra — el certificado aparece directo en su dashboard.</p>
+      </div>
+    </div>
+
+    <h3 class="sub">Desvinculación y Revinculación</h3>
+    <div class="process">
+      <div class="process-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Desvinculación</h4>
+          <p>Tanto el emisor como el receptor pueden desvincular un certificado. Al desvincularlo, el cert desaparece de ambos dashboards y queda en el historial de "Desvinculados". Se registra motivo y fecha.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Solicitud de revinculación</h4>
+          <p>El emisor puede solicitar revincular un cert desvinculado. Se crea una <code>CertificateRelinkRequest</code> con status <code>pending</code>. El receptor recibe una notificación in-app.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Aceptar o Ignorar</h4>
+          <p>El receptor puede aceptar (cert se restaura, status → <code>accepted</code>) o ignorar (status → <code>ignored</code>, archivado permanentemente). No se puede eliminar — queda en auditoría.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-flow-digit" class="tab-panel">
+    <h3 class="sub">Flujo de Digitalización de Certificados Físicos</h3>
+    <p class="text-muted" style="margin-bottom:20px;">Permite a receptores convertir certificados físicos (papel) en versiones digitales verificables, aunque la institución emisora no use Kertif.</p>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="icon blue">📤</div>
+        <strong>Upload</strong>
+        <p>Receptor sube foto/scan del cert físico</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon amber">🛒</div>
+        <strong>Selecciona plan</strong>
+        <p>Individual $40 o Paquete 10 por $350</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon amber">💳</div>
+        <strong>Pago</strong>
+        <p>MercadoPago Card Brick</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon navy">🔍</div>
+        <strong>Revisión Staff</strong>
+        <p>Staff verifica autenticidad del documento</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon green">✅</div>
+        <strong>Cert digital</strong>
+        <p>Se crea cert digital con URL pública y QR</p>
+      </div>
+      <div class="flow-step">
+        <div class="icon blue">🌐</div>
+        <strong>Público</strong>
+        <p>Aparece en perfil del receptor</p>
+      </div>
+    </div>
+    <div class="callout warning mt-16">
+      <div>
+        <strong>Nota operativa</strong>
+        <p>El proceso de revisión del staff es el cuello de botella. A escala, este paso podría semi-automatizarse con IA para detectar fraudes antes de la revisión humana final.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-flow-verif" class="tab-panel">
+    <h3 class="sub">Flujo de Verificación de Identidad del Emisor</h3>
+    <p class="text-muted" style="margin-bottom:20px;">Los emisores pueden solicitar un "Verified Issuer Certificate" — una credencial que acredita su identidad institucional, añadiendo credibilidad a sus certificados emitidos.</p>
+    <div class="process">
+      <div class="process-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Solicitud de verificación</h4>
+          <p>El emisor sube documentos de identidad (INE, RFC, constancia de situación fiscal) y documentos de representación institucional.</p>
+          <span class="badge amber">Documentos muy sensibles — protección especial</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Revisión por staff</h4>
+          <p>El panel de management muestra la solicitud con todos los documentos. El staff puede aprobar o rechazar con motivo.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Emisión del Verified Issuer Certificate</h4>
+          <p>Al aprobar, se emite automáticamente un <code>issuer-certificate</code> (tipo especial) — la credencial verificable del emisor. Añade un badge de verificación en el perfil público del emisor y en sus certificados emitidos.</p>
+          <span class="badge green">Certificado tipo: issuer-certificate</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FLUJO DE PAGOS ═══════════════════════════ -->
+<section class="section" id="pagos">
+  <div class="section-header">
+    <span class="tag">Flujo de Pagos</span>
+    <h2>Arquitectura del sistema de pagos</h2>
+    <p>Todos los pagos corren por MercadoPago Orders API + Card Payment Brick. El sistema es asíncrono y 100% webhook-driven.</p>
+  </div>
+
+  <div class="process">
+    <div class="process-step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4><code>checkout()</code> — Creación del Payment</h4>
+        <p>Al entrar al checkout, se crea el registro <code>Payment</code> en estado <code>pending</code>. El <code>cart_snapshot</code> (JSON inmutable) congela los precios y ítems del momento exacto de checkout. Los <code>PaymentCertificateRel</code> también se crean aquí.</p>
+        <span class="badge amber">cart_snapshot es inmutable — nunca se modifica</span>
+      </div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>MercadoPago Card Payment Brick</h4>
+        <p>El frontend renderiza el Brick de MercadoPago (iframe seguro con gestión de PCI). El usuario ingresa sus datos de tarjeta directamente en el Brick. Kertif nunca toca datos de tarjeta.</p>
+        <span class="badge blue">3D Secure + tokenización MercadoPago</span>
+      </div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4><code>process_order()</code> — Envío a MercadoPago</h4>
+        <p>Al confirmar pago, el frontend envía el <code>payment_method_id</code> al backend. Kertif llama a la API de MercadoPago Orders con el monto del cart_snapshot. MercadoPago responde con <code>approved</code>, <code>rejected</code> o <code>in_process</code>.</p>
+      </div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4><code>payment_webhook()</code> — Confirmación asíncrona</h4>
+        <p>MercadoPago notifica vía webhook (endpoint <code>@csrf_exempt</code>) el resultado final. <code>process_approved_payment(payment)</code> activa los certificados y llama a <code>_supersede_duplicate_payments()</code>. La función es idempotente — doble ejecución no duplica efectos.</p>
+        <span class="badge green">Idempotente · Atómico via select_for_update()</span>
+      </div>
+    </div>
+    <div class="process-step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <h4>Manejo de pagos duplicados</h4>
+        <p>Si un usuario paga dos veces por los mismos certificados (doble click, sesiones paralelas), <code>_supersede_duplicate_payments()</code> detecta el conflicto via <code>PaymentCertificateRel</code> y marca el pago anterior como <code>superseded</code> con referencia al pago aprobado.</p>
+        <span class="badge blue">Status: superseded · Referencia: superseded_by FK</span>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Estados del pago</h3>
+  <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
+    <div style="padding:10px 16px; background:var(--amber-light); border-radius:8px; font-size:13px;"><strong>pending</strong> — Checkout iniciado, esperando pago</div>
+    <div style="padding:10px 16px; background:var(--green-light); border-radius:8px; font-size:13px;"><strong>approved</strong> — Pago confirmado, certs activos</div>
+    <div style="padding:10px 16px; background:var(--red-light); border-radius:8px; font-size:13px;"><strong>rejected</strong> — MercadoPago rechazó el pago</div>
+    <div style="padding:10px 16px; background:#f1f5f9; border-radius:8px; font-size:13px;"><strong>superseded</strong> — Reemplazado por otro pago aprobado</div>
+    <div style="padding:10px 16px; background:#fce7f3; border-radius:8px; font-size:13px;"><strong>refunded</strong> — Reembolsado</div>
+    <div style="padding:10px 16px; background:#f3f4f6; border-radius:8px; font-size:13px;"><strong>cancelled</strong> — Cancelado antes de procesar</div>
+  </div>
+
+  <hr class="divider">
+  <h3 class="sub">Pruebas de pago (Sandbox MercadoPago) 🧪</h3>
+  <p style="font-size:14px; color:var(--text-muted); line-height:1.7;">
+    Para probar el checkout sin cobrar dinero real, usa <strong>únicamente</strong> estas tarjetas de
+    prueba de MercadoPago para México. Evita tarjetas reales o inventadas: generan errores.
+  </p>
+  <p style="font-size:14px; color:var(--text-muted); line-height:1.7;">
+    Cuando un pago es rechazado, el usuario ve un <strong>banner con el motivo exacto que devuelve
+    MercadoPago</strong> (fondos insuficientes, CVV inválido, etc.) y puede reintentar sin salir del
+    checkout — ya no se muestran alertas genéricas del navegador. Todo el detalle queda en consola para
+    depuración. Cubierto por tests automatizados con cada código de prueba.
+  </p>
+
+  <div class="callout info" style="margin:14px 0;">
+    <div>
+      <strong>📧 Regla obligatoria del correo</strong>
+      <p>En el entorno de pruebas, el correo del comprador <strong>SIEMPRE debe incluir <code>@testuser.com</code></strong> (por ejemplo <code>comprador@testuser.com</code>). Si usas un correo real el pago de prueba falla.</p>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Tarjeta</th><th>Número</th><th>Cód. seguridad</th><th>Caducidad</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge blue">Mastercard</span></td><td><code>5474 9254 3267 0366</code></td><td>123</td><td>11/30</td></tr>
+      <tr><td><span class="badge blue">Visa</span></td><td><code>4075 5957 1648 3764</code></td><td>123</td><td>11/30</td></tr>
+      <tr><td><span class="badge green">Mastercard Débito</span></td><td><code>5579 0534 6148 2647</code></td><td>1234</td><td>11/30</td></tr>
+      <tr><td><span class="badge green">Visa Débito</span></td><td><code>4189 1412 2126 7633</code></td><td>123</td><td>11/30</td></tr>
+    </tbody>
+  </table>
+
+  <p style="font-size:14px; color:var(--text-muted); line-height:1.7; margin-top:16px;">
+    Para forzar un resultado de pago específico, escribe el código de estado en el
+    <strong>nombre del titular de la tarjeta</strong>:
+  </p>
+  <table>
+    <thead><tr><th>Nombre del titular</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr><td><code>APRO</code></td><td><span class="badge green">Pago aprobado</span></td></tr>
+      <tr><td><code>OTHE</code></td><td>Rechazado por error general</td></tr>
+      <tr><td><code>CONT</code></td><td><span class="badge amber">Pendiente de pago</span></td></tr>
+      <tr><td><code>CALL</code></td><td>Rechazado con validación para autorizar</td></tr>
+      <tr><td><code>FUND</code></td><td>Rechazado por importe insuficiente</td></tr>
+      <tr><td><code>SECU</code></td><td>Rechazado por código de seguridad inválido</td></tr>
+      <tr><td><code>EXPI</code></td><td>Rechazado por fecha de vencimiento</td></tr>
+      <tr><td><code>FORM</code></td><td>Rechazado por error de formulario</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════ LEGAL & COMPLIANCE ═══════════════════════════ -->
+<section class="section" id="legal">
+  <div class="section-header">
+    <span class="tag">Legal &amp; Compliance</span>
+    <h2>Marco legal y protección de datos</h2>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3 class="sub">Leyes aplicables</h3>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="callout info"><div><strong>LFPDPPP (México)</strong><p>Ley Federal de Protección de Datos Personales en Posesión de los Particulares. Aplica a todos los datos de usuarios mexicanos.</p></div></div>
+        <div class="callout info"><div><strong>GDPR (Unión Europea)</strong><p>Aplica si hay usuarios residentes en la UE. Plazo de respuesta a solicitudes de eliminación: 30 días calendario.</p></div></div>
+        <div class="callout info"><div><strong>COPPA (USA)</strong><p>Aplica a menores de 13 años. Política: eliminación inmediata si se detecta usuario menor de 13.</p></div></div>
+      </div>
+    </div>
+    <div>
+      <h3 class="sub">Períodos de retención de datos</h3>
+      <table>
+        <thead><tr><th>Dato</th><th>Retención</th></tr></thead>
+        <tbody>
+          <tr><td>Registros de pago / facturas</td><td><strong>10 años</strong> (SAT / CFF Art.30)</td></tr>
+          <tr><td>Cuenta y perfil del usuario</td><td>Hasta solicitud de eliminación + 30 días</td></tr>
+          <tr><td>Shells de certificados</td><td><strong>Indefinido</strong> (anonimizados)</td></tr>
+          <tr><td>Documentos de verificación</td><td>Decisión + <strong>12 meses</strong></td></tr>
+          <tr><td>Solicitudes de contacto</td><td><strong>12 meses</strong></td></tr>
+          <tr><td>Sesiones y cookies</td><td>Fin de sesión / 30 días (remember me)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout danger mt-24">
+    <div>
+      <strong>⚠️ Issue crítico pendiente antes de producción a escala</strong>
+      <p><code>Payment.user</code> tiene <code>on_delete=CASCADE</code>. Si se elimina un usuario, sus registros de pago se eliminan en cascada — violando la obligación de retención fiscal de 10 años del SAT. Antes del lanzamiento a escala, cambiar a <code>on_delete=SET_NULL</code> y guardar datos anonimizados del usuario en <code>Payment.metadata</code>.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Datos sensibles y su manejo</h3>
+  <table>
+    <thead><tr><th>Categoría</th><th>Ejemplos</th><th>Sensibilidad</th><th>Base legal</th></tr></thead>
+    <tbody>
+      <tr><td>Perfil del usuario</td><td>email, nombre, foto, LinkedIn</td><td>Normal</td><td>Contrato (Art.8 LFPDPPP)</td></tr>
+      <tr><td>Datos del receptor del cert</td><td>nombre, email, teléfono, CURP</td><td>Normal–Sensible</td><td>Interés legítimo del emisor</td></tr>
+      <tr><td>Documentos de verificación</td><td>INE scan, comprobante domicilio</td><td><strong>Muy sensible</strong></td><td>Consentimiento explícito</td></tr>
+      <tr><td>Registros de pago</td><td>montos, status, IDs de MP</td><td>Normal</td><td>Contrato + obligación legal</td></tr>
+      <tr><td>Archivos digitalizados</td><td>PDF/imagen del cert físico</td><td>Normal</td><td>Contrato</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════ STACK & SERVIDOR ═══════════════════════════ -->
+<section class="section" id="stack">
+  <div class="section-header">
+    <span class="tag">Tech &amp; Operaciones</span>
+    <h2>Stack tecnológico y servidor</h2>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3 class="sub">Stack actual (producción)</h3>
+      <table>
+        <thead><tr><th>Capa</th><th>Tecnología</th></tr></thead>
+        <tbody>
+          <tr><td>Framework</td><td>Django 5.2.7 (Python 3.12)</td></tr>
+          <tr><td>Base de datos (dev)</td><td>SQLite con WAL mode</td></tr>
+          <tr><td>Base de datos (prod target)</td><td>PostgreSQL</td></tr>
+          <tr><td>Servidor web</td><td>Nginx + Gunicorn (3 workers)</td></tr>
+          <tr><td>Pagos</td><td>MercadoPago Orders API + Card Payment Brick</td></tr>
+          <tr><td>Auth</td><td>django-allauth (Google OAuth + LinkedIn OpenID, solo email)</td></tr>
+          <tr><td><strong>Credenciales</strong></td><td><strong>Open Badges 3.0</strong> (W3C Verifiable Credentials) — firma Ed25519, identidad <code>did:web</code>, interoperable con LinkedIn / Credly / Canvas. Sin costo, sin blockchain. App <code>openbadges</code></td></tr>
+          <tr><td>Frontend</td><td>Bootstrap 5 + AdminLTE 4 + jQuery + Select2</td></tr>
+          <tr><td>Rich text</td><td>CKEditor 4 (migración a v5 pendiente)</td></tr>
+          <tr><td>Email (prod)</td><td>SMTP configurable (SendGrid / AWS SES)</td></tr>
+          <tr><td>Storage</td><td>Sistema de archivos local (media/)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3 class="sub">Servidor de producción</h3>
+      <div class="card-navy">
+        <p style="font-size:13px; color:rgba(255,255,255,0.7); margin-bottom:16px;">Servidor VPS con acceso SSH.</p>
+        <table style="color:rgba(255,255,255,0.9);">
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.1);">
+            <td style="padding:8px 12px; color:rgba(255,255,255,0.5);">Dominio</td>
+            <td style="padding:8px 12px;">kertif.com</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.1);">
+            <td style="padding:8px 12px; color:rgba(255,255,255,0.5);">Usuario SSH</td>
+            <td style="padding:8px 12px;">kertifapp</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.1);">
+            <td style="padding:8px 12px; color:rgba(255,255,255,0.5);">Path proyecto</td>
+            <td style="padding:8px 12px;">/home/kertifapp/apps/Kertif/</td>
+          </tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.1);">
+            <td style="padding:8px 12px; color:rgba(255,255,255,0.5);">Proceso</td>
+            <td style="padding:8px 12px;">systemd gunicorn.service</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 12px; color:rgba(255,255,255,0.5);">Workers</td>
+            <td style="padding:8px 12px;">3 Gunicorn workers</td>
+          </tr>
+        </table>
+      </div>
+      <div class="callout warning mt-16">
+        <div>
+          <strong>Proceso de deploy</strong>
+          <p>Subir archivos via SFTP + enviar señal HUP al proceso master de Gunicorn. Para cambios con nuevas migraciones: correr <code>python manage.py migrate</code> antes del HUP.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="sub">Convenciones de código (no negociables)</h3>
+  <div class="grid-2">
+    <div class="card">
+      <strong style="font-size:14px;">✅ Siempre</strong>
+      <ul style="margin-top:10px; font-size:13px; color:var(--text-muted); line-height:2;">
+        <li>Function-Based Views (FBV) únicamente</li>
+        <li>Código y comentarios en inglés</li>
+        <li>UI de usuario en español (México)</li>
+        <li>Formularios via HTML + JS + request.POST (sin forms.py)</li>
+        <li>Precios desde settings constants, nunca hardcodeados</li>
+        <li>Slug lookup para CertificateType y PaymentStatus</li>
+        <li>Soft delete en Course (deleted=True + deletion_date)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <strong style="font-size:14px;">❌ Nunca</strong>
+      <ul style="margin-top:10px; font-size:13px; color:var(--text-muted); line-height:2;">
+        <li>forms.py en ninguna app</li>
+        <li>Class-Based Views</li>
+        <li>React, Vue, Alpine o frameworks JS</li>
+        <li>Hardcodear precios o IDs de DB</li>
+        <li>print() — usar el logger de payments</li>
+        <li>Hard-delete en Course</li>
+        <li>Modificar cart_snapshot después de creación</li>
+        <li>user.username en UI — usar nombres de perfil</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ ROADMAP ═══════════════════════════ -->
+<section class="section" id="roadmap">
+  <div class="section-header">
+    <span class="tag">Roadmap</span>
+    <h2>Pendientes y próximos pasos</h2>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('road-critical')">🔴 Crítico</button>
+    <button class="tab-btn" onclick="showTab('road-short')">🟡 Corto plazo</button>
+    <button class="tab-btn" onclick="showTab('road-medium')">🟢 Mediano plazo</button>
+    <button class="tab-btn" onclick="showTab('road-growth')">🔵 Crecimiento</button>
+    <button class="tab-btn" onclick="showTab('road-done')">✅ Completado</button>
+  </div>
+
+  <div id="tab-road-critical" class="tab-panel active">
+    <div class="process">
+      <div class="process-step">
+        <div class="step-num" style="background:#dc2626;">!</div>
+        <div class="step-content">
+          <h4>Payment.user CASCADE → SET_NULL</h4>
+          <p>El FK de Payment a User tiene CASCADE. Si se elimina un usuario, sus pagos desaparecen — viola retención fiscal de 10 años (SAT). Migrar a SET_NULL + guardar datos anonimizados en Payment.metadata antes del lanzamiento a escala.</p>
+          <span class="badge red">Obligación legal SAT — 10 años retención</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num" style="background:#dc2626;">!</div>
+        <div class="step-content">
+          <h4>Email al receptor al aprobar pago</h4>
+          <p>El <code>process_approved_payment()</code> tiene un <code># TODO: send email to recipient</code>. Los receptores actualmente no reciben notificación automática de que tienen un certificado nuevo. Implementar con el backend de email configurado.</p>
+          <span class="badge red">Core UX — sin esto el receptor no sabe que tiene un cert</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num" style="background:#dc2626;">!</div>
+        <div class="step-content">
+          <h4>Migrar a PostgreSQL en producción</h4>
+          <p>SQLite en producción tiene limitaciones de concurrencia. Migrar a PostgreSQL antes de tener carga real de usuarios. El código está preparado (no hay queries SQLite-específicas).</p>
+          <span class="badge red">Necesario antes de escalar</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-road-short" class="tab-panel">
+    <div class="process">
+      <div class="process-step">
+        <div class="step-num" style="background:#d97706;">~</div>
+        <div class="step-content">
+          <h4>Migrar CKEditor 4 → CKEditor 5</h4>
+          <p>CKEditor 4 tiene CVEs conocidas sin parche. <code>SILENCED_SYSTEM_CHECKS = ['ckeditor.W001']</code> suprime el warning temporalmente. Migrar a django-ckeditor-5 (cambio en modelos de Blog y StaticPage).</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num" style="background:#d97706;">~</div>
+        <div class="step-content">
+          <h4>Tests actualizados a nuevos modelos</h4>
+          <p>Los tests de varios apps necesitan actualización para los modelos y vistas añadidos (CertificateRelinkRequest, Notifications, PaymentCertificateRel, Digitization).</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num" style="background:#d97706;">~</div>
+        <div class="step-content">
+          <h4>Storage para media en producción</h4>
+          <p>Los archivos de media (fotos, logos, documentos de verificación) se guardan localmente en el servidor. Antes de escalar, migrar a S3-compatible (AWS S3, Cloudflare R2) con django-storages.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-road-medium" class="tab-panel">
+    <div class="process">
+      <div class="process-step">
+        <div class="step-num" style="background:#16a34a;">+</div>
+        <div class="step-content">
+          <h4>API REST pública para emisores</h4>
+          <p>Endpoint programático para que emisores (especialmente EdTech) integren Kertif en sus sistemas y emitan certificados automáticamente al terminar un curso, sin intervención manual.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num" style="background:#16a34a;">+</div>
+        <div class="step-content">
+          <h4>Plantillas de certificado personalizables</h4>
+          <p>Actualmente el diseño del certificado es fijo. Añadir un sistema de plantillas donde el emisor pueda usar su branding (colores, logos, tipografía) en el certificado público.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num" style="background:#16a34a;">+</div>
+        <div class="step-content">
+          <h4>Facturación (CFDI)</h4>
+          <p>Integrar generación de CFDI para pagos de emisores. Necesario para el mercado corporativo y gubernamental. Integrar con Facturapi o SAT directo.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num" style="background:#16a34a;">+</div>
+        <div class="step-content">
+          <h4>Dashboard de analytics para emisores</h4>
+          <p>Métricas para el emisor: cuántos de sus receptores reclamaron sus certificados, cuántos lo compartieron en LinkedIn, geolocalización de visitas al certificado público.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-road-done" class="tab-panel">
+    <div class="process">
+      <div class="process-step">
+        <div class="step-num" style="background:#15803d;">✓</div>
+        <div class="step-content">
+          <h4>Soporte multi-idioma (i18n) — EN + ES-MX</h4>
+          <p>UI completamente traducida. Inglés como idioma predeterminado. Español (MX) disponible. Detección automática por navegador vía <code>LocaleMiddleware</code>. Selector de idioma en todas las páginas (navbar, landing, management). Preferencia persistida en cookie <code>django_language</code>. 1,354 cadenas traducidas en <code>locale/es_MX/LC_MESSAGES/django.po</code>.</p>
+          <span class="badge green">Implementado 2026-06-11</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num" style="background:#15803d;">✓</div>
+        <div class="step-content">
+          <h4>Sistema de notificaciones</h4>
+          <p>Notificaciones internas para emisores y receptores. Generadas automáticamente en desvinculaciones, solicitudes de revinculación, aceptación/ignorar. Badge de no leídas en sidebar. Auto-marcado al abrir la lista.</p>
+          <span class="badge green">Implementado</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num" style="background:#15803d;">✓</div>
+        <div class="step-content">
+          <h4>Flujo de revinculación de certificados</h4>
+          <p>Emisor puede solicitar revinculación de certificados desvinculados. Receptor acepta o ignora. Historial completo en ambos dashboards. <code>CertificateRelinkRequest</code> con estados pending/accepted/ignored.</p>
+          <span class="badge green">Implementado</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num" style="background:#15803d;">✓</div>
+        <div class="step-content">
+          <h4>Digitalización de certificados físicos</h4>
+          <p>Receptores pueden subir certificados físicos para digitalizarlos. Individual ($40 MXN) o paquete de 10 ($350 MXN). App <code>digitization</code> completa con flujo de pago vía MercadoPago.</p>
+          <span class="badge green">Implementado</span>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num" style="background:#15803d;">✓</div>
+        <div class="step-content">
+          <h4>Cumplimiento legal (LFPDPPP / GDPR)</h4>
+          <p>Banner de cookies, Política de Privacidad y Términos generados (LFPDPPP, GDPR, FTC/COPPA). Restricción de edad (13+). Protocolo de eliminación de datos documentado. Retención SAT 10 años.</p>
+          <span class="badge green">Implementado</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-road-growth" class="tab-panel">
+    <div class="process">
+      <div class="process-step">
+        <div class="step-num" style="background:#1d4ed8;">▶</div>
+        <div class="step-content">
+          <h4>White-label / Multi-tenant</h4>
+          <p>Ofrecer Kertif como plataforma white-label para instituciones grandes que quieran una instancia propia bajo su dominio. Modelo de pricing por suscripción mensual + por cert emitido.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num" style="background:#1d4ed8;">▶</div>
+        <div class="step-content">
+          <h4>Expansión LATAM</h4>
+          <p>Adaptar métodos de pago (Stripe en Colombia/Chile, PayU en Colombia, Mercado Pago en Argentina). Ajuste de precios por mercado. Misma base de código.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num" style="background:#1d4ed8;">▶</div>
+        <div class="step-content">
+          <h4>Modelo Freemium para creadores</h4>
+          <p>Plan gratuito con límite de N certificados/mes para capturar el mercado de educadores independientes y creadores de contenido, con upgrade a plan de pago para mayor volumen.</p>
+        </div>
+      </div>
+      <div class="process-step">
+        <div class="step-num" style="background:#1d4ed8;">▶</div>
+        <div class="step-content">
+          <h4>Integración con Open Badges (IMS Global) — <span style="color:#1d4ed8;">en diseño</span></h4>
+          <p>Exportar certificados Kertif en formato Open Badges 3.0 para interoperabilidad con plataformas internacionales (LinkedIn, Credly, Canvas LMS). Sin costo (estándar abierto W3C/1EdTech). Firma con Ed25519 vía <code>did:web</code>; el badge muestra el nombre del emisor (organización) y lo firma la llave maestra de Kertif (Modelo B), con el modelo de datos ya preparado para que cada emisor traiga su propia llave (Modelo C) y para white-label / multi-tenant. <strong>Retroactivo</strong>: un emisor activa Open Badges y se aplica automáticamente a todos sus certificados históricos, conservando la fecha original de emisión. Diseño técnico completo, 63 edge cases y plan de tests automatizados en <code>claude/open_badges_spec.md</code>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ CONTEXTO LLM ═══════════════════════════ -->
+<section class="section" id="llm">
+  <div class="section-header">
+    <span class="tag">Contexto para LLMs</span>
+    <h2>Resumen estructurado para modelos de lenguaje</h2>
+    <p>Esta sección provee contexto denso y estructurado para que un LLM pueda razonar sobre Kertif de forma precisa.</p>
+  </div>
+
+  <div class="llm-block"><span class="comment"># KERTIF — STRUCTURED CONTEXT FOR LLMs
+# Version: 2.1 | Updated: 2026-06-11</span>
+
+<span class="key">PRODUCT</span>:
+  name: Kertif
+  type: SaaS B2B2C
+  domain: kertif.com
+  market: Mexico (primary), LATAM (roadmap)
+  language_ui: English (default) + Español (MX) — user-selectable via dropdown, persists via cookie
+  language_code: English (all variable names, functions, models)
+  i18n_source_lang: English (msgids in templates are English)
+  i18n_translations: locale/es_MX/LC_MESSAGES/django.po (1354+ entries), compiled to django.mo via polib
+  currency: MXN via MercadoPago
+
+<span class="key">REVENUE_STREAMS</span>:
+  - id: activation
+    name: Issuer Activation Fee
+    amount_mxn: 499.00
+    payer: issuer
+    frequency: one-time per issuer
+    setting: ACTIVATION_FEE
+
+  - id: certificate_emission
+    name: Certificate Emission
+    amount_mxn: 35.00  <span class="comment"># overrideable per issuer via IssuerPricing model</span>
+    payer: issuer
+    frequency: per certificate emitted
+    setting: CERTIFICATE_EMISSION_FEE
+
+  - id: digitization_individual
+    name: Physical Certificate Digitization (individual)
+    amount_mxn: 40.00
+    payer: recipient
+    frequency: per physical certificate
+    setting: DIGITIZATION_INDIVIDUAL_FEE
+
+  - id: digitization_bundle
+    name: Physical Certificate Digitization (bundle of 10)
+    amount_mxn: 350.00
+    payer: recipient
+    frequency: per bundle of 10 physical certificates
+    setting: DIGITIZATION_BUNDLE_FEE
+
+<span class="key">USER_ROLES</span>:
+  issuer_profile:
+    pays: activation_fee (one-time) + certificate_emission (per cert)
+    requires: is_completed=True AND is_active=True (paid activation)
+    middleware: ProfileCompletionMiddleware, IssuerActivationMiddleware
+    key_actions: [create_course, emit_certificate_single, emit_certificate_bulk, request_verification]
+
+  recipient_profile:
+    pays: digitization (optional)
+    requires: is_completed=True
+    key_actions: [claim_certificate, view_public_profile, share_linkedin, digitize_physical_cert]
+
+  CRITICAL: Every user has BOTH profiles auto-created via post_save signal.
+  NEVER call IssuerProfile.objects.create(user=user) — UNIQUE constraint will fail.
+  Use helper: issuer = user.issuer_profile; issuer.is_active = True; issuer.save()
+
+<span class="key">APPS</span>:
+  base: landing, contact_requests, countries/languages catalogs
+  profiles: IssuerProfile, RecipientProfile, middleware, signals, allauth adapters
+  courses: Course (soft-delete: deleted=True + deletion_date)
+  certificates: Certificate, CertificateRelinkRequest, emission views
+  cart: Cart, CartItem, CartItemType [activation_fee, certificate_emission, certificate_verification]
+  payments: Payment, PaymentCertificateRel, PaymentStatus, Coupon, IssuerPricing
+  digitization: DigitizedCertificate, DigitizationOrderType [individual, bundle]
+  verifications: Verification (identity docs for issuers)
+  notifications: Notification (unlinks, relinks, relinkRequests)
+  management: staff-only admin panel (English UI)
+  blog: Blog posts, categories, tags (CKEditor)
+  static_pages: Privacy, Terms, FAQ (CKEditor)
+
+<span class="key">PAYMENT_FLOW</span>:
+  1. checkout() → creates Payment(status=pending) + cart_snapshot (IMMUTABLE JSON) + PaymentCertificateRel records
+  2. MercadoPago Card Payment Brick → user enters card data
+  3. process_order() → calls MercadoPago Orders API
+  4. payment_webhook() @csrf_exempt → receives MP notification
+  5. process_approved_payment(payment) → activates certificates, calls _supersede_duplicate_payments()
+     - IDEMPOTENT: guarded by if payment.status.slug == 'approved': return
+     - Uses select_for_update() inside atomic()
+  6. _supersede_duplicate_payments() → marks other pending payments for same certs as status=superseded
+
+<span class="key">CERTIFICATE_LIFECYCLE</span>:
+  created_by_issuer → status=None, recipient=null, unlinked=False
+  payment_approved → status=Active (via process_approved_payment)
+  recipient_claims → recipient=User object
+  unlinked → unlinked_certificate=True (field name: NOT unlink_reason, NOT unlink_date)
+  correct_field_names: unlinked_certificate_reason, unlinked_certificate_date (DateField → use .date())
+
+<span class="key">CERTIFICATE_TYPES</span>:  <span class="comment"># Always use slug, NEVER id</span>
+  regular-certificate: Regular Issuer Certificate (issued to recipients)
+  issuer-certificate: Verified Issuer Certificate (issuer identity credential)
+  kertif-issued-certificate: Kertif Issued Certificate
+
+<span class="key">PAYMENT_STATUS_SLUGS</span>:  <span class="comment"># Always use slug, NEVER id</span>
+  pending, approved, rejected, superseded, refunded, cancelled, processing
+
+<span class="key">ARCHITECTURE_RULES</span>:
+  - NO forms.py anywhere — ever
+  - NO Class-Based Views — FBV only
+  - NO React/Vue/Alpine — Bootstrap5 + AdminLTE4 + jQuery + Vanilla JS
+  - NO hardcoded prices — read from settings constants
+  - NO hardcoded PaymentStatus/CertificateType IDs — slug lookup only
+  - NO print() — use logging framework (logger = logging.getLogger('payments'))
+  - NO hard-delete Course — soft delete only (deleted=True + deletion_date)
+  - NO modify cart_snapshot after creation
+  - NO Coupon.times_used increment without F() expression
+
+<span class="key">TEMPLATE_CONVENTIONS</span>:
+  issuer_facing: extends base/issuer_base.html (AdminLTE + jQuery + Select2)
+  recipient_facing: extends base/recipient_base.html (AdminLTE + jQuery + Select2)
+  management: extends management/templates/management/base.html (English, light theme)
+  public_pages: standalone Bootstrap5 HTML (no AdminLTE, no auth required)
+  i18n_rule: {% extends %} MUST be first tag. {% load i18n %} goes AFTER {% extends %}, never before.
+  i18n_set_language_url: /i18n/setlang/ (name='set_language' — always use {% url 'set_language' %})
+  i18n_switcher: base/templates/base/_language_switcher.html (included in both admin bases)
+  i18n_display_names: hardcoded — never use lang.name_local (produces "Español de México")
+
+<span class="key">SETTINGS_KEY_VALUES</span>:
+  ACCOUNT_LOGIN_METHODS: {'email'}
+  ACCOUNT_SIGNUP_FIELDS: ['email*', 'password1*', 'password2*']
+  ACCOUNT_EMAIL_VERIFICATION: 'none'  # INTENTIONAL — auth is OAuth-only (Google/LinkedIn), email validity guaranteed by provider
+  ACCOUNT_USER_DISPLAY: 'profiles.utils.get_user_display_name'
+  SILENCED_SYSTEM_CHECKS: ['ckeditor.W001']
+  LANGUAGE_CODE: 'en'  # English is source language (msgids)
+  LANGUAGES: [('en', 'English'), ('es-mx', 'Español (México)')]
+  LOCALE_PATHS: [BASE_DIR / 'locale']
+  DEBUG: from .env
+  SITE_URL: from .env (default: https://kertif.com)
+  ALLOWED_HOSTS: from .env via Csv()
+
+<span class="key">PRODUCTION_INFRA</span>:
+  server: kertif.com
+  user: kertifapp
+  project_path: /home/kertifapp/apps/Kertif/
+  process: systemd gunicorn.service (3 workers, unix socket)
+  reload_cmd: kill -HUP <master_pid>  # no sudo required
+  db_dev: SQLite WAL mode
+  db_prod_target: PostgreSQL
+
+<span class="key">KNOWN_ISSUES</span>:
+  CRITICAL: Payment.user is CASCADE FK — must change to SET_NULL before scale (10yr SAT retention)
+  MED: CKEditor 4 has CVEs — silenced, migrate to CKEditor 5
+  MED: media files stored locally — migrate to S3-compatible before scale
+  LOW: Test suite needs update for new models (CertificateRelinkRequest, Notifications, etc.)
+  LOW: TODO send email to recipient in process_approved_payment()
+
+<span class="key">DATA_RETENTION</span>:
+  payment_records: 10 years (Mexican SAT / CFF Art.30)
+  user_profiles: until deletion request + 30 days
+  certificate_shells: indefinite (anonymized on user deletion)
+  verification_docs: decision_date + 12 months
+  contact_requests: 12 months</div>
+
+  <div class="callout info mt-24">
+    <div>
+      <strong>Cómo usar este contexto</strong>
+      <p>Al iniciar una sesión con un LLM sobre este proyecto, incluir el bloque anterior como contexto base. El LLM tendrá toda la información de arquitectura, reglas de negocio, issues conocidos y convenciones de código para razonar correctamente sobre cualquier tarea sin necesidad de explorar el codebase desde cero.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// Scroll to section
+function scrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Update active nav link
+  document.querySelectorAll('#sidebar nav a').forEach(a => a.classList.remove('active'));
+  const link = document.querySelector('#sidebar nav a[href="#' + id + '"]');
+  if (link) link.classList.add('active');
+  return false;
+}
+
+// Tabs
+function showTab(id) {
+  // Find the tab group by sibling relationship
+  const target = document.getElementById('tab-' + id);
+  if (!target) return;
+  const parent = target.parentElement;
+  parent.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  target.classList.add('active');
+  // Update tab buttons
+  const tabsContainer = parent.querySelector('.tabs') || parent.previousElementSibling;
+  if (tabsContainer) {
+    tabsContainer.querySelectorAll('.tab-btn').forEach((btn, i) => {
+      btn.classList.remove('active');
+    });
+    // Find the button that triggered this
+    const allBtns = document.querySelectorAll('.tab-btn');
+    allBtns.forEach(btn => {
+      if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes("'" + id + "'")) {
+        btn.classList.add('active');
+      }
+    });
+  }
+}
+
+// Accordion
+function toggleAccordion(btn) {
+  const body = btn.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  // Close all in same parent
+  const parent = btn.closest('.accordion');
+  parent.querySelectorAll('.accordion-body').forEach(b => b.classList.remove('open'));
+  parent.querySelectorAll('.accordion-btn').forEach(b => b.classList.remove('open'));
+  if (!isOpen) {
+    body.classList.add('open');
+    btn.classList.add('open');
+  }
+}
+
+// Revenue Calculator
+function fmt(n) {
+  return '$' + Math.round(n).toLocaleString('es-MX');
+}
+
+function calcRevenue() {
+  const issuers = parseInt(document.getElementById('rIssuers').value);
+  const certs = parseInt(document.getElementById('rCerts').value);
+  const newIssuers = parseInt(document.getElementById('rNew').value);
+  const digs = parseInt(document.getElementById('rDig').value);
+
+  document.getElementById('vIssuers').textContent = issuers;
+  document.getElementById('vCerts').textContent = certs;
+  document.getElementById('vNew').textContent = newIssuers;
+  document.getElementById('vDig').textContent = digs;
+
+  const activaciones = newIssuers * 499;
+  const emisiones = issuers * certs * 35;
+  const digitalizacion = digs * 40;
+  const total = activaciones + emisiones + digitalizacion;
+
+  document.getElementById('rActivaciones').textContent = fmt(activaciones);
+  document.getElementById('rEmisiones').textContent = fmt(emisiones);
+  document.getElementById('rTotal').textContent = fmt(total);
+}
+
+// Active nav on scroll
+const sections = document.querySelectorAll('section.section[id]');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 80) current = s.id;
+  });
+  document.querySelectorAll('#sidebar nav a').forEach(a => {
+    a.classList.remove('active');
+    if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

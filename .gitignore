@@ -108,3 +108,8 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+# Logs de sesion locales
+server_log.txt
+
+# Settings locales de Claude Code
+.claude/

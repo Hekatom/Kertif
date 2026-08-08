@@ -1,7 +1,7 @@
-{% load static %}
+{% load static i18n %}
 
 <!doctype html>
-<html lang="es">
+<html lang="{{ LANGUAGE_CODE }}">
   <!--begin::Head-->
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -18,7 +18,7 @@
     <meta name="author" content="Kertif" />
     <meta
       name="description"
-      content="Kertif. La plataforma de certificación digital accesible y segura para todos."
+      content="{% trans 'Kertif. The accessible and secure digital certification platform for everyone.' %}"
     />
     <meta
       name="keywords"
@@ -66,7 +66,7 @@
       object-fit: cover;
       border-radius: 50%;
     }
-    
+
     /* Imagen en dropdown header */
     .user-header img.rounded-circle {
       width: 90px !important;
@@ -92,12 +92,12 @@
       crossorigin="anonymous"
     />
     <!-- coreui -->
-     <link 
-      rel="stylesheet" 
-      href="https://cdn.jsdelivr.net/npm/@coreui/coreui@5.4.3/dist/css/coreui.min.css" 
-      integrity="sha384-oMIIhJL1T5s+PxJr6+Qb0pO1IRFB6OGMM+J57UBT3UQKxSVsb++MkXpu9cLqaJxu" 
+     <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@coreui/coreui@5.4.3/dist/css/coreui.min.css"
+      integrity="sha384-oMIIhJL1T5s+PxJr6+Qb0pO1IRFB6OGMM+J57UBT3UQKxSVsb++MkXpu9cLqaJxu"
       crossorigin="anonymous">
-  
+
 
    <!-- Multiselect -->
   <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -132,22 +132,26 @@
           <!--begin::End Navbar Links-->
           <ul class="navbar-nav ms-auto">
 
+            <!--begin::Language Switcher-->
+            {% include "base/_language_switcher.html" %}
+            <!--end::Language Switcher-->
+
             <!--begin::Navbar Switch Dashboard-->
-            
+
             <li class="nav-item"><a href="{% url "issuer_dashboard" %}" type="button" class="btn btn-outline-warning btn-sm">
-              <span> Cambiar a Modo Emisor </span>
+              <span>{% trans "Switch to Issuer Mode" %}</span>
             </a></li>
-              
+
             <!--end::Navbar Switch Dashboard-->
-            
-          
+
+
             <!--begin::User Menu Dropdown-->
             <li class="nav-item dropdown user-menu">
               <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
                 {% if recipient and recipient.profile_picture %}
                     <img src="{{ recipient.profile_picture.url }}" class="user-image" alt="{{ recipient.name }}">
                   {% else %}
-                    <img src="{% static 'base/img/user_default.png' %}" class="user-image" alt="Default User Image">
+                    <img src="{% static 'base/img/user_default.png' %}" class="user-image" alt="{% trans 'Default User Image' %}">
                   {% endif %}
                 <span class="d-none d-md-inline">{{ recipient.name }}</span>
               </a>
@@ -158,14 +162,14 @@
                     {% if recipient and recipient.profile_picture %}
                       <img src="{{ recipient.profile_picture.url }}" class="rounded-circle" alt="{{ recipient.name }}">
                     {% else %}
-                      <img src="{% static 'base/img/user_default.png' %}" class="rounded-circle" alt="Default User Image">
+                      <img src="{% static 'base/img/user_default.png' %}" class="rounded-circle" alt="{% trans 'Default User Image' %}">
                     {% endif %}
-                    
+
                     <h4>
                       {{ recipient.name }} {{ recipient.last_name }}
                     </h4>
                     <p>
-                      <small>Miembro desde {{ recipient.creation_date|date:"F Y" }}</small>
+                      <small>{% blocktrans with date=recipient.creation_date|date:"F Y" %}Member since {{ date }}{% endblocktrans %}</small>
                     </p>
                   </a>
                 </li>
@@ -177,16 +181,16 @@
                     <div class="col-4 text-center"><a href="#">Followers</a></div>
                     <div class="col-4 text-center"><a href="#">Sales</a></div>
                     <div class="col-4 text-center"><a href="#">Friends</a></div>
-                  </div> 
+                  </div>
                   <!--end::Row-->
                 </li> {% endcomment %}
                 <!--end::Menu Body-->
                 <!--begin::Menu Footer-->
                 <li class="user-footer">
-                  <a href="{% url 'recipient_profile' %}" class="btn btn-outline-primary btn-flat">Perfil</a>
+                  <a href="{% url 'recipient_profile' %}" class="btn btn-outline-primary btn-flat">{% trans "Profile" %}</a>
                   <form method="post" action="{% url 'instant_logout' %}" class="d-inline float-end">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-outline-danger btn-flat">Cerrar sesión</button>
+                    <button type="submit" class="btn btn-outline-danger btn-flat">{% trans "Log out" %}</button>
                   </form>
                 </li>
                 <!--end::Menu Footer-->
@@ -208,7 +212,7 @@
             <!--begin::Brand Image-->
             <img
               src="{% static 'base/img/logo_dark.png' %}"
-              alt="Kertif Logo"
+              alt="{% trans 'Kertif Logo' %}"
               class="brand-image opacity-80 shadow"
             />
             <!--end::Brand Image-->
@@ -227,7 +231,7 @@
               class="nav sidebar-menu flex-column"
               data-lte-toggle="treeview"
               role="navigation"
-              aria-label="Main navigation"
+              aria-label="{% trans 'Main navigation' %}"
               data-accordion="false"
               id="navigation"
             >
@@ -241,24 +245,46 @@
               </li> {% endcomment %}
 
               <li class="nav-item menu-open">
-                <a href="{% url "recipient_certificate_list" %}" class="nav-link active">
+                <a href="{% url 'recipient_certificate_list' %}" class="nav-link active">
                   <i class="nav-icon bi bi-person-badge-fill"></i>
+                  <p>{% trans "My Certificates" %}</p>
+                </a>
+              </li>
+
+              <li class="nav-item menu-open">
+                <a href="{% url 'digitization_list' %}" class="nav-link active">
+                  <i class="nav-icon bi bi-file-earmark-arrow-up-fill"></i>
+                  <p>{% trans "My Digitalizations" %}</p>
+                </a>
+              </li>
+
+              <li class="nav-item menu-open">
+                <a href="{% url 'digitization_upload' %}" class="nav-link active">
+                  <i class="nav-icon bi bi-plus-circle-fill"></i>
+                  <p>{% trans "Digitize Certificate" %}</p>
+                </a>
+              </li>
+
+              <li class="nav-item menu-open">
+                <a href="{% url 'recipient_unlinked_list' %}" class="nav-link active">
+                  <i class="nav-icon bi bi-link-45deg"></i>
+                  <p>{% trans "Unlinked" %}</p>
+                </a>
+              </li>
+
+              <li class="nav-item menu-open">
+                <a href="{% url 'recipient_notifications' %}" class="nav-link active">
+                  <i class="nav-icon bi bi-bell-fill"></i>
                   <p>
-                    Mis certificados
+                    {% trans "Notifications" %}
+                    {% if unread_notifications_count > 0 %}
+                    <span class="badge bg-danger">{{ unread_notifications_count }}</span>
+                    {% endif %}
                   </p>
                 </a>
               </li>
 
-              {% comment %} <li class="nav-item menu-open">
-                <a href="#" class="nav-link active">
-                  <i class="nav-icon bi bi-buildings"></i>
-                  <p>
-                    Emisores relacionados
-                  </p>
-                </a>
-              </li> {% endcomment %}
-              
-              
+
             </ul>
             <!--end::Sidebar Menu-->
           </nav>
@@ -288,14 +314,14 @@
                   {% else %}
                     {{ message }}
                   {% endif %}
-                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
                 </div>
               {% endfor %}
             </div>
           {% endif %}
           <!-- Fin mensajes -->
 
-          
+
           {% block content %}
 
 
@@ -306,22 +332,17 @@
       <!--end::App Main-->
       <!--begin::Footer-->
       <footer class="app-footer">
-        <!--begin::To the end-->
         <div class="float-end d-none d-sm-inline">
-          <i class="bi bi-person-badge-fill"></i>
-          Certificaciones siempre accesibles
+          <a href="{% url 'privacy' %}" class="text-decoration-none text-muted small me-2">{% trans "Privacy" %}</a>
+          <a href="{% url 'terms' %}" class="text-decoration-none text-muted small">{% trans "Terms" %}</a>
         </div>
-        <!--end::To the end-->
-        <!--begin::Copyright-->
         <strong>
-          Copyright &copy; 2025&nbsp;
+          Copyright &copy; 2026&nbsp;
           <a href="{% url 'home' %}" class="text-decoration-none">Kertif</a>.
         </strong>
-        <p>
-        Todos los derechos reservados
-        </p>
-        <!--end::Copyright-->
+        {% trans "All rights reserved." %}
       </footer>
+      {% include "base/cookie_banner.html" %}
       <!--end::Footer-->
     </div>
     <!--end::App Wrapper-->
@@ -345,7 +366,7 @@
     <script src="{% static 'base/js/adminlte.js' %}"></script>
     <!--end::Required Plugin(AdminLTE)--><!--begin::OverlayScrollbars Configure-->
     <script src="https://cdn.jsdelivr.net/npm/@coreui/coreui@5.4.3/dist/js/coreui.bundle.min.js" integrity="sha384-SWhFOmxmv1pfTLKVBW7q8uossvuaWNeQFdmaWi6xdldiUjyqG9F6V2R2BOC8gkxx" crossorigin="anonymous"></script>
-    
+
 
   </body>
   <!--end::Body-->
@@ -357,7 +378,11 @@
 
 <!-- Cropper -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
-    
+
 
 {% block extra_js %}
 {% endblock extra_js %}
+<script>
+  console.log('[i18n] Browser language:', navigator.language || navigator.userLanguage);
+  console.log('[i18n] Active language:  ', '{{ LANGUAGE_CODE }}');
+</script>

@@ -1,0 +1,58 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Custom Issuer Pricing" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% trans "Custom Issuer Pricing" %}</h1>
+    <p class="page-subtitle">{% blocktrans with count=pricings|length %}{{ count }} issuers with custom pricing configured{% endblocktrans %}</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>{% trans "Issuer" %}</th>
+            <th>{% trans "Custom Price / cert" %}</th>
+            <th>{% trans "Effective Price" %}</th>
+            <th>{% trans "Notes" %}</th>
+            <th>{% trans "Created by" %}</th>
+            <th>{% trans "Date" %}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pricing in pricings %}
+          <tr>
+            <td>
+              <strong>{{ pricing.issuer_profile.name }}</strong>
+              <br><small class="text-muted">{{ pricing.issuer_profile.email }}</small>
+            </td>
+            <td>
+              {% if pricing.certificate_price %}
+                <span class="badge bg-primary">${{ pricing.certificate_price }} MXN</span>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td><strong>${{ pricing.get_certificate_price }} MXN</strong></td>
+            <td>{{ pricing.notes|truncatechars:60|default:"—" }}</td>
+            <td>{{ pricing.created_by.username|default:"—" }}</td>
+            <td>{{ pricing.created_at|date:"d/m/Y" }}</td>
+            <td>
+              <a href="{% url 'management_issuer_pricing_edit' pricing.issuer_profile.id %}"
+                 class="btn btn-xs btn-outline-primary">{% trans "Edit" %}</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center text-muted py-4">{% trans "No custom pricing configured. All issuers use the platform default." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

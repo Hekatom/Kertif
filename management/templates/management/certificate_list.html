@@ -1,0 +1,76 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Certificates — Kertif Management" %}{% endblock %}
+{% block topbar_title %}{% trans "Certificates" %}{% endblock %}
+{% block breadcrumb %}<i class="bi bi-chevron-right" style="font-size:10px;"></i> {% trans "Certificates" %}{% endblock %}
+{% block content %}
+<div class="section-header">
+  <div class="section-header-icon" style="background:var(--purple-lo);color:var(--purple);"><i class="bi bi-award"></i></div>
+  <div><h1>{% trans "Certificates" %}</h1><p>{% trans "All certificates across all issuers and recipients." %}</p></div>
+</div>
+<form method="get">
+<div class="filters-bar">
+  <div class="search-input">
+    <i class="bi bi-search"></i>
+    <input type="text" name="q" value="{{ q }}" placeholder="{% trans 'Search ID, course, email, name…' %}">
+  </div>
+  <select class="filter-select" name="status" onchange="this.form.submit()">
+    <option value="">{% trans "All statuses" %}</option>
+    {% for s in all_statuses %}<option value="{{ s.name }}" {% if status_filter == s.name %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+  </select>
+  <select class="filter-select" name="cert_type" onchange="this.form.submit()">
+    <option value="">{% trans "All types" %}</option>
+    {% for t in all_types %}<option value="{{ t.slug }}" {% if type_filter == t.slug %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+  </select>
+  <select class="filter-select" name="unlinked" onchange="this.form.submit()">
+    <option value="">{% trans "Linked & Unlinked" %}</option>
+    <option value="no"  {% if unlinked_filter == 'no' %}selected{% endif %}>{% trans "Linked only" %}</option>
+    <option value="yes" {% if unlinked_filter == 'yes' %}selected{% endif %}>{% trans "Unlinked only" %}</option>
+  </select>
+  <select class="filter-select" name="sort" onchange="this.form.submit()">
+    <option value="-creation_date" {% if sort == '-creation_date' %}selected{% endif %}>{% trans "Newest first" %}</option>
+    <option value="-issue_date"    {% if sort == '-issue_date' %}selected{% endif %}>{% trans "Issue date desc" %}</option>
+    <option value="course_name"    {% if sort == 'course_name' %}selected{% endif %}>{% trans "Course A→Z" %}</option>
+  </select>
+  <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i> {% trans "Search" %}</button>
+  <a href="{% url 'management_certificate_list' %}" class="btn btn-ghost btn-sm">{% trans "Clear" %}</a>
+  <span class="filter-count">{% blocktrans with count=total_count %}{{ count }} certificate{% endblocktrans %}{{ total_count|pluralize }}</span>
+</div>
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>{% trans "Course" %}</th><th>{% trans "Recipient" %}</th><th>{% trans "Type" %}</th><th>{% trans "Status" %}</th><th>{% trans "Issued" %}</th></tr></thead>
+      <tbody>
+        {% for cert in page_obj %}
+        <tr onclick="window.location='{% url 'management_certificate_detail' cert.id %}'" style="cursor:pointer;">
+          <td style="font-family:var(--mono);font-size:11px;color:var(--text-muted);">#{{ cert.id }}</td>
+          <td style="font-weight:600;">{{ cert.course_name|truncatechars:30 }}{% include 'certificates/_open_badge_mini.html' with certificate=cert %}</td>
+          <td>
+            <div>{{ cert.recipient_name }} {{ cert.recipient_last_name }}</div>
+            <div style="font-size:11px;color:var(--text-muted);">{{ cert.recipient_email }}</div>
+          </td>
+          <td><span class="badge {% if cert.certificate_type.slug == 'regular' %}blue{% else %}purple{% endif %}">{{ cert.certificate_type.name }}</span></td>
+          <td>
+            {% if cert.status.name == 'Active' %}<span class="badge green">{% trans "Active" %}</span>
+            {% elif cert.status.name == 'Pending Payment' %}<span class="badge amber">{% trans "Pending" %}</span>
+            {% else %}<span class="badge gray">{{ cert.status.name }}</span>{% endif %}
+            {% if cert.unlinked_certificate %}<span class="badge red" style="margin-left:4px;">{% trans "Unlinked" %}</span>{% endif %}
+          </td>
+          <td style="font-size:11px;color:var(--text-muted);">{{ cert.issue_date|date:"d M Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state"><i class="bi bi-award"></i><p>{% trans "No certificates found." %}</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&status={{ status_filter }}" class="page-link"><i class="bi bi-chevron-left"></i></a>{% endif %}
+    <span class="page-info">{% blocktrans with num=page_obj.number total=page_obj.paginator.num_pages %}Page {{ num }} of {{ total }}{% endblocktrans %}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ q }}&status={{ status_filter }}" class="page-link"><i class="bi bi-chevron-right"></i></a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

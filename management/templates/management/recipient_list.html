@@ -1,0 +1,67 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Recipients — Kertif Management" %}{% endblock %}
+{% block topbar_title %}{% trans "Recipients" %}{% endblock %}
+{% block breadcrumb %}<i class="bi bi-chevron-right" style="font-size:10px;"></i> {% trans "Recipients" %}{% endblock %}
+{% block content %}
+<div class="section-header">
+  <div class="section-header-icon" style="background:var(--teal-lo);color:var(--teal);"><i class="bi bi-people"></i></div>
+  <div><h1>{% trans "Recipients" %}</h1><p>{% trans "All certificate recipients registered on the platform." %}</p></div>
+</div>
+<form method="get">
+<div class="filters-bar">
+  <div class="search-input">
+    <i class="bi bi-search"></i>
+    <input type="text" name="q" value="{{ q }}" placeholder="{% trans 'Search name, email, username…' %}">
+  </div>
+  <select class="filter-select" name="status" onchange="this.form.submit()">
+    <option value="">{% trans "All statuses" %}</option>
+    <option value="active"      {% if status_filter == 'active' %}selected{% endif %}>{% trans "Active" %}</option>
+    <option value="deactivated" {% if status_filter == 'deactivated' %}selected{% endif %}>{% trans "Deactivated" %}</option>
+    <option value="incomplete"  {% if status_filter == 'incomplete' %}selected{% endif %}>{% trans "Incomplete" %}</option>
+  </select>
+  <select class="filter-select" name="sort" onchange="this.form.submit()">
+    <option value="-creation_date" {% if sort == '-creation_date' %}selected{% endif %}>{% trans "Newest first" %}</option>
+    <option value="creation_date"  {% if sort == 'creation_date' %}selected{% endif %}>{% trans "Oldest first" %}</option>
+    <option value="name"           {% if sort == 'name' %}selected{% endif %}>{% trans "Name A→Z" %}</option>
+    <option value="-cert_count"    {% if sort == '-cert_count' %}selected{% endif %}>{% trans "Most certificates" %}</option>
+  </select>
+  <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i> {% trans "Search" %}</button>
+  <a href="{% url 'management_recipient_list' %}" class="btn btn-ghost btn-sm">{% trans "Clear" %}</a>
+  <span class="filter-count">{% blocktrans with count=total_count %}{{ count }} recipient{% endblocktrans %}{{ total_count|pluralize }}</span>
+</div>
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>{% trans "Recipient" %}</th><th>{% trans "Status" %}</th><th>{% trans "Certificates" %}</th><th>{% trans "Joined" %}</th></tr></thead>
+      <tbody>
+        {% for r in page_obj %}
+        <tr onclick="window.location='{% url 'management_recipient_detail' r.id %}'" style="cursor:pointer;">
+          <td>
+            <div style="font-weight:600;">{{ r.name }} {{ r.last_name }}</div>
+            <div style="font-size:11px;color:var(--text-muted);">{{ r.email }}</div>
+          </td>
+          <td>
+            {% if r.has_been_deactivated %}<span class="badge red">{% trans "Deactivated" %}</span>
+            {% elif r.is_completed %}<span class="badge green">{% trans "Active" %}</span>
+            {% else %}<span class="badge gray">{% trans "Incomplete" %}</span>{% endif %}
+          </td>
+          <td style="font-weight:600;color:var(--accent);">{{ r.cert_count }}</td>
+          <td style="font-size:11px;color:var(--text-muted);">{{ r.creation_date|date:"d M Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4"><div class="empty-state"><i class="bi bi-people"></i><p>{% trans "No recipients found." %}</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ q }}" class="page-link"><i class="bi bi-chevron-left"></i></a>{% endif %}
+    <span class="page-info">{% blocktrans with num=page_obj.number total=page_obj.paginator.num_pages %}Page {{ num }} of {{ total }}{% endblocktrans %}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ q }}" class="page-link"><i class="bi bi-chevron-right"></i></a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

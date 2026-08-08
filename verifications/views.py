@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.utils import timezone
 from django.db import transaction
 from django.urls import reverse
+from django.utils.translation import gettext
 from decimal import Decimal
 
 from .models import Verification, VerificationStatus, VerificationCertificateRel
@@ -21,7 +22,7 @@ def issuer_verification(request):
     try:
         issuer = request.user.issuer_profile
     except IssuerProfile.DoesNotExist:
-        messages.error(request, 'No tienes un perfil de emisor.')
+        messages.error(request, gettext('You do not have an issuer profile.'))
         return redirect('profile_completion')
     
     # Verificar si ya tiene una verificación pendiente o aprobada
@@ -31,7 +32,7 @@ def issuer_verification(request):
     ).first()
     
     if existing_verification:
-        messages.info(request, 'Ya has enviado una solicitud de verificación.')
+        messages.info(request, gettext('You have already submitted a verification request.'))
         return redirect('issuer_profile')
     
     if request.method == 'POST':
@@ -56,13 +57,13 @@ def issuer_verification(request):
                     
                     # Validaciones
                     if not full_name:
-                        raise ValueError('El nombre completo es obligatorio')
+                        raise ValueError(gettext('Full name is required'))
                     if not identification_document:
-                        raise ValueError('La imagen de identificación es obligatoria')
+                        raise ValueError(gettext('The identification image is required'))
                     if not address_proof:
-                        raise ValueError('El comprobante de domicilio es obligatorio')
+                        raise ValueError(gettext('Proof of address is required'))
                     if not privacy_accepted:
-                        raise ValueError('Debes aceptar la política de privacidad')
+                        raise ValueError(gettext('You must accept the privacy policy'))
                     
                     # Actualizar verificación
                     verification.full_name = full_name
@@ -72,8 +73,10 @@ def issuer_verification(request):
                     verification.privacy_policy_accepted_date = timezone.now()
                     verification.save()
                     
-                    # Obtener el CertificateType para certificados de emisor (id=2)
-                    issuer_cert_type = get_object_or_404(CertificateType, id=2)
+                    # Obtain the issuer certificate type by canonical slug (never by id)
+                    issuer_cert_type = CertificateType.objects.filter(
+                        slug='issuer-certificate'
+                    ).first()
                     
                     # Obtener un status por defecto (o crear uno)
                     default_status, _ = CertificateStatus.objects.get_or_create(
@@ -92,7 +95,7 @@ def issuer_verification(request):
                         cert_description = request.POST.get(f'cert_description_{i}', '').strip()
                         
                         if cert_name:  # Solo crear si tiene nombre
-                            # Crear Certificate
+                            # Crear Certificate — certificate_type may be None if type not seeded yet
                             certificate = Certificate.objects.create(
                                 certificate_type=issuer_cert_type,
                                 issuer_certificate_image=cert_image,
@@ -135,8 +138,13 @@ def issuer_verification(request):
                     issuer_profile=issuer
                 )
                 
-                activation_type = CartItemType.objects.get(slug='activation_fee')
-                
+                activation_type = CartItemType.objects.filter(slug='activation_fee').first()
+                if activation_type is None:
+                    raise ValueError(
+                        gettext('The activation fee could not be added to the cart. '
+                                'Contact support.')
+                    )
+
                 # Verificar que no exista ya en el carrito
                 if not cart.items.filter(item_type=activation_type).exists():
                     CartItem.objects.create(
@@ -150,14 +158,14 @@ def issuer_verification(request):
                 if wants_verification:
                     messages.success(
                         request,
-                        'Tu solicitud de verificación ha sido enviada exitosamente. '
-                        'La tarifa de activación se agregó al carrito. Procede al pago para activar tu cuenta.'
+                        gettext('Your verification request has been submitted successfully. '
+                                'The activation fee was added to the cart. Proceed to payment to activate your account.')
                     )
                 else:
                     messages.success(
                         request,
-                        'Tu solicitud ha sido registrada. '
-                        'La tarifa de activación se agregó al carrito. Procede al pago para activar tu cuenta.'
+                        gettext('Your request has been registered. '
+                                'The activation fee was added to the cart. Proceed to payment to activate your account.')
                     )
                 
                 # Redirigir al carrito
@@ -166,10 +174,10 @@ def issuer_verification(request):
         except ValueError as e:
             messages.error(request, str(e))
         except Exception as e:
-            messages.error(request, f'Error al procesar la solicitud: {str(e)}')
+            messages.error(request, gettext('Error processing the request: %(error)s') % {'error': str(e)})
     
     context = {
-        'page_title': 'Verificación de Emisor',
+        'page_title': gettext('Issuer Verification'),
         'issuer': issuer
     }
     

@@ -1,0 +1,67 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "User Permissions — Kertif Management" %}{% endblock %}
+{% block topbar_title %}{% trans "User Permissions" %}{% endblock %}
+{% block breadcrumb %}<i class="bi bi-chevron-right" style="font-size:10px;"></i> {% trans "User Permissions" %}{% endblock %}
+{% block content %}
+<div class="section-header">
+  <div class="section-header-icon" style="background:var(--purple-lo);color:var(--purple);">
+    <i class="bi bi-person-lock"></i>
+  </div>
+  <div>
+    <h1>{% trans "User Permissions" %}</h1>
+    <p>{% trans "Manage per-user Django permissions and staff/superuser flags." %}</p>
+  </div>
+</div>
+
+<form method="get">
+<div class="filters-bar">
+  <div class="search-input">
+    <i class="bi bi-search"></i>
+    <input type="text" name="q" value="{{ q }}" placeholder="{% trans 'Search username or email…' %}">
+  </div>
+  <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i> {% trans "Search" %}</button>
+  <a href="{% url 'management_user_list' %}" class="btn btn-ghost btn-sm">{% trans "Clear" %}</a>
+  <span class="filter-count">{% blocktrans with count=total_count %}{{ count }} user{% endblocktrans %}{{ total_count|pluralize }}</span>
+</div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>{% trans "Username" %}</th><th>{% trans "Email" %}</th><th>{% trans "Staff" %}</th><th>{% trans "Superuser" %}</th>
+          <th>{% trans "Active" %}</th><th>{% trans "Joined" %}</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in page_obj %}
+        <tr>
+          <td style="font-weight:600;font-family:var(--mono);">{{ u.username }}</td>
+          <td>{{ u.email }}</td>
+          <td>{% if u.is_staff %}<span class="badge green">{% trans "Yes" %}</span>{% else %}<span class="badge gray">{% trans "No" %}</span>{% endif %}</td>
+          <td>{% if u.is_superuser %}<span class="badge purple">{% trans "Yes" %}</span>{% else %}<span class="badge gray">{% trans "No" %}</span>{% endif %}</td>
+          <td>{% if u.is_active %}<span class="badge green">{% trans "Active" %}</span>{% else %}<span class="badge red">{% trans "Inactive" %}</span>{% endif %}</td>
+          <td style="font-size:11px;color:var(--text-muted);">{{ u.date_joined|date:"d M Y" }}</td>
+          <td>
+            <a href="{% url 'management_user_permissions' u.id %}" class="btn btn-primary btn-sm">
+              <i class="bi bi-shield-check"></i> {% trans "Manage" %}
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state"><i class="bi bi-people"></i><p>{% trans "No users found." %}</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ q }}" class="page-link"><i class="bi bi-chevron-left"></i></a>{% endif %}
+    <span class="page-info">{% blocktrans with num=page_obj.number total=page_obj.paginator.num_pages %}Page {{ num }} of {{ total }}{% endblocktrans %}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ q }}" class="page-link"><i class="bi bi-chevron-right"></i></a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% blocktrans with code=coupon.code %}Coupon {{ code }} — Kertif Management{% endblocktrans %}{% endblock %}
+{% block topbar_title %}{% trans "Coupon Detail" %}{% endblock %}
+{% block breadcrumb %}
+  <i class="bi bi-chevron-right" style="font-size:10px;"></i>
+  <a href="{% url 'management_coupon_list' %}">{% trans "Coupons" %}</a>
+  <i class="bi bi-chevron-right" style="font-size:10px;"></i> {{ coupon.code }}
+{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'management_coupon_edit' coupon.id %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-pencil"></i> {% trans "Edit" %}
+  </a>
+  <form method="post" action="{% url 'management_coupon_toggle' coupon.id %}" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit" class="btn {% if coupon.is_active %}btn-danger{% else %}btn-success{% endif %} btn-sm">
+      {% if coupon.is_active %}<i class="bi bi-pause-fill"></i> {% trans "Deactivate" %}{% else %}<i class="bi bi-play-fill"></i> {% trans "Activate" %}{% endif %}
+    </button>
+  </form>
+  <a href="{% url 'management_coupon_list' %}" class="btn-back"><i class="bi bi-arrow-left"></i> {% trans "Back" %}</a>
+{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+  <h1 style="font-size:22px;font-weight:700;font-family:var(--mono);">{{ coupon.code }}</h1>
+  {% if coupon.is_active %}<span class="badge green">{% trans "Active" %}</span>{% else %}<span class="badge red">{% trans "Inactive" %}</span>{% endif %}
+  {% if coupon.is_public %}<span class="badge teal">{% trans "Public" %}</span>{% else %}<span class="badge gray">{% trans "Private" %}</span>{% endif %}
+  {% if coupon.discount_type == 'percentage' %}
+  <span class="badge blue">{% blocktrans with val=coupon.discount_value %}{{ val }}% off{% endblocktrans %}</span>
+  {% else %}
+  <span class="badge teal">{% blocktrans with val=coupon.discount_value %}\${{ val }} MXN off{% endblocktrans %}</span>
+  {% endif %}
+</div>
+
+<div class="detail-grid" style="margin-bottom:20px;">
+  <div class="card">
+    <div class="card-header"><i class="bi bi-info-circle" style="color:var(--accent);"></i><div class="card-title">{% trans "Coupon Details" %}</div></div>
+    <div class="card-body">
+      <div class="detail-row"><span class="detail-label">{% trans "Description" %}</span><span class="detail-value">{{ coupon.description|default:"—" }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Discount Type" %}</span><span class="detail-value">{{ coupon.get_discount_type_display }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Discount Value" %}</span>
+        <span class="detail-value">{% if coupon.discount_type == 'percentage' %}{{ coupon.discount_value }}%{% else %}${{ coupon.discount_value }} MXN{% endif %}</span>
+      </div>
+      <div class="detail-row"><span class="detail-label">{% trans "Valid From" %}</span><span class="detail-value">{{ coupon.valid_from|date:"d M Y H:i" }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Valid Until" %}</span>
+        <span class="detail-value">{{ coupon.valid_until|date:"d M Y H:i"|default:_("No expiry (unlimited)") }}</span>
+      </div>
+      <div class="detail-row"><span class="detail-label">{% trans "Max Uses" %}</span><span class="detail-value">{{ coupon.max_uses|default:_("Unlimited") }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Times Used" %}</span><span class="detail-value">{{ coupon.times_used }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Uses Remaining" %}</span>
+        <span class="detail-value">
+          {% with r=coupon.uses_remaining %}
+          {% if r is None %}&infin; {% trans "Unlimited" %}{% elif r <= 5 %}<span style="color:var(--red);font-weight:700;">{{ r }}</span>{% else %}{{ r }}{% endif %}
+          {% endwith %}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><i class="bi bi-chat-dots" style="color:var(--amber);"></i><div class="card-title">{% trans "Message & Restrictions" %}</div></div>
+    <div class="card-body">
+      <div class="detail-row"><span class="detail-label">{% trans "Show Message" %}</span><span class="detail-value">{% if coupon.show_message %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</span></div>
+      {% if coupon.show_message %}
+      <div class="detail-row">
+        <span class="detail-label">{% trans "Message Preview" %}</span>
+        <div class="alert alert-{{ coupon.message_color }} mt-2" style="font-size:13px;">{{ coupon.message_text|default:"(empty)" }}</div>
+      </div>
+      {% endif %}
+      <div class="detail-row"><span class="detail-label">{% trans "Allowed Profiles" %}</span>
+        <span class="detail-value">
+          {% if allowed_profiles %}
+            {% for p in allowed_profiles %}<span class="badge gray" style="margin:2px;">{{ p.name }}</span>{% endfor %}
+          {% else %}{% trans "All issuers" %}{% endif %}
+        </span>
+      </div>
+      <div class="detail-row"><span class="detail-label">{% trans "Created By" %}</span><span class="detail-value">{{ coupon.created_by.username|default:"—" }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Created At" %}</span><span class="detail-value">{{ coupon.created_at|date:"d M Y H:i" }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Updated At" %}</span><span class="detail-value">{{ coupon.updated_at|date:"d M Y H:i" }}</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Payments using this coupon -->
+<div class="card">
+  <div class="card-header">
+    <i class="bi bi-credit-card" style="color:var(--green);"></i>
+    <div class="card-title">{% blocktrans with count=payments|length %}Payments Using This Coupon ({{ count }}){% endblocktrans %}</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>{% trans "ID" %}</th><th>{% trans "Issuer" %}</th><th>{% trans "Subtotal" %}</th><th>{% trans "Discount" %}</th><th>{% trans "Total" %}</th><th>{% trans "Status" %}</th><th>{% trans "Date" %}</th></tr></thead>
+      <tbody>
+        {% for p in payments %}
+        <tr onclick="window.location='{% url 'management_payment_detail' p.id %}'" style="cursor:pointer;">
+          <td style="font-family:var(--mono);font-size:11px;">#{{ p.id }}</td>
+          <td>{{ p.issuer_profile.name|default:"—" }}</td>
+          <td>${{ p.subtotal }}</td>
+          <td style="color:var(--green);">-${{ p.discount_amount }}</td>
+          <td style="font-weight:700;">${{ p.total }}</td>
+          <td>{% if p.status.slug == 'approved' %}<span class="badge green">{% trans "Approved" %}</span>
+              {% elif p.status.slug == 'pending' %}<span class="badge amber">{% trans "Pending" %}</span>
+              {% elif p.status.slug == 'superseded' %}<span class="badge gray" title="{% if p.superseded_by %}{% blocktrans with id=p.superseded_by.id %}Superseded by #{{ id }}{% endblocktrans %}{% endif %}">{% trans "Superseded" %}</span>{% if p.superseded_by %}<br><small style="font-size:10px;">#{{ p.superseded_by.id }}</small>{% endif %}
+              {% elif p.status.slug == 'rejected' %}<span class="badge red">{% trans "Rejected" %}</span>
+              {% else %}<span class="badge gray">{{ p.status.name }}</span>{% endif %}</td>
+          <td style="font-size:11px;color:var(--text-muted);">{{ p.created_date|date:"d M Y H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7"><div class="empty-state"><i class="bi bi-credit-card"></i><p>{% trans "No payments yet." %}</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

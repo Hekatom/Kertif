@@ -1,0 +1,87 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Payments — Kertif Management" %}{% endblock %}
+{% block topbar_title %}{% trans "Payments" %}{% endblock %}
+{% block breadcrumb %}<i class="bi bi-chevron-right" style="font-size:10px;"></i> {% trans "Payments" %}{% endblock %}
+{% block content %}
+<div class="section-header">
+  <div class="section-header-icon" style="background:var(--green-lo);color:var(--green);"><i class="bi bi-credit-card"></i></div>
+  <div><h1>{% trans "Payments" %}</h1><p>{% trans "All payment transactions on the platform." %}</p></div>
+</div>
+{% if total_filtered_revenue %}
+<div class="alert info" style="margin-bottom:16px;"><i class="bi bi-info-circle"></i> {% trans "Filtered approved revenue:" %} <strong>${{ total_filtered_revenue|floatformat:2 }} MXN</strong> {% blocktrans with count=total_count %}across {{ count }} payment{% endblocktrans %}{{ total_count|pluralize }}</div>
+{% endif %}
+<form method="get">
+<div class="filters-bar">
+  <div class="search-input">
+    <i class="bi bi-search"></i>
+    <input type="text" name="q" value="{{ q }}" placeholder="{% trans 'Search email, issuer, MP ID…' %}">
+  </div>
+  <select class="filter-select" name="status" onchange="this.form.submit()">
+    <option value="">{% trans "All statuses" %}</option>
+    {% for s in all_statuses %}<option value="{{ s.slug }}" {% if status_filter == s.slug %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+  </select>
+  <select class="filter-select" name="coupon" onchange="this.form.submit()">
+    <option value="">{% trans "All payments" %}</option>
+    <option value="with"    {% if coupon_filter == 'with' %}selected{% endif %}>{% trans "With coupon" %}</option>
+    <option value="without" {% if coupon_filter == 'without' %}selected{% endif %}>{% trans "Without coupon" %}</option>
+  </select>
+  <select class="filter-select" name="range" onchange="this.form.submit()">
+    <option value="7"   {% if date_range == '7' %}selected{% endif %}>{% trans "Last 7 days" %}</option>
+    <option value="30"  {% if date_range == '30' or not date_range %}selected{% endif %}>{% trans "Last 30 days" %}</option>
+    <option value="90"  {% if date_range == '90' %}selected{% endif %}>{% trans "Last 90 days" %}</option>
+    <option value="365" {% if date_range == '365' %}selected{% endif %}>{% trans "Last year" %}</option>
+    <option value="0"   {% if date_range == '0' %}selected{% endif %}>{% trans "All time" %}</option>
+  </select>
+  <select class="filter-select" name="sort" onchange="this.form.submit()">
+    <option value="-created_date" {% if sort == '-created_date' %}selected{% endif %}>{% trans "Newest first" %}</option>
+    <option value="-total"        {% if sort == '-total' %}selected{% endif %}>{% trans "Highest amount" %}</option>
+    <option value="total"         {% if sort == 'total' %}selected{% endif %}>{% trans "Lowest amount" %}</option>
+  </select>
+  <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i> {% trans "Search" %}</button>
+  <a href="{% url 'management_payment_list' %}" class="btn btn-ghost btn-sm">{% trans "Clear" %}</a>
+  <span class="filter-count">{% blocktrans with count=total_count %}{{ count }} result{% endblocktrans %}{{ total_count|pluralize }}</span>
+</div>
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>{% trans "Issuer" %}</th><th>{% trans "Amount" %}</th><th>{% trans "Coupon" %}</th><th>{% trans "Activation" %}</th><th>{% trans "Certs" %}</th><th>{% trans "Status" %}</th><th>{% trans "Date" %}</th></tr></thead>
+      <tbody>
+        {% for p in page_obj %}
+        <tr onclick="window.location='{% url 'management_payment_detail' p.id %}'" style="cursor:pointer;">
+          <td style="font-family:var(--mono);font-size:11px;color:var(--text-muted);">#{{ p.id }}</td>
+          <td>
+            <div style="font-weight:600;">{{ p.issuer_profile.name|default:"—" }}</div>
+            <div style="font-size:11px;color:var(--text-muted);">{{ p.user.email }}</div>
+          </td>
+          <td style="font-weight:700;">${{ p.total }}</td>
+          <td>{% if p.coupon_code %}<span class="badge teal">{{ p.coupon_code }}</span>{% else %}—{% endif %}</td>
+          <td>{% if p.includes_activation_fee %}<span class="badge purple">{% trans "Yes" %}</span>{% else %}<span class="badge gray">{% trans "No" %}</span>{% endif %}</td>
+          <td>{{ p.certificates_count }}</td>
+          <td>
+            {% if p.status.slug == 'approved' %}<span class="badge green">{% trans "Approved" %}</span>
+            {% elif p.status.slug == 'pending' %}<span class="badge amber">{% trans "Pending" %}</span>
+            {% elif p.status.slug == 'superseded' %}
+              <span class="badge gray" title="{% if p.superseded_by %}{% blocktrans with pid=p.superseded_by.id %}Superseded by #{{ pid }}{% endblocktrans %}{% endif %}">{% trans "Superseded" %}</span>
+              {% if p.superseded_by %}<br><small style="font-size:10px;color:var(--text-muted);">{% trans "by" %} <a href="{% url 'management_payment_detail' p.superseded_by.id %}">#{{ p.superseded_by.id }}</a></small>{% endif %}
+            {% elif p.status.slug == 'rejected' %}<span class="badge red">{% trans "Rejected" %}</span>
+            {% else %}<span class="badge gray">{{ p.status.name }}</span>{% endif %}
+          </td>
+          <td style="font-size:11px;color:var(--text-muted);">{{ p.created_date|date:"d M Y H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8"><div class="empty-state"><i class="bi bi-credit-card"></i><p>{% trans "No payments found." %}</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&status={{ status_filter }}&range={{ date_range }}" class="page-link"><i class="bi bi-chevron-left"></i></a>{% endif %}
+    <span class="page-info">{% blocktrans with num=page_obj.number total=page_obj.paginator.num_pages %}Page {{ num }} of {{ total }}{% endblocktrans %}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ q }}&status={{ status_filter }}&range={{ date_range }}" class="page-link"><i class="bi bi-chevron-right"></i></a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

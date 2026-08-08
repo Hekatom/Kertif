@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse
+from django.utils.translation import gettext
 from decimal import Decimal
 from .models import Cart, CartItem, CartItemType
 from profiles.models import IssuerProfile
@@ -14,7 +15,7 @@ def cart_view(request):
     try:
         issuer = request.user.issuer_profile
     except IssuerProfile.DoesNotExist:
-        messages.error(request, 'No tienes un perfil de emisor.')
+        messages.error(request, gettext('You do not have an issuer profile.'))
         return redirect('profile_completion')
     
     # Obtener o crear carrito
@@ -29,7 +30,7 @@ def cart_view(request):
     non_deletable_items = all_items.filter(is_deletable=False)
     
     context = {
-        'page_title': 'Carrito de Compras',
+        'page_title': gettext('Shopping Cart'),
         'issuer': issuer,
         'cart': cart,
         'cart_items': all_items,
@@ -49,7 +50,7 @@ def add_to_cart(request, item_type, item_id=None):
     try:
         issuer = request.user.issuer_profile
     except IssuerProfile.DoesNotExist:
-        messages.error(request, 'No tienes un perfil de emisor.')
+        messages.error(request, gettext('You do not have an issuer profile.'))
         return redirect('profile_completion')
     
     # Obtener o crear carrito
@@ -63,7 +64,7 @@ def add_to_cart(request, item_type, item_id=None):
     if item_type == 'activation_fee':
         # Verificar si ya existe tarifa de activación
         if cart.has_activation_fee():
-            messages.info(request, 'La tarifa de activación ya está en tu carrito.')
+            messages.info(request, gettext('The activation fee is already in your cart.'))
             return redirect('cart')
         
         # Agregar tarifa de activación
@@ -76,32 +77,36 @@ def add_to_cart(request, item_type, item_id=None):
             is_activation_fee=True,
             activation_price=activation_price
         )
-        messages.success(request, 'Tarifa de activación agregada al carrito.')
+        messages.success(request, gettext('Activation fee added to the cart.'))
     
     elif item_type == 'certificate_emission':
         if not item_id:
-            messages.error(request, 'ID de certificado no proporcionado.')
+            messages.error(request, gettext('Certificate ID not provided.'))
             return redirect('cart')
-        
+
         certificate = get_object_or_404(Certificate, id=item_id)
-        
-        # Verificar si el certificado ya está en el carrito
+
         if CartItem.objects.filter(cart=cart, certificate=certificate).exists():
-            messages.info(request, 'Este certificado ya está en tu carrito.')
+            messages.info(request, gettext('This certificate is already in your cart.'))
             return redirect('cart')
-        
-        # Agregar certificado
+
+        # Use custom issuer price if configured, otherwise fall back to settings default
         from django.conf import settings
-        cert_price = getattr(settings, 'CERTIFICATE_EMISSION_FEE', Decimal('5.00'))
-        
+        from payments.models import IssuerPricing
+        default_price = getattr(settings, 'CERTIFICATE_EMISSION_FEE', Decimal('35.00'))
+        try:
+            cert_price = issuer.custom_pricing.get_certificate_price()
+        except IssuerPricing.DoesNotExist:
+            cert_price = default_price
+
         CartItem.objects.create(
             cart=cart,
             item_type=cart_item_type,
             certificate=certificate,
             certificate_price=cert_price,
-            quantity=1
+            quantity=1,
         )
-        messages.success(request, 'Certificado agregado al carrito.')
+        messages.success(request, gettext('Certificate added to the cart.'))
     
     return redirect('cart')
 
@@ -115,16 +120,18 @@ def remove_from_cart(request, item_id):
     # VERIFICAR SI ES ELIMINABLE
     if not cart_item.can_delete():
         messages.error(
-            request, 
-            'La tarifa de activación no puede ser eliminada del carrito. '
-            'Es necesaria para activar tu cuenta de emisor.'
+            request,
+            gettext(
+                'The activation fee cannot be removed from the cart. '
+                'It is required to activate your issuer account.'
+            )
         )
         return redirect('cart')
     
     item_description = cart_item.get_description()
     cart_item.delete()
     
-    messages.success(request, f'{item_description} eliminado del carrito.')
+    messages.success(request, gettext('%(item)s removed from the cart.') % {'item': item_description})
     return redirect('cart')
 
 
@@ -146,22 +153,24 @@ def clear_cart(request):
             non_deletable_count = non_deletable_items.count()
             
             if deletable_count == 0:
-                messages.info(request, 'No hay items eliminables en tu carrito.')
+                messages.info(request, gettext('There are no removable items in your cart.'))
             else:
                 # Solo eliminar items eliminables
                 deletable_items.delete()
-                
+
                 if non_deletable_count > 0:
                     messages.success(
-                        request, 
-                        f'{deletable_count} item(s) eliminado(s). '
-                        f'{non_deletable_count} item(s) requerido(s) permanecen en el carrito.'
+                        request,
+                        gettext(
+                            '%(deletable)s item(s) removed. '
+                            '%(non_deletable)s required item(s) remain in the cart.'
+                        ) % {'deletable': deletable_count, 'non_deletable': non_deletable_count}
                     )
                 else:
-                    messages.success(request, f'Carrito vaciado exitosamente ({deletable_count} items eliminados).')
-                    
+                    messages.success(request, gettext('Cart emptied successfully (%(count)s items removed).') % {'count': deletable_count})
+
         except Cart.DoesNotExist:
-            messages.info(request, 'No tienes items en el carrito.')
+            messages.info(request, gettext('You have no items in the cart.'))
             
         return redirect('cart')
     

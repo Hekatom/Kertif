@@ -1,0 +1,77 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% blocktrans with name=issuer.name %}Custom Pricing: {{ name }}{% endblocktrans %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% blocktrans with name=issuer.name %}Custom Pricing: {{ name }}{% endblocktrans %}</h1>
+    <p class="page-subtitle">{% blocktrans with price=default_price %}Platform default: ${{ price }} MXN/cert{% endblocktrans %}</p>
+  </div>
+  <a href="{% url 'management_issuer_pricing_list' %}" class="btn btn-outline-secondary btn-sm">{% trans "← Back" %}</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-4">{% trans "Certificate Emission Price" %}</h5>
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">{% trans "Custom price per certificate (MXN)" %}</label>
+            <div class="input-group">
+              <span class="input-group-text">$</span>
+              <input type="number" name="certificate_price" class="form-control"
+                     step="0.01" min="0" max="9999.99"
+                     value="{% if pricing.certificate_price %}{{ pricing.certificate_price }}{% endif %}"
+                     placeholder="{% blocktrans with price=default_price %}Leave empty to use platform default (${{ price }}){% endblocktrans %}">
+              <span class="input-group-text">MXN</span>
+            </div>
+            <div class="form-text">
+              {% blocktrans with price=default_price %}Leave empty to use the platform default (${{ price }} MXN).
+              Enter a value to override it for this issuer only.{% endblocktrans %}
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">{% trans "Internal Notes" %}</label>
+            <textarea name="notes" class="form-control" rows="4"
+                      placeholder="{% trans "e.g. Negotiated rate for 1,000+ certs/month contract (Jan 2026)" %}">{{ pricing.notes }}</textarea>
+            <div class="form-text">{% trans "Not visible to the issuer. For internal reference only." %}</div>
+          </div>
+
+          {% if pricing.certificate_price %}
+          <div class="alert alert-info">
+            <strong>{% trans "Current effective price:" %}</strong> ${{ pricing.get_certificate_price }} MXN/cert
+          </div>
+          {% endif %}
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4">{% trans "Save Pricing" %}</button>
+            <a href="{% url 'management_issuer_detail' issuer.id %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">{% trans "Issuer Info" %}</h6>
+        <dl class="row mb-0">
+          <dt class="col-5">{% trans "Name" %}</dt><dd class="col-7">{{ issuer.name }}</dd>
+          <dt class="col-5">{% trans "Email" %}</dt><dd class="col-7">{{ issuer.email }}</dd>
+          <dt class="col-5">{% trans "Active" %}</dt>
+          <dd class="col-7">{% if issuer.is_active %}<span class="badge bg-success">{% trans "Yes" %}</span>{% else %}<span class="badge bg-secondary">{% trans "No" %}</span>{% endif %}</dd>
+        </dl>
+        <div class="mt-3">
+          <a href="{% url 'management_issuer_detail' issuer.id %}" class="btn btn-outline-primary btn-sm w-100">
+            {% trans "View Issuer Profile →" %}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

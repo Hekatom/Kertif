@@ -132,12 +132,13 @@ class Certificate(models.Model):
     )
     
     def is_issuer_certificate(self):
-        """Verifica si es un certificado de emisor"""
-        return self.certificate_type and self.certificate_type.slug == 'issuer'
-    
+        return self.certificate_type and self.certificate_type.slug == 'issuer-certificate'
+
+    def is_kertif_issued_certificate(self):
+        return self.certificate_type and self.certificate_type.slug == 'kertif-issued-certificate'
+
     def is_regular_certificate(self):
-        """Verifica si es un certificado regular"""
-        return self.certificate_type and self.certificate_type.slug == 'regular'
+        return self.certificate_type and self.certificate_type.slug == 'regular-certificate'
     
     def save(self, *args, **kwargs):
         if self.course and not self.course_name:
@@ -173,6 +174,44 @@ class CertificateIssuerRel(models.Model):
     
     def __str__(self):
         return f"Issuer {self.issuer.username} → Certificate #{self.certificate.id}"
+
+class CertificateRelinkRequest(models.Model):
+    """Issued by the original issuer to ask a recipient to re-link an unlinked certificate.
+    The recipient can accept (re-links the cert) or ignore (archives the request).
+    Ignored requests are kept for audit; they are never hard-deleted.
+    """
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('accepted', 'Accepted'),
+        ('ignored', 'Ignored'),
+    ]
+
+    certificate = models.ForeignKey(
+        Certificate, on_delete=models.CASCADE, related_name='relink_requests'
+    )
+    initiated_by = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='relink_requests_sent'
+    )
+    initiated_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    message = models.TextField(
+        blank=True,
+        help_text='Optional message from issuer explaining why they want to re-link.'
+    )
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolved_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='relink_requests_resolved'
+    )
+
+    class Meta:
+        ordering = ['-initiated_at']
+        verbose_name = 'Certificate Relink Request'
+        verbose_name_plural = 'Certificate Relink Requests'
+
+    def __str__(self):
+        return f"RelinkRequest #{self.id} cert={self.certificate.id} status={self.status}"
+
 
 class CertificateRenewal(models.Model):
     certificate = models.ForeignKey(

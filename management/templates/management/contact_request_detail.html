@@ -1,0 +1,53 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% blocktrans with name=contact.name %}Contact: {{ name }}{% endblocktrans %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ contact.name }}</h1>
+    <p class="page-subtitle">{{ contact.get_request_type_display }} · {{ contact.created_at|date:"d/m/Y H:i" }}</p>
+  </div>
+  <a href="{% url 'management_contact_request_list' %}" class="btn btn-outline-secondary btn-sm">← {% trans "Back" %}</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3">{% trans "Message" %}</h5>
+        <p style="white-space:pre-wrap;">{{ contact.message }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">{% trans "Contact Details" %}</h6>
+        <dl class="row mb-0">
+          <dt class="col-5">{% trans "Name" %}</dt><dd class="col-7">{{ contact.name }}</dd>
+          {% if contact.company %}
+          <dt class="col-5">{% trans "Company" %}</dt><dd class="col-7">{{ contact.company }}</dd>
+          {% endif %}
+          <dt class="col-5">{% trans "Email" %}</dt>
+          <dd class="col-7"><a href="mailto:{{ contact.email }}">{{ contact.email }}</a></dd>
+          {% if contact.phone %}
+          <dt class="col-5">{% trans "Phone" %}</dt><dd class="col-7">{{ contact.phone }}</dd>
+          {% endif %}
+          <dt class="col-5">{% trans "Type" %}</dt><dd class="col-7">{{ contact.get_request_type_display }}</dd>
+          <dt class="col-5">{% trans "Status" %}</dt>
+          <dd class="col-7">
+            {% if contact.is_read %}
+            <span class="badge bg-success">{% trans "Read" %}</span>
+            {% else %}
+            <span class="badge bg-warning text-dark">{% trans "Unread" %}</span>
+            {% endif %}
+          </dd>
+          {% if contact.read_at %}
+          <dt class="col-5">{% trans "Read at" %}</dt><dd class="col-7">{{ contact.read_at|date:"d/m/Y H:i" }}</dd>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% load openbadges_tags static i18n %}
+{% comment %}
+Tiny Open Badge indicator for list rows / tables. Include with the certificate object:
+  {% include 'certificates/_open_badge_mini.html' with certificate=cert %}
+Renders the official Open Badges logo only when the certificate has a non-revoked badge.
+{% endcomment %}
+{% if certificate|has_open_badge %}
+<img src="{% static 'base/img/openbadges-logo.png' %}" alt="Open Badge 3.0"
+     title="{% trans 'This certificate has a verifiable Open Badge 3.0' %}"
+     style="width:18px;height:18px;vertical-align:middle;margin-left:.3rem;" loading="lazy">
+{% endif %}

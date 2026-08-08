@@ -1,495 +1,548 @@
 {% extends "base/issuer_base.html" %}
+{% load i18n %}
+{% load url_filters %}
+
 {% block content %}
-<!-- Botones de acción superiores -->
-<div class="mb-3 d-flex gap-2 justify-content-between flex-wrap">
-    <a href="{% url 'issuer_certificate_list' %}" class="btn btn-secondary">
-        <i class="bi bi-arrow-left"></i> Volver a lista
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ── Shared certificate card styles ── */
+  :root {
+    --navy: #0f2d6e;
+    --navy-light: #eff6ff;
+    --gold: #b8860b;
+    --cert-border: #e2e8f0;
+  }
+  .cert-preview {
+    background: #fff;
+    border: 2px solid var(--navy);
+    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(15,45,110,.10);
+  }
+  .cert-preview::before, .cert-preview::after {
+    content:''; position:absolute; width:40px; height:40px;
+    border-color:var(--navy); border-style:solid; opacity:.3;
+  }
+  .cert-preview::before { top:10px; left:10px; border-width:3px 0 0 3px; border-radius:4px 0 0 0; }
+  .cert-preview::after  { top:10px; right:10px; border-width:3px 3px 0 0; border-radius:0 4px 0 0; }
+  .cert-corner-bl,.cert-corner-br { position:absolute; width:40px; height:40px; border-color:var(--navy); border-style:solid; opacity:.3; }
+  .cert-corner-bl { bottom:10px; left:10px; border-width:0 0 3px 3px; border-radius:0 0 0 4px; }
+  .cert-corner-br { bottom:10px; right:10px; border-width:0 3px 3px 0; border-radius:0 0 4px 0; }
+
+  .cert-header-bar {
+    background:var(--navy); color:#fff;
+    padding:.75rem 1.5rem;
+    display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap;
+  }
+  .cert-header-bar .brand { font-weight:700; font-size:1.05rem; letter-spacing:.02em; }
+  .cert-header-bar .brand span { color:#93c5fd; }
+  .verified-pill {
+    display:inline-flex; align-items:center; gap:.4rem;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25);
+    border-radius:20px; padding:.25rem .75rem; font-size:.75rem; font-weight:600; letter-spacing:.04em;
+    color:#fff;
+  }
+  .verified-pill i { color:#4ade80; }
+
+  .cert-body { padding:1.5rem 2rem; }
+
+  .issuer-intro { display:flex; align-items:center; gap:.85rem; margin-bottom:1.25rem; }
+  .intro-photo {
+    width:46px; height:46px; border-radius:50%; object-fit:cover; object-position:center;
+    border:2px solid var(--cert-border); flex-shrink:0;
+  }
+  .intro-avatar {
+    width:46px; height:46px; border-radius:50%; background:var(--navy-light);
+    border:2px solid var(--navy); display:flex; align-items:center; justify-content:center;
+    font-size:1rem; font-weight:700; color:var(--navy); flex-shrink:0;
+  }
+  .intro-text .name { font-weight:600; font-size:.9rem; color:#1e293b; }
+  .intro-text .sub  { font-size:.75rem; color:#64748b; }
+
+  .recipient-row { display:flex; align-items:center; gap:1.25rem; margin:.5rem 0 1.25rem; }
+  .recipient-photo {
+    width:80px; height:80px; border-radius:50%; object-fit:cover; object-position:center;
+    border:3px solid var(--navy); flex-shrink:0; display:block;
+  }
+  .recipient-avatar {
+    width:80px; height:80px; border-radius:50%; background:var(--navy-light);
+    border:3px solid var(--navy); display:flex; align-items:center; justify-content:center;
+    font-size:2rem; color:var(--navy); flex-shrink:0;
+  }
+  .recipient-name {
+    font-family:'Playfair Display',serif; font-size:1.7rem; font-weight:700; color:var(--navy); line-height:1.15;
+  }
+  .course-name {
+    font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:500; color:#334155; margin-top:.2rem;
+  }
+  .completed-text { font-size:.78rem; color:#64748b; font-style:italic; margin:.2rem 0; }
+
+  .cert-divider { border:none; border-top:1px solid #e2e8f0; margin:1.1rem 0; }
+
+  .section-label {
+    font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em;
+    color:#94a3b8; margin-bottom:.65rem;
+  }
+
+  .detail-chips { display:flex; flex-wrap:wrap; gap:.6rem; }
+  .detail-chip {
+    background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px;
+    padding:.5rem .85rem; min-width:120px;
+  }
+  .detail-chip .chip-label { font-size:.7rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:#94a3b8; }
+  .detail-chip .chip-value { font-size:.88rem; font-weight:600; color:#1e293b; }
+
+  .issuer-card-inner {
+    display:flex; align-items:center; gap:.75rem;
+    border:1px solid #e2e8f0; border-radius:9px; padding:.7rem .9rem; background:#f8fafc;
+  }
+  .issuer-card-photo {
+    width:40px; height:40px; border-radius:50%; object-fit:cover; object-position:center;
+    border:2px solid #e2e8f0; flex-shrink:0;
+  }
+  .issuer-card-avatar {
+    width:40px; height:40px; border-radius:50%; background:var(--navy-light);
+    border:2px solid var(--navy); display:flex; align-items:center; justify-content:center;
+    font-size:.9rem; font-weight:700; color:var(--navy); flex-shrink:0;
+  }
+  .issuer-card-name { font-weight:600; font-size:.88rem; }
+
+  /* Admin-only: data table row */
+  .data-row { display:flex; flex-direction:column; gap:2px; padding:.6rem 0; border-bottom:1px solid #f1f5f9; }
+  .data-row:last-child { border-bottom:none; }
+  .data-label { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:#94a3b8; }
+  .data-value { font-size:.9rem; color:#1e293b; }
+
+  /* Action bar */
+  .action-bar { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.25rem; align-items:center; justify-content:space-between; }
+  .action-bar .action-right { display:flex; gap:.5rem; flex-wrap:wrap; }
+
+  @media(max-width:600px) {
+    .cert-body { padding:1.1rem 1rem; }
+    .recipient-name { font-size:1.3rem; }
+  }
+</style>
+
+<!-- Action bar -->
+<div class="action-bar">
+  <a href="{% url 'issuer_certificate_list' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>{% trans "Back to list" %}
+  </a>
+  <div class="action-right">
+    <a href="{% url 'public_certificate_detail' certificate.id %}" target="_blank" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-eye me-1"></i>{% trans "View public version" %}
     </a>
-    <div class="d-flex gap-2 flex-wrap">
-        <a href="{% url 'public_certificate_detail' certificate.id %}" target="_blank" class="btn btn-outline-primary">
-            <i class="bi bi-newspaper"></i> Ver versión pública
-        </a>
-        {% if not certificate.unlinked_certificate %}
-        <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#unlinkModal">
-            <i class="bi bi-link-45deg"></i> Desvincular
-        </button>
-        {% endif %}
-        <button class="btn btn-outline-secondary" onclick="window.print()">
-            <i class="bi bi-printer"></i> Imprimir
-        </button>
-    </div>
+    {% if not certificate.recipient %}
+    <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#updateEmailModal">
+      <i class="bi bi-envelope-arrow-up me-1"></i>{% trans "Update email" %}
+    </button>
+    {% endif %}
+    {% if not certificate.unlinked_certificate %}
+    <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#unlinkModal">
+      <i class="bi bi-link-45deg me-1"></i>{% trans "Unlink" %}
+    </button>
+    {% endif %}
+    <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+      <i class="bi bi-printer me-1"></i>{% trans "Print" %}
+    </button>
+  </div>
 </div>
 
-<!-- Card principal -->
-<div class="card shadow-sm">
-    <div class="card-header bg-warning">
-        <h3 class="mb-0"><i class="bi bi-shield-check"></i> Gestión de Certificado - Vista Emisor</h3>
-    </div>
-    
-    <div class="card-body">
-        <!-- Alertas de estado -->
-        {% if certificate.unlinked_certificate %}
-        <div class="alert alert-danger" role="alert">
-            <h5 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> CERTIFICADO DESVINCULADO</h5>
-            <div class="row">
-                <div class="col-md-6">
-                    <p class="mb-1"><strong>Razón:</strong> {{ certificate.unlinked_certificate_reason|default:"No especificada" }}</p>
-                    <p class="mb-0"><strong>Fecha de desvinculación:</strong> {{ certificate.unlinked_certificate_date|date:"d/m/Y"|default:"N/A" }}</p>
-                </div>
-                <div class="col-md-6">
-                    {% if certificate.unlink_user %}
-                    <p class="mb-1"><strong>Desvinculado por usuario:</strong> {{ certificate.unlink_user.username }}</p>
-                    {% endif %}
-                    {% if certificate.unlink_issuer %}
-                    <p class="mb-1"><strong>Emisor que desvinculó:</strong> {{ certificate.unlink_issuer.name }}</p>
-                    {% endif %}
-                    {% if certificate.unlink_recipient %}
-                    <p class="mb-0"><strong>Receptor que desvinculó:</strong> {{ certificate.unlink_recipient.name }}</p>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-        {% elif is_pending_payment %}
-        <!-- NUEVO: Alert para Pending Payment -->
-        <div class="alert alert-warning" role="alert">
-            <h5 class="alert-heading"><i class="bi bi-hourglass-split"></i> CERTIFICADO PENDIENTE DE PAGO</h5>
-            <p class="mb-2">
-                <strong>Este certificado aún no ha sido emitido.</strong> El certificado se encuentra en estado 
-                <span class="badge bg-warning text-dark">Pending Payment</span> y no será visible para el receptor 
-                ni públicamente hasta que se complete el pago correspondiente.
-            </p>
-            <hr>
-            <p class="mb-0">
-                <i class="bi bi-info-circle"></i> 
-                Para completar el pago y activar este certificado, dirígete a tu 
-                <a href="{% url 'cart' %}" class="alert-link"><strong>carrito de compras</strong></a>.
-                Una vez procesado el pago, el estado cambiará automáticamente a <strong>Active</strong>.
-            </p>
-        </div>
-        {% else %}
-        <div class="alert alert-success" role="alert">
-            <i class="bi bi-check-circle-fill"></i> Certificado activo y vinculado
-        </div>
-        {% endif %}
-        
-        <!-- Información administrativa -->
-        <div class="mb-4">
-            <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-info-circle"></i> Información Administrativa</h5>
-            <div class="row">
-                <div class="col-md-3 mb-3">
-                    <strong>ID del certificado:</strong><br>
-                    <span class="badge bg-secondary">#{{ certificate.id }}</span>
-                </div>
-                <div class="col-md-3 mb-3">
-                    <strong>Tipo:</strong><br>
-                    <span class="badge bg-info">{{ certificate.certificate_type.name|default:"No especificado" }}</span>
-                </div>
-                <div class="col-md-3 mb-3">
-                    <strong>Estado:</strong><br>
-                    {% if is_pending_payment %}
-                    <span class="badge bg-warning text-dark">{{ certificate.status.name }}</span>
-                    {% else %}
-                    <span class="badge bg-primary">{{ certificate.status.name|default:"Sin estado" }}</span>
-                    {% endif %}
-                </div>
-                <div class="col-md-3 mb-3">
-                    <strong>Renovación requerida:</strong><br>
-                    {% if certificate.renewal_required %}
-                    <span class="badge bg-warning">Sí</span>
-                    {% else %}
-                    <span class="badge bg-secondary">No</span>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-        
-        <hr>
-        
-        <!-- Información del curso -->
-        <div class="mb-4">
-            <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-book"></i> Información del Curso</h5>
-            <div class="row">
-                <div class="col-md-8">
-                    <h4 class="text-warning">{{ certificate.course_name }}</h4>
-                    {% if certificate.course %}
-                    <p class="text-muted mb-2"><strong>Curso vinculado:</strong> Sí (ID: {{ certificate.course.id }})</p>
-                    {% else %}
-                    <p class="text-muted mb-2"><strong>Curso vinculado:</strong> No (certificado independiente)</p>
-                    {% endif %}
-                    
-                    {% if certificate.description %}
-                    <p class="mb-2"><strong>Descripción:</strong><br>{{ certificate.description }}</p>
-                    {% endif %}
-                    
-                    {% if certificate.course %}
-                    <p class="mb-1"><strong>Tipo de curso:</strong> {{ certificate.course.course_type.name|default:"N/A" }}</p>
-                    <p class="mb-2"><strong>Duración:</strong> {{ certificate.course.duration }} {{ certificate.course.duration_units.unit_plural_abbreviation|default:"unidades" }}</p>
-                    
-                    {% if certificate.course.official_validity %}
-                    <div class="alert alert-info mb-0">
-                        <i class="bi bi-patch-check-fill"></i> <strong>Validez oficial</strong><br>
-                        {% if certificate.course.official_validity_number %}
-                        Número: {{ certificate.course.official_validity_number }}
-                        {% endif %}
-                    </div>
-                    {% endif %}
-                    {% endif %}
-                </div>
-                <div class="col-md-4 text-center">
-                    {% if certificate.course.image %}
-                    <img src="{{ certificate.course.image.url }}" alt="{{ certificate.course_name }}" 
-                         class="img-fluid rounded shadow" style="max-height: 200px;">
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-        
-        <hr>
-        
-        <!-- Información del receptor -->
-        <div class="mb-4">
-            <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-person-vcard"></i> Información Completa del Receptor</h5>
-            <div class="row">
-                <div class="col-md-2 text-center mb-3">
-                    {% if certificate.override_recipient_picture %}
-                    <img src="{{ certificate.override_recipient_picture.url }}" alt="Foto receptor" 
-                         class="img-fluid rounded-circle shadow mb-2" style="max-width: 120px;">
-                    <p class="small text-muted mb-0">Foto personalizada</p>
-                    {% elif certificate.recipient and certificate.recipient.recipient_profile.profile_picture %}
-                    <img src="{{ certificate.recipient.recipient_profile.profile_picture.url }}" alt="Foto receptor" 
-                         class="img-fluid rounded-circle shadow mb-2" style="max-width: 120px;">
-                    {% else %}
-                    <i class="bi bi-person-circle" style="font-size: 100px; color: #6c757d;"></i>
-                    {% endif %}
-                </div>
-                <div class="col-md-10">
-                    <div class="row">
-                        <div class="col-md-6 mb-2">
-                            <p class="mb-2"><strong>Nombre completo:</strong><br>
-                               {{ certificate.recipient_name }} {{ certificate.recipient_last_name|default:"" }}</p>
-                            <p class="mb-2"><strong>Email:</strong><br>{{ certificate.recipient_email }}</p>
-                            {% if certificate.recipient_government_id %}
-                            <p class="mb-0"><strong>ID Gubernamental:</strong><br>{{ certificate.recipient_government_id }}</p>
-                            {% endif %}
-                        </div>
-                        <div class="col-md-6">
-                            {% if certificate.recipient_phone_country and certificate.recipient_phone_number %}
-                            <p class="mb-2"><strong>Teléfono:</strong><br>
-                               {{ certificate.recipient_phone_country.name }} 
-                               {{ certificate.recipient_phone_country.get_phone_code_display }} 
-                               {{ certificate.recipient_phone_number }}</p>
-                            {% endif %}
-                            {% if certificate.recipient %}
-                            <p class="mb-0"><strong>Usuario vinculado:</strong><br>
-                               <span class="badge bg-success">Sí</span> ({{ certificate.recipient.username }})</p>
-                            {% else %}
-                            <p class="mb-0"><strong>Usuario vinculado:</strong><br>
-                               <span class="badge bg-secondary">No</span></p>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <hr>
-        
-        <!-- Co-emisores -->
-        <div class="mb-4">
-            <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-building"></i> Emisores del Certificado</h5>
-            <div class="row">
-                {% for issuer in issuers %}
-                <div class="col-md-6 mb-3">
-                    <div class="card {% if issuer.id == request.user.id %}border-warning{% endif %}">
-                        <div class="card-body">
-                            <div class="d-flex align-items-center">
-                                {% if issuer.issuer_profile.profile_picture %}
-                                <img src="{{ issuer.issuer_profile.profile_picture.url }}" 
-                                     alt="{{ issuer.issuer_profile.name }}" 
-                                     class="rounded me-3" style="width: 70px; height: 70px; object-fit: cover;">
-                                {% endif %}
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">
-                                        {{ issuer.issuer_profile.name }}
-                                        {% if issuer.id == request.user.id %}
-                                        <span class="badge bg-warning">Tú</span>
-                                        {% endif %}
-                                    </h6>
-                                    <p class="mb-1 small text-muted">{{ issuer.issuer_profile.email }}</p>
-                                    <p class="mb-1 small"><strong>Usuario:</strong> {{ issuer.username }}</p>
-                                    <div>
-                                        {% if issuer.issuer_profile.website %}
-                                        <a href="{{ issuer.issuer_profile.website }}" target="_blank" class="small">
-                                            <i class="bi bi-globe"></i> Web
-                                        </a>
-                                        {% endif %}
-                                        {% if issuer.issuer_profile.linkedin_link %}
-                                        <a href="{{ issuer.issuer_profile.linkedin_link }}" target="_blank" class="small ms-2">
-                                            <i class="bi bi-linkedin"></i> LinkedIn
-                                        </a>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-        
-        <hr>
-        
-        <!-- Fechas y timeline -->
-        <div class="mb-4">
-            <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-calendar-range"></i> Timeline y Fechas</h5>
-            <div class="row">
-                <div class="col-md-3 mb-3">
-                    <div class="card text-center">
-                        <div class="card-body">
-                            <i class="bi bi-calendar-plus text-primary" style="font-size: 2rem;"></i>
-                            <h6 class="mt-2">Creación</h6>
-                            <p class="mb-0">{{ certificate.creation_date|date:"d/m/Y" }}<br>
-                            <small class="text-muted">{{ certificate.creation_date|date:"H:i" }}</small></p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3 mb-3">
-                    <div class="card text-center">
-                        <div class="card-body">
-                            {% if is_pending_payment %}
-                            <i class="bi bi-calendar-x text-warning" style="font-size: 2rem;"></i>
-                            <h6 class="mt-2">Emisión</h6>
-                            <p class="mb-0"><span class="badge bg-warning text-dark">Pendiente</span></p>
-                            {% else %}
-                            <i class="bi bi-calendar-check text-success" style="font-size: 2rem;"></i>
-                            <h6 class="mt-2">Emisión</h6>
-                            <p class="mb-0">{{ certificate.issue_date|date:"d/m/Y"|default:"No emitido" }}</p>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-                {% if certificate.expiration_date %}
-                <div class="col-md-3 mb-3">
-                    <div class="card text-center">
-                        <div class="card-body">
-                            <i class="bi bi-calendar-x text-danger" style="font-size: 2rem;"></i>
-                            <h6 class="mt-2">Expiración</h6>
-                            <p class="mb-0">{{ certificate.expiration_date|date:"d/m/Y" }}</p>
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
-                {% if certificate.renewal_date %}
-                <div class="col-md-3 mb-3">
-                    <div class="card text-center">
-                        <div class="card-body">
-                            <i class="bi bi-arrow-repeat text-warning" style="font-size: 2rem;"></i>
-                            <h6 class="mt-2">Renovación</h6>
-                            <p class="mb-0">{{ certificate.renewal_date|date:"d/m/Y" }}</p>
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
-            </div>
-        </div>
-        
-        <!-- Diploma adjunto -->
-        {% if certificate.diploma_file %}
-        <hr>
-        <div class="mb-4">
-            <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-file-earmark-text"></i> Diploma Adjunto</h5>
-            <div class="card">
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-8">
-                            <h6><i class="bi bi-paperclip"></i> {{ certificate.diploma_file.name|slice:"19:" }}</h6>
-                            <p class="text-muted mb-2">
-                                <small>
-                                    Tipo: {{ diploma_mime_type|default:"Desconocido" }} | 
-                                    Extensión: {{ diploma_extension|upper }}
-                                </small>
-                            </p>
-                            <a href="{% url 'download_diploma' certificate.id %}" class="btn btn-sm btn-primary">
-                                <i class="bi bi-download"></i> Descargar Diploma
-                            </a>
-                        </div>
-                        <div class="col-md-4">
-                            <!-- Preview miniatura -->
-                            {% if 'image' in diploma_mime_type %}
-                            <img src="{{ certificate.diploma_file.url }}" alt="Preview" 
-                                 class="img-fluid rounded border" style="max-height: 100px;">
-                            {% elif 'pdf' in diploma_mime_type or diploma_extension == '.pdf' %}
-                            <div class="text-center p-3 bg-light rounded">
-                                <i class="bi bi-file-pdf" style="font-size: 3rem; color: #dc3545;"></i>
-                                <p class="mb-0 small">PDF</p>
-                            </div>
-                            {% elif 'html' in diploma_mime_type or diploma_extension == '.html' %}
-                            <div class="text-center p-3 bg-light rounded">
-                                <i class="bi bi-filetype-html" style="font-size: 3rem; color: #0d6efd;"></i>
-                                <p class="mb-0 small">HTML</p>
-                            </div>
-                            {% else %}
-                            <div class="text-center p-3 bg-light rounded">
-                                <i class="bi bi-file-earmark-text" style="font-size: 3rem; color: #6c757d;"></i>
-                                <p class="mb-0 small">Documento</p>
-                            </div>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Preview completo expandible -->
-            <div class="mt-3">
-                <button class="btn btn-outline-secondary btn-sm w-100" type="button" 
-                        data-bs-toggle="collapse" data-bs-target="#diplomaPreview">
-                    <i class="bi bi-eye"></i> Ver vista previa completa
-                </button>
-                <div class="collapse mt-3" id="diplomaPreview">
-                    <div class="card">
-                        <div class="card-body">
-                            {% if 'image' in diploma_mime_type %}
-                            <img src="{{ certificate.diploma_file.url }}" alt="Diploma" 
-                                 class="img-fluid rounded border">
-                            {% elif 'pdf' in diploma_mime_type or diploma_extension == '.pdf' %}
-                            <embed src="{{ certificate.diploma_file.url }}" type="application/pdf"
-                                   class="w-100 rounded border" style="height: 600px;" />
-                            {% elif 'html' in diploma_mime_type or diploma_extension == '.html' %}
-                            <iframe src="{{ certificate.diploma_file.url }}"
-                                    class="w-100 rounded border" style="height: 600px;"></iframe>
-                            {% else %}
-                            <div class="alert alert-info">
-                                <i class="bi bi-info-circle"></i> 
-                                Vista previa no disponible para este tipo de archivo. 
-                                <a href="{% url 'download_diploma' certificate.id %}" class="alert-link">Descárgalo para verlo</a>.
-                            </div>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        {% endif %}
-        
-        <!-- Historial de renovaciones -->
-        {% if renewals %}
-        <hr>
-        <div class="mb-4">
-            <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-arrow-clockwise"></i> Historial Completo de Renovaciones</h5>
-            <div class="table-responsive">
-                <table class="table table-striped table-hover">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>Renovación #</th>
-                            <th>Fecha de renovación</th>
-                            <th>Nueva fecha de expiración</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for renewal in renewals %}
-                        <tr>
-                            <td><span class="badge bg-info">{{ renewal.renewal_count }}</span></td>
-                            <td>{{ renewal.renewal_date|date:"d/m/Y" }}</td>
-                            <td>{{ renewal.renewal_expiration_date|date:"d/m/Y" }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        {% endif %}
-        
-        <!-- Notas internas -->
-        {% if certificate.individual_certificate_notes %}
-        <hr>
-        <div class="mb-0">
-            <h5 class="border-bottom pb-2 mb-3"><i class="bi bi-sticky"></i> Notas del Certificado</h5>
-            <div class="alert alert-light mb-0">
-                <pre class="mb-0" style="white-space: pre-wrap;">{{ certificate.individual_certificate_notes }}</pre>
-            </div>
-        </div>
-        {% endif %}
-    </div>
-    
-    <div class="card-footer bg-light">
-        <div class="row text-center small">
-            <div class="col-md-4 mb-2 mb-md-0">
-                <span class="text-muted">
-                    <i class="bi bi-hash"></i> ID: {{ certificate.id }}
-                </span>
-            </div>
-            <div class="col-md-4 mb-2 mb-md-0">
-                <span class="text-muted">
-                    <i class="bi bi-tag"></i> {{ certificate.status.name|default:"Sin estado" }}
-                </span>
-            </div>
-            <div class="col-md-4">
-                <span class="text-muted">
-                    <i class="bi bi-clock"></i> Creado: {{ certificate.creation_date|date:"d/m/Y H:i" }}
-                </span>
-            </div>
-        </div>
-    </div>
+<!-- ── Status alert ── -->
+{% if certificate.unlinked_certificate %}
+<div class="alert alert-danger alert-dismissible mb-3">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>
+  <strong>{% trans "Unlinked certificate" %}</strong>
+  {% if certificate.unlinked_certificate_reason %} — {{ certificate.unlinked_certificate_reason }}{% endif %}
+  {% if certificate.unlinked_certificate_date %}<small class="ms-2 text-muted">{{ certificate.unlinked_certificate_date|date:"d/m/Y" }}</small>{% endif %}
 </div>
-
-<!-- Modal de desvinculación -->
-{% if not certificate.unlinked_certificate %}
-<div class="modal fade" id="unlinkModal" tabindex="-1" aria-labelledby="unlinkModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title" id="unlinkModalLabel">
-                    <i class="bi bi-exclamation-triangle-fill"></i> Confirmar Desvinculación
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form method="post" action="{% url 'unlink_certificate' certificate.id %}">
-                {% csrf_token %}
-                <div class="modal-body">
-                    <div class="alert alert-warning" role="alert">
-                        <i class="bi bi-exclamation-circle"></i>
-                        <strong>¡Atención!</strong> Desvincular este certificado es equivalente a eliminarlo.
-                    </div>
-                    
-                    <p class="mb-3">
-                        <strong>Certificado:</strong> #{{ certificate.id }} - {{ certificate.course_name }}<br>
-                        <strong>Receptor:</strong> {{ certificate.recipient_email }}
-                    </p>
-                    
-                    <div class="alert alert-info" role="alert">
-                        <i class="bi bi-info-circle"></i>
-                        Para volver a vincular este certificado, el receptor o emisor deberá contactar a 
-                        <strong>Servicio al Cliente de Kertif</strong>.
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="unlinkReason" class="form-label">
-                            Razón de la desvinculación <span class="text-danger">*</span>
-                        </label>
-                        <textarea 
-                            class="form-control" 
-                            id="unlinkReason" 
-                            name="unlink_reason" 
-                            rows="3" 
-                            placeholder="Explica por qué estás desvinculando este certificado..."
-                            required></textarea>
-                        <div class="form-text">
-                            Esta razón quedará registrada en el sistema.
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle"></i> Cancelar
-                    </button>
-                    <button type="submit" class="btn btn-danger">
-                        <i class="bi bi-link-45deg"></i> Confirmar Desvinculación
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
+{% elif is_pending_payment %}
+<div class="alert alert-warning mb-3">
+  <i class="bi bi-hourglass-split me-2"></i>
+  <strong>{% trans "Pending payment" %}</strong> — {% trans "This certificate will not be visible to the recipient until payment is completed." %}
+  <a href="{% url 'cart' %}" class="alert-link ms-2">{% trans "Go to cart" %} →</a>
 </div>
 {% endif %}
+
+<!-- ── Certificate preview card ── -->
+<div class="cert-preview mb-4">
+  <span class="cert-corner-bl"></span>
+  <span class="cert-corner-br"></span>
+
+  <!-- Header bar -->
+  <div class="cert-header-bar">
+    <div class="brand">Kertif<span>.</span></div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      {% if is_pending_payment %}
+      <span class="verified-pill"><i class="bi bi-hourglass-split" style="color:#fbbf24;"></i> {% trans "Pending payment" %}</span>
+      {% elif certificate.unlinked_certificate %}
+      <span class="verified-pill"><i class="bi bi-x-circle" style="color:#f87171;"></i> {% trans "Unlinked" %}</span>
+      {% else %}
+      <span class="verified-pill"><i class="bi bi-patch-check-fill"></i> {% trans "Active and Verifiable" %}</span>
+      {% endif %}
+      <span style="font-size:.75rem;color:rgba(255,255,255,.5);">ID #{{ certificate.id }}</span>
+      {% include 'certificates/_open_badge_seal.html' %}
+    </div>
+  </div>
+
+  <div class="cert-body">
+
+    <!-- Issuer intro -->
+    {% for issuer_user in issuers %}{% if forloop.first %}
+    <div class="issuer-intro">
+      {% if issuer_user.issuer_profile.profile_picture %}
+      <img src="{{ issuer_user.issuer_profile.profile_picture.url }}" alt="{{ issuer_user.issuer_profile.name }}" class="intro-photo">
+      {% else %}
+      <div class="intro-avatar">{{ issuer_user.issuer_profile.name|first|upper }}</div>
+      {% endif %}
+      <div class="intro-text">
+        <div class="name">{{ issuer_user.issuer_profile.name }}</div>
+        <div class="sub">{% trans "grants this certificate to" %}</div>
+      </div>
+    </div>
+    {% endif %}{% endfor %}
+
+    <!-- Recipient -->
+    <div class="recipient-row">
+      {% if certificate.override_recipient_picture %}
+      <img src="{{ certificate.override_recipient_picture.url }}" alt="{{ certificate.recipient_name }}" class="recipient-photo">
+      {% elif certificate.recipient and certificate.recipient.recipient_profile.profile_picture %}
+      <img src="{{ certificate.recipient.recipient_profile.profile_picture.url }}" alt="{{ certificate.recipient_name }}" class="recipient-photo">
+      {% else %}
+      <div class="recipient-avatar"><i class="bi bi-person-fill"></i></div>
+      {% endif %}
+      <div>
+        <div class="recipient-name">{{ certificate.recipient_name }}{% if certificate.recipient_last_name %} {{ certificate.recipient_last_name }}{% endif %}</div>
+        <div class="completed-text">{% trans "successfully completed" %}</div>
+        <div class="course-name">{{ certificate.course_name }}</div>
+        {% if certificate.recipient %}
+        <span class="badge bg-success mt-1"><i class="bi bi-person-check me-1"></i>{% trans "Linked account" %}</span>
+        {% else %}
+        <span class="badge bg-warning text-dark mt-1"><i class="bi bi-person-dash me-1"></i>{% trans "No linked account" %} — {{ certificate.recipient_email }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Detail chips -->
+    <hr class="cert-divider">
+    <p class="section-label">{% trans "Certificate details" %}</p>
+    <div class="detail-chips">
+      {% if certificate.issue_date %}
+      <div class="detail-chip">
+        <div class="chip-label"><i class="bi bi-calendar-check me-1"></i>{% trans "Issue" %}</div>
+        <div class="chip-value">{{ certificate.issue_date|date:"d/m/Y" }}</div>
+      </div>
+      {% endif %}
+      {% if certificate.expiration_date %}
+      <div class="detail-chip">
+        <div class="chip-label"><i class="bi bi-calendar-x me-1"></i>{% trans "Expires" %}</div>
+        <div class="chip-value">{{ certificate.expiration_date|date:"d/m/Y" }}</div>
+      </div>
+      {% endif %}
+      {% if certificate.course and certificate.course.duration %}
+      <div class="detail-chip">
+        <div class="chip-label"><i class="bi bi-clock me-1"></i>{% trans "Duration" %}</div>
+        <div class="chip-value">{{ certificate.course.duration }} {{ certificate.course.duration_units.unit_plural_abbreviation|default:"hrs" }}</div>
+      </div>
+      {% endif %}
+      {% if certificate.certificate_type %}
+      <div class="detail-chip">
+        <div class="chip-label"><i class="bi bi-tag me-1"></i>{% trans "Type" %}</div>
+        <div class="chip-value">{{ certificate.certificate_type.name }}</div>
+      </div>
+      {% endif %}
+      <div class="detail-chip">
+        <div class="chip-label"><i class="bi bi-circle-fill me-1"></i>{% trans "Status" %}</div>
+        <div class="chip-value">{{ certificate.status.name|default:"—" }}</div>
+      </div>
+      <div class="detail-chip">
+        <div class="chip-label"><i class="bi bi-clock-history me-1"></i>{% trans "Created" %}</div>
+        <div class="chip-value">{{ certificate.creation_date|date:"d/m/Y" }}</div>
+      </div>
+    </div>
+
+    <!-- Issuers -->
+    {% if issuers %}
+    <hr class="cert-divider">
+    <p class="section-label">{% trans "Issued by" %}</p>
+    <div class="row g-2">
+      {% for issuer_user in issuers %}
+      <div class="col-md-6">
+        <div class="issuer-card-inner {% if issuer_user.id == request.user.id %}border-warning{% endif %}">
+          {% if issuer_user.issuer_profile.profile_picture %}
+          <img src="{{ issuer_user.issuer_profile.profile_picture.url }}" alt="{{ issuer_user.issuer_profile.name }}" class="issuer-card-photo">
+          {% else %}
+          <div class="issuer-card-avatar">{{ issuer_user.issuer_profile.name|first|upper }}</div>
+          {% endif %}
+          <div>
+            <div class="issuer-card-name">
+              {{ issuer_user.issuer_profile.name }}
+              {% if issuer_user.id == request.user.id %}<span class="badge bg-warning text-dark ms-1" style="font-size:.65rem;">{% trans "You" %}</span>{% endif %}
+            </div>
+            <div style="font-size:.75rem;color:#64748b;">{{ issuer_user.issuer_profile.email }}</div>
+            <div style="margin-top:.25rem;">
+              {% if issuer_user.issuer_profile.website %}<a href="{{ issuer_user.issuer_profile.website|absolute_url }}" target="_blank" style="font-size:.75rem;color:#0f2d6e;margin-right:.5rem;"><i class="bi bi-globe"></i> {% trans "Web" %}</a>{% endif %}
+              {% if issuer_user.issuer_profile.linkedin_link %}<a href="{{ issuer_user.issuer_profile.linkedin_link|absolute_url }}" target="_blank" style="font-size:.75rem;color:#0a66c2;"><i class="bi bi-linkedin"></i> LinkedIn</a>{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Description -->
+    {% if certificate.description %}
+    <hr class="cert-divider">
+    <p class="section-label">{% trans "Description" %}</p>
+    <p style="font-size:.88rem;color:#475569;line-height:1.6;margin-bottom:0;">{{ certificate.description }}</p>
+    {% endif %}
+
+  </div>
+</div>
+
+<!-- ── Admin sections ── -->
+<div class="row g-3">
+
+  <!-- Left column: recipient full data -->
+  <div class="col-md-6">
+    <div class="card card-outline card-primary h-100">
+      <div class="card-header">
+        <h3 class="card-title"><i class="bi bi-person-vcard me-2"></i>{% trans "Full recipient data" %}</h3>
+      </div>
+      <div class="card-body p-3">
+        <div class="data-row"><span class="data-label">{% trans "Email" %}</span><span class="data-value">{{ certificate.recipient_email }}</span></div>
+        {% if certificate.recipient_government_id %}
+        <div class="data-row"><span class="data-label">{% trans "Government ID" %}</span><span class="data-value">{{ certificate.recipient_government_id }}</span></div>
+        {% endif %}
+        {% if certificate.recipient_phone_country and certificate.recipient_phone_number %}
+        <div class="data-row"><span class="data-label">{% trans "Phone" %}</span><span class="data-value">{{ certificate.recipient_phone_country.get_phone_code_display }} {{ certificate.recipient_phone_number }}</span></div>
+        {% endif %}
+        <div class="data-row">
+          <span class="data-label">{% trans "Linked account" %}</span>
+          <span class="data-value">
+            {% if certificate.recipient %}
+              {% if certificate.recipient.recipient_profile %}
+              <span class="badge bg-success">
+                <i class="bi bi-person-check me-1"></i>
+                {{ certificate.recipient.recipient_profile.name }}{% if certificate.recipient.recipient_profile.last_name %} {{ certificate.recipient.recipient_profile.last_name }}{% endif %}
+              </span>
+              <a href="{% url 'public_recipient_profile' certificate.recipient.recipient_profile.id %}" target="_blank" class="btn btn-xs btn-outline-primary ms-2" style="font-size:.75rem;padding:.2rem .5rem;">{% trans "View public profile" %}</a>
+              {% else %}
+              <span class="badge bg-success"><i class="bi bi-person-check me-1"></i>{{ certificate.recipient.email }}</span>
+              {% endif %}
+            {% else %}
+            <span class="badge bg-secondary">{% trans "Not linked" %}</span>
+            {% endif %}
+          </span>
+        </div>
+        {% if certificate.renewal_required %}
+        <div class="data-row"><span class="data-label">{% trans "Renewal" %}</span><span class="data-value"><span class="badge bg-warning text-dark">{% trans "Required" %}{% if certificate.renewal_date %} — {{ certificate.renewal_date|date:"d/m/Y" }}{% endif %}</span></span></div>
+        {% endif %}
+        {% if certificate.individual_certificate_notes %}
+        <div class="data-row"><span class="data-label">{% trans "Internal notes" %}</span><span class="data-value" style="white-space:pre-wrap;font-size:.85rem;">{{ certificate.individual_certificate_notes }}</span></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right column: course data + unlink info -->
+  <div class="col-md-6">
+    <div class="card card-outline card-info h-100">
+      <div class="card-header">
+        <h3 class="card-title"><i class="bi bi-book me-2"></i>{% trans "Course data" %}</h3>
+      </div>
+      <div class="card-body p-3">
+        {% if certificate.course %}
+        <div class="data-row"><span class="data-label">{% trans "Course ID" %}</span><span class="data-value">#{{ certificate.course.id }}</span></div>
+        <div class="data-row"><span class="data-label">{% trans "Course type" %}</span><span class="data-value">{{ certificate.course.course_type.name|default:"—" }}</span></div>
+        <div class="data-row"><span class="data-label">{% trans "Duration" %}</span><span class="data-value">{{ certificate.course.duration }} {{ certificate.course.duration_units.unit_plural_abbreviation|default:"units" }}</span></div>
+        {% if certificate.course.official_validity %}
+        <div class="data-row">
+          <span class="data-label">{% trans "Official validity" %}</span>
+          <span class="data-value">
+            <span class="badge bg-warning text-dark"><i class="bi bi-star-fill me-1"></i>{% trans "Yes" %}</span>
+            {% if certificate.course.official_validity_number %} — {{ certificate.course.official_validity_number }}{% endif %}
+          </span>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="alert alert-light py-2 small mb-0">{% trans "No linked course (standalone certificate)" %}</div>
+        {% endif %}
+
+        {% if certificate.unlinked_certificate %}
+        <hr>
+        <div class="data-row"><span class="data-label">{% trans "Unlinked on" %}</span><span class="data-value">{{ certificate.unlinked_certificate_date|date:"d/m/Y"|default:"—" }}</span></div>
+        {% if certificate.unlink_issuer %}<div class="data-row"><span class="data-label">{% trans "By issuer" %}</span><span class="data-value">{{ certificate.unlink_issuer.name }}</span></div>{% endif %}
+        {% if certificate.unlink_recipient %}<div class="data-row"><span class="data-label">{% trans "By recipient" %}</span><span class="data-value">{{ certificate.unlink_recipient.name }}</span></div>{% endif %}
+        {% if certificate.unlinked_certificate_reason %}<div class="data-row"><span class="data-label">{% trans "Reason" %}</span><span class="data-value" style="white-space:pre-wrap;">{{ certificate.unlinked_certificate_reason }}</span></div>{% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Diploma ── -->
+{% if certificate.diploma_file %}
+<div class="card card-outline card-secondary mt-3">
+  <div class="card-header">
+    <h3 class="card-title"><i class="bi bi-file-earmark-award me-2"></i>{% trans "Attached diploma" %}</h3>
+    <div class="card-tools">
+      <a href="{% url 'download_diploma' certificate.id %}" class="btn btn-sm btn-primary">
+        <i class="bi bi-download me-1"></i>{% trans "Download" %}
+      </a>
+      <button class="btn btn-sm btn-outline-secondary ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#diplomaPreview">
+        <i class="bi bi-eye me-1"></i>{% trans "Preview" %}
+      </button>
+    </div>
+  </div>
+  <div class="collapse" id="diplomaPreview">
+    <div class="card-body p-0">
+      {% if 'image' in diploma_mime_type %}
+      <img src="{{ certificate.diploma_file.url }}" alt="{% trans 'Diploma' %}" class="img-fluid w-100 rounded-bottom">
+      {% elif 'pdf' in diploma_mime_type or diploma_extension == '.pdf' %}
+      <embed src="{{ certificate.diploma_file.url }}" type="application/pdf" class="w-100" style="height:600px;"/>
+      {% elif 'html' in diploma_mime_type or diploma_extension == '.html' %}
+      <iframe src="{{ certificate.diploma_file.url }}" class="w-100" style="height:600px;"></iframe>
+      {% else %}
+      <div class="p-4 text-center text-muted">
+        <i class="bi bi-file-earmark-text" style="font-size:3rem;"></i>
+        <p class="mt-2 mb-0 small">{% trans "Preview not available." %} <a href="{% url 'download_diploma' certificate.id %}">{% trans "Download the file." %}</a></p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Renewals ── -->
+{% if renewals %}
+<div class="card card-outline card-light mt-3">
+  <div class="card-header">
+    <h3 class="card-title"><i class="bi bi-arrow-repeat me-2"></i>{% trans "Renewal history" %}</h3>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>#</th><th>{% trans "Renewal date" %}</th><th>{% trans "New expiration" %}</th></tr></thead>
+      <tbody>
+        {% for r in renewals %}
+        <tr>
+          <td><span class="badge bg-info">{{ r.renewal_count }}</span></td>
+          <td>{{ r.renewal_date|date:"d/m/Y" }}</td>
+          <td>{{ r.renewal_expiration_date|date:"d/m/Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Modal: update email ── -->
+{% if not certificate.recipient %}
+<div class="modal fade" id="updateEmailModal" tabindex="-1" aria-labelledby="updateEmailModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-info text-white">
+        <h5 class="modal-title" id="updateEmailModalLabel"><i class="bi bi-envelope-arrow-up me-2"></i>{% trans "Update recipient email" %}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{% url 'issuer_update_recipient_email' certificate.id %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="alert alert-info py-2 small"><i class="bi bi-info-circle me-1"></i>{% trans "Current email:" %} <strong>{{ certificate.recipient_email }}</strong></div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "New email address" %} *</label>
+            <input type="email" class="form-control" name="new_email" placeholder="{% trans 'email@example.com' %}" required>
+            <div class="form-text">{% trans "The user registered with this email address on Kertif will receive the notification the next time the system sends notifications." %}</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+          <button type="submit" class="btn btn-info text-white"><i class="bi bi-check-circle me-1"></i>{% trans "Save change" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Modal: unlink ── -->
+{% if not certificate.unlinked_certificate %}
+<div class="modal fade" id="unlinkModal" tabindex="-1" aria-labelledby="unlinkModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="unlinkModalLabel"><i class="bi bi-exclamation-triangle-fill me-2"></i>{% trans "Confirm unlink" %}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{% url 'unlink_certificate' certificate.id %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="alert alert-warning py-2 small"><i class="bi bi-exclamation-circle me-1"></i><strong>{% trans "Attention:" %}</strong> {% trans "Unlinking is equivalent to deleting the certificate from both views." %}</div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">{% trans "Reason for unlinking" %} *</label>
+            <textarea class="form-control" name="unlink_reason" rows="3" placeholder="{% trans 'Explain the reason...' %}" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+          <button type="submit" class="btn btn-danger"><i class="bi bi-link-45deg me-1"></i>{% trans "Confirm unlink" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+
 {% endblock content %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+<script>
+(function () {
+  const certId = {{ certificate.id }};
+  const publicUrl = window.location.origin + '/certificates/detail/public/' + certId + '/';
+
+  // Inject QR block into certificate preview footer
+  const certPreview = document.querySelector('.cert-preview');
+  if (!certPreview) return;
+
+  const qrBar = document.createElement('div');
+  qrBar.style.cssText = 'display:flex;align-items:center;gap:1rem;padding:.85rem 2rem;background:#f8fafc;border-top:1px solid #e2e8f0;flex-wrap:wrap;';
+
+  const qrEl = document.createElement('div');
+  qrEl.id = 'issuer-qrcode';
+  qrEl.style.flexShrink = '0';
+  qrBar.appendChild(qrEl);
+
+  const meta = document.createElement('div');
+  meta.style.cssText = 'flex:1;min-width:160px;';
+  meta.innerHTML = '<div style="font-size:.72rem;color:#94a3b8;margin-bottom:.15rem;">ID: #' + certId + '</div>'
+    + '<div style="font-size:.8rem;font-weight:600;color:#0f2d6e;display:flex;align-items:center;gap:.3rem;">'
+    + '<i class="bi bi-shield-fill-check"></i> {% trans "Verified by Kertif" %}</div>'
+    + '<div style="font-size:.68rem;color:#94a3b8;word-break:break-all;margin-top:.15rem;">' + publicUrl + '</div>';
+  qrBar.appendChild(meta);
+
+  const copyBtn = document.createElement('a');
+  copyBtn.href = publicUrl;
+  copyBtn.target = '_blank';
+  copyBtn.style.cssText = 'display:inline-flex;align-items:center;gap:.4rem;background:#0f2d6e;color:#fff;border-radius:8px;padding:.45rem .9rem;font-size:.8rem;font-weight:600;text-decoration:none;';
+  copyBtn.innerHTML = '<i class="bi bi-eye"></i> {% trans "View public" %}';
+  qrBar.appendChild(copyBtn);
+
+  certPreview.appendChild(qrBar);
+
+  new QRCode(qrEl, {
+    text: publicUrl,
+    width: 80,
+    height: 80,
+    colorDark: '#0f2d6e',
+    colorLight: '#f8fafc',
+    correctLevel: QRCode.CorrectLevel.M,
+  });
+})();
+</script>
+{% endblock extra_js %}

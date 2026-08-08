@@ -21,14 +21,26 @@ SECRET_KEY = config('SECRET_KEY', default='django-insecure-zct6_0tb0^zd!9=y^r+m8
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=True, cast=bool)
 
-SITE_URL = 'https://literacy-collectible-giving-using.trycloudflare.com/'
-ALLOWED_HOSTS = [
-    'localhost', 
-    '127.0.0.1',
-    '.trycloudflare.com']
-CSRF_TRUSTED_ORIGINS = [
-    'https://*.trycloudflare.com',  # CON https://
+# Internationalization — available UI languages
+LANGUAGES = [
+    ('en', 'English'),
+    ('es-mx', 'Español (México)'),
 ]
+LOCALE_PATHS = [BASE_DIR / 'locale']
+
+SITE_URL = config('SITE_URL', default='https://kertif.com')
+
+# Open Badges: symmetric secret used to encrypt issuer/platform private keys at rest.
+# When unset (local dev / tests) private keys are stored unencrypted and clearly marked.
+OB_KEY_ENCRYPTION_SECRET = config('KERTIF_OB_KEY_SECRET', default=None)
+
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://kertif.com',
+    'https://www.kertif.com',
+]
+
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 # Opcional pero recomendado para desarrollo con túneles
 SESSION_COOKIE_SECURE = False  # En desarrollo con cloudflare
@@ -52,8 +64,12 @@ INSTALLED_APPS = [
     'verifications',
     'cart',
     'payments',
+    'digitization',
+    'notifications',
     'static_pages',
     'blog',
+    'management',
+    'openbadges',
 
     # Allauth apps
     'allauth',
@@ -106,6 +122,7 @@ AUTHENTICATION_BACKENDS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -131,6 +148,7 @@ TEMPLATES = [
             'context_processors': [
                 'django.template.context_processors.debug',
                 'django.template.context_processors.request',
+                'django.template.context_processors.i18n',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 # Kertif custom context processors
@@ -138,6 +156,7 @@ TEMPLATES = [
                 'profiles.context_processors.recipient_context',
                 'cart.context_processors.cart_processor',
                 'base.context_processors.mercadopago_settings',
+                'management.context_processors.management_context',
             ],
         },
     },
@@ -146,21 +165,27 @@ TEMPLATES = [
 WSGI_APPLICATION = 'Kertif.wsgi.application'
 
 # Database
+import sys as _sys
+
+# WAL mode is incompatible with Django's shared in-memory test database.
+# Use minimal options when running tests to avoid savepoint rollback failures.
+_RUNNING_TESTS = 'test' in _sys.argv
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
-        'OPTIONS': {
-            'timeout': 20,  # Espera hasta 20 segundos si hay un lock de escritura
+        'OPTIONS': {} if _RUNNING_TESTS else {
+            'timeout': 20,
             'init_command': (
-                "PRAGMA journal_mode=WAL;"  # Write-Ahead Logging para mejor concurrencia
-                "PRAGMA synchronous=NORMAL;"  # Balance entre velocidad y durabilidad
-                "PRAGMA cache_size=10000;"  # ~40MB de cache
-                "PRAGMA temp_store=MEMORY;"  # Tablas temporales en RAM
-                "PRAGMA mmap_size=268435456;"  # 256MB de memory-mapped I/O
-                "PRAGMA busy_timeout=20000;"  # 20 segundos de timeout adicional
+                "PRAGMA journal_mode=WAL;"
+                "PRAGMA synchronous=NORMAL;"
+                "PRAGMA cache_size=10000;"
+                "PRAGMA temp_store=MEMORY;"
+                "PRAGMA mmap_size=268435456;"
+                "PRAGMA busy_timeout=20000;"
             ),
-        }
+        },
     }
 }
 
@@ -181,7 +206,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 # Internationalization
-LANGUAGE_CODE = 'es-mx'
+LANGUAGE_CODE = 'en'
 TIME_ZONE = 'America/Mexico_City'
 USE_I18N = True
 USE_TZ = True
@@ -218,9 +243,8 @@ else:
     EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
 
 # Account settings
-ACCOUNT_AUTHENTICATION_METHOD = 'email'
-ACCOUNT_EMAIL_REQUIRED = True
-ACCOUNT_USERNAME_REQUIRED = False
+ACCOUNT_LOGIN_METHODS = {'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_UNIQUE_EMAIL = True
 
@@ -234,7 +258,10 @@ ACCOUNT_SIGNUP_REDIRECT_URL = '/profiles/complete/'
 
 # Behavior
 ACCOUNT_SESSION_REMEMBER = True
-ACCOUNT_LOGOUT_ON_GET = False 
+ACCOUNT_LOGOUT_ON_GET = False
+
+# Use profile name instead of username in allauth login/logout messages
+ACCOUNT_USER_DISPLAY = 'profiles.utils.get_user_display_name'
 SOCIALACCOUNT_LOGIN_ON_GET = False
 
 # Social account settings
@@ -281,8 +308,11 @@ SOCIALACCOUNT_PROVIDERS = {
 }
 
 # Pricing configuration
-ACTIVATION_FEE = Decimal('499.00')  # Tarifa de activación de emisor
-CERTIFICATE_EMISSION_FEE = Decimal('35.00')  # Precio por certificado
+ACTIVATION_FEE = Decimal('499.00')              # Issuer activation (one-time)
+CERTIFICATE_EMISSION_FEE = Decimal('35.00')     # Per certificate emission
+DIGITIZATION_INDIVIDUAL_FEE = Decimal('40.00')  # Single physical cert digitization
+DIGITIZATION_BUNDLE_FEE = Decimal('350.00')     # Bundle: 10 physical certs
+DIGITIZATION_BUNDLE_COUNT = 10                  # Certs included in bundle price
 
 # MercadoPago Configuration
 MERCADOPAGO_PUBLIC_KEY = os.getenv('MERCADOPAGO_PUBLIC_KEY', default='TEST-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx')
@@ -317,5 +347,24 @@ LOGGING = {
             'level': 'INFO',
             'propagate': False,
         },
+        'openbadges': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
     },
 }
+
+SILENCED_SYSTEM_CHECKS = ['ckeditor.W001']
+
+# Security Settings for Production
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_BROWSER_XSS_FILTER = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    X_FRAME_OPTIONS = 'DENY'

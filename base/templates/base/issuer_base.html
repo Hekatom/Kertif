@@ -1,7 +1,7 @@
-{% load static %}
+{% load static i18n %}
 
 <!doctype html>
-<html lang="es">
+<html lang="{{ LANGUAGE_CODE }}">
   <!--begin::Head-->
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -18,7 +18,7 @@
     <meta name="author" content="Kertif" />
     <meta
       name="description"
-      content="Kertif. La plataforma de certificación digital accesible y segura para todos."
+      content="{% trans 'Kertif. The accessible and secure digital certification platform for everyone.' %}"
     />
     <meta
       name="keywords"
@@ -39,7 +39,7 @@
       object-fit: cover;
       border-radius: 50%;
     }
-    
+
     /* Imagen en dropdown header */
     .user-header img.rounded-circle {
       width: 90px !important;
@@ -90,7 +90,7 @@
       integrity="sha256-+uGLJmmTKOqBr+2E6KDYs/NRsHxSkONXFHUL0fy2O/4="
       crossorigin="anonymous"
     />
-    
+
     <!-- Multiselect -->
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-4-theme@1.5.2/dist/select2-bootstrap4.min.css" rel="stylesheet" />
@@ -124,16 +124,20 @@
           <!--begin::End Navbar Links-->
           <ul class="navbar-nav ms-auto">
 
+            <!--begin::Language Switcher-->
+            {% include "base/_language_switcher.html" %}
+            <!--end::Language Switcher-->
+
             <!--begin::Navbar Switch Dashboard-->
-            
+
             <li class="nav-item"><a href="{% url "recipient_certificate_list" %}" type="button" class="btn btn-outline-success btn-sm">
-              <span> Cambiar a Modo Receptor </span>
+              <span>{% trans "Switch to Recipient Mode" %}</span>
             </a></li>
 
             {% if issuer and not issuer.is_active %}
             <li class="nav-item">
                 <span class="badge bg-warning text-dark ms-2">
-                    <i class="bi bi-exclamation-triangle-fill"></i> Cuenta Inactiva
+                    <i class="bi bi-exclamation-triangle-fill"></i> {% trans "Inactive Account" %}
                 </span>
             </li>
             {% endif %}
@@ -141,21 +145,21 @@
             {% if issuer and issuer.is_active %}
             <li class="nav-item">
                 <span class="badge bg-info text-dark ms-2">
-                    <i class="bi bi-check-all"></i> Cuenta Activada
+                    <i class="bi bi-check-all"></i> {% trans "Account Activated" %}
                 </span>
             </li>
             {% endif %}
-              
+
             <!--end::Navbar Switch Dashboard-->
-            
-          
+
+
             <!--begin::User Menu Dropdown-->
             <li class="nav-item dropdown user-menu">
               <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
                   {% if issuer and issuer.profile_picture %}
                     <img src="{{ issuer.profile_picture.url }}" class="user-image" alt="{{ issuer.name }}">
                   {% else %}
-                    <img src="{% static 'base/img/user_default.png' %}" class="user-image" alt="Default User Image">
+                    <img src="{% static 'base/img/user_default.png' %}" class="user-image" alt="{% trans 'Default User Image' %}">
                   {% endif %}
                 <span class="d-none d-md-inline"><b>{{ issuer.name }}</b></span>
               </a>
@@ -166,14 +170,14 @@
                     {% if issuer and issuer.profile_picture %}
                       <img src="{{ issuer.profile_picture.url }}" class="rounded-circle" alt="{{ issuer.name }}">
                     {% else %}
-                      <img src="{% static 'base/img/user_default.png' %}" class="rounded-circle" alt="Default User Image">
+                      <img src="{% static 'base/img/user_default.png' %}" class="rounded-circle" alt="{% trans 'Default User Image' %}">
                     {% endif %}
-                    
+
                     <h4>
                       {{ issuer.name }}
                     </h4>
                     <p>
-                      <small>Miembro desde {{ issuer.creation_date|date:"F Y" }}</small>
+                      <small>{% blocktrans with date=issuer.creation_date|date:"F Y" %}Member since {{ date }}{% endblocktrans %}</small>
                     </p>
                   </a>
                 </li>
@@ -191,10 +195,10 @@
                 <!--end::Menu Body-->
                 <!--begin::Menu Footer-->
                 <li class="user-footer">
-                  <a href="{% url 'issuer_profile' %}" class="btn btn-outline-primary btn-flat">Perfil</a>
+                  <a href="{% url 'issuer_profile' %}" class="btn btn-outline-primary btn-flat">{% trans "Profile" %}</a>
                   <form method="post" action="{% url 'instant_logout' %}" class="d-inline float-end">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-outline-danger btn-flat">Cerrar sesión</button>
+                    <button type="submit" class="btn btn-outline-danger btn-flat">{% trans "Log out" %}</button>
                   </form>
                 </li>
                 <!--end::Menu Footer-->
@@ -216,7 +220,7 @@
             <!--begin::Brand Image-->
             <img
               src="{% static 'base/img/logo_dark.png' %}"
-              alt="Kertif Logo"
+              alt="{% trans 'Kertif Logo' %}"
               class="brand-image opacity-80 shadow"
             />
             <!--end::Brand Image-->
@@ -235,7 +239,7 @@
               class="nav sidebar-menu flex-column"
               data-lte-toggle="treeview"
               role="navigation"
-              aria-label="Main navigation"
+              aria-label="{% trans 'Main navigation' %}"
               data-accordion="false"
               id="navigation"
             >
@@ -243,7 +247,7 @@
                 <a href="{% url "issuer_dashboard" %}" class="nav-link active">
                   <i class="nav-icon bi bi-speedometer"></i>
                   <p>
-                    Tablero
+                    {% trans "Dashboard" %}
                   </p>
                 </a>
               </li>
@@ -252,7 +256,7 @@
                 <a href="{% url "issuer_certificate_list" %}" class="nav-link active">
                   <i class="nav-icon bi bi-person-badge-fill"></i>
                   <p>
-                    Certificados emitidos
+                    {% trans "Issued Certificates" %}
                   </p>
                 </a>
               </li>
@@ -261,7 +265,7 @@
                 <a href="{% url "issuer_course_list" %}" class="nav-link active">
                   <i class="nav-icon bi bi-book-half"></i>
                   <p>
-                    Cursos
+                    {% trans "Courses" %}
                   </p>
                 </a>
               </li>
@@ -270,7 +274,7 @@
                 <a href="{% url 'issuer_related_recipients' %}" class="nav-link active">
                   <i class="nav-icon bi bi-people-fill"></i>
                   <p>
-                    Usuarios relacionados
+                    {% trans "Related Users" %}
                   </p>
                 </a>
               </li>
@@ -279,7 +283,7 @@
                 <a href="{% url 'cart' %}" class="nav-link active position-relative">
                     <i class="nav-icon bi bi-cart"></i>
                     <p>
-                        Carrito
+                        {% trans "Cart" %}
                         {% if cart_items_count > 0 %}
                             <span class="badge">{{ cart_items_count }}</span>
                         {% endif %}
@@ -289,13 +293,29 @@
             <li class="nav-item menu-open">
                 <a href="{% url 'payment_history' %}" class="nav-link active">
                     <i class="nav-icon bi bi-clock-history"></i>
+                    <p>{% trans "Payment History" %}</p>
+                </a>
+            </li>
+
+            <li class="nav-item menu-open">
+                <a href="{% url 'issuer_unlinked_list' %}" class="nav-link active">
+                    <i class="nav-icon bi bi-link-45deg"></i>
+                    <p>{% trans "Unlinked" %}</p>
+                </a>
+            </li>
+
+            <li class="nav-item menu-open">
+                <a href="{% url 'issuer_notifications' %}" class="nav-link active">
+                    <i class="nav-icon bi bi-bell-fill"></i>
                     <p>
-                        Historial de Pagos
+                        {% trans "Notifications" %}
+                        {% if unread_notifications_count > 0 %}
+                        <span class="badge bg-danger">{{ unread_notifications_count }}</span>
+                        {% endif %}
                     </p>
                 </a>
             </li>
-              
-              
+
             </ul>
             <!--end::Sidebar Menu-->
           </nav>
@@ -315,7 +335,7 @@
         <!--begin::App Content-->
         <div class="app-content">
 
-          <!-- Mensajes de Django -->
+          <!-- Django messages -->
           {% if messages %}
             <div class="container-fluid">
               {% for message in messages %}
@@ -325,12 +345,12 @@
                   {% else %}
                     {{ message }}
                   {% endif %}
-                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% trans 'Close' %}"></button>
                 </div>
               {% endfor %}
             </div>
           {% endif %}
-          <!-- Fin mensajes -->
+          <!-- End messages -->
 
           {% block content %}
 
@@ -342,23 +362,18 @@
       <!--end::App Main-->
       <!--begin::Footer-->
       <footer class="app-footer">
-        <!--begin::To the end-->
         <div class="float-end d-none d-sm-inline">
-          <i class="bi bi-person-badge-fill"></i>
-          Certificaciones siempre accesibles
+          <a href="{% url 'privacy' %}" class="text-decoration-none text-muted small me-2">{% trans "Privacy" %}</a>
+          <a href="{% url 'terms' %}" class="text-decoration-none text-muted small">{% trans "Terms" %}</a>
         </div>
-        <!--end::To the end-->
-        <!--begin::Copyright-->
         <strong>
-          Copyright &copy; 2025&nbsp;
+          Copyright &copy; 2026&nbsp;
           <a href="{% url 'home' %}" class="text-decoration-none">Kertif</a>.
         </strong>
-        <p>
-        Todos los derechos reservados
-        </p>
-        <!--end::Copyright-->
+        {% trans "All rights reserved." %}
       </footer>
       <!--end::Footer-->
+      {% include "base/cookie_banner.html" %}
     </div>
     <!--end::App Wrapper-->
     <!--begin::Script-->
@@ -382,7 +397,7 @@
     <!--end::Required Plugin(AdminLTE)--><!--begin::OverlayScrollbars Configure-->
 
 
-    
+
     <!--Multiselect -->
     <script src="{% static 'base/js/jquery.min.js' %}"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
@@ -394,21 +409,25 @@
     {% if MERCADOPAGO_ENABLED %}
     <script src="https://sdk.mercadopago.com/js/v2"></script>
     <script>
-      // Inicializar MercadoPago globalmente
+      // Initialize MercadoPago globally
       const mp = new MercadoPago("{{ MERCADOPAGO_PUBLIC_KEY }}");
-      
-      // Hacer disponible globalmente para otros scripts
+
+      // Make available globally for other scripts
       window.mercadopago = mp;
-      
-      console.log('MercadoPago SDK inicializado correctamente');
+
+      console.log('MercadoPago SDK initialized successfully');
     </script>
     {% endif %}
     <!-- END: MercadoPago SDK -->
-    
+
     {% block extra_js %}
-    
+
     {% endblock extra_js %}
 
+    <script>
+      console.log('[i18n] Browser language:', navigator.language || navigator.userLanguage);
+      console.log('[i18n] Active language:  ', '{{ LANGUAGE_CODE }}');
+    </script>
   </body>
   <!--end::Body-->
 </html>

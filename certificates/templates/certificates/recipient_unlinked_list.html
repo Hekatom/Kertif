@@ -1,0 +1,152 @@
+{% extends "base/recipient_base.html" %}
+{% load i18n %}
+{% block content %}
+
+<!-- Pending relink requests from issuers -->
+{% if pending_relinks %}
+<div class="card card-outline card-warning mb-4">
+  <div class="card-header">
+    <h3 class="card-title">
+      <i class="bi bi-bell-fill text-warning me-2"></i>
+      {% trans "Pending re-link requests" %}
+      <span class="badge bg-warning text-dark ms-2">{{ pending_relinks|length }}</span>
+    </h3>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-bordered mb-0">
+      <thead>
+        <tr>
+          <th style="width:20px;">{% trans "Action" %}</th>
+          <th>{% trans "Certificate" %}</th>
+          <th>{% trans "Issuer" %}</th>
+          <th>{% trans "Message" %}</th>
+          <th style="width:100px;">{% trans "Date" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in pending_relinks %}
+        <tr class="align-middle">
+          <td>
+            <div class="d-flex gap-1">
+              <form method="post" action="{% url 'recipient_accept_relink' req.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-success" title="{% trans 'Accept re-link' %}">
+                  <i class="bi bi-check-circle"></i>
+                </button>
+              </form>
+              <form method="post" action="{% url 'recipient_ignore_relink' req.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-secondary" title="{% trans 'Ignore (archive)' %}">
+                  <i class="bi bi-archive"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+          <td>
+            <strong>{{ req.certificate.course_name }}</strong><br>
+            <small class="text-muted">#{{ req.certificate.id }}</small>
+          </td>
+          <td>
+            {% if req.initiated_by.issuer_profile %}
+              {{ req.initiated_by.issuer_profile.name }}
+            {% else %}
+              {{ req.initiated_by.email }}
+            {% endif %}
+          </td>
+          <td>
+            {% if req.message %}
+            <small>{{ req.message }}</small>
+            {% else %}
+            <small class="text-muted">{% trans "No message" %}</small>
+            {% endif %}
+          </td>
+          <td><small>{{ req.initiated_at|date:"d/m/Y" }}</small></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer text-muted small">
+    <i class="bi bi-info-circle me-1"></i>
+    {% trans "By accepting, the certificate will reappear in \"My Certificates\". By ignoring, the request is archived and the issuer will be notified." %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Unlinked certificates history -->
+<div class="card card-outline card-secondary mb-4">
+  <div class="card-header">
+    <h3 class="card-title"><i class="bi bi-link-45deg me-2"></i>{% trans "Unlinked certificates history" %}</h3>
+  </div>
+  {% if not certificates %}
+  <div class="card-body text-center py-5">
+    <i class="bi bi-check-circle-fill text-success" style="font-size:3rem;"></i>
+    <h5 class="mt-3 text-muted">{% trans "No unlink history" %}</h5>
+    <p class="text-muted small">{% trans "All your certificates are active." %}</p>
+  </div>
+  {% else %}
+  <div class="card-body p-0">
+    <table class="table table-bordered mb-0">
+      <thead>
+        <tr>
+          <th style="width:20px;">{% trans "ID" %}</th>
+          <th>{% trans "Certificate" %}</th>
+          <th>{% trans "Issuer" %}</th>
+          <th>{% trans "Unlinked by" %}</th>
+          <th>{% trans "Reason" %}</th>
+          <th style="width:100px;">{% trans "Date" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cert in certificates %}
+        <tr class="align-middle">
+          <td><span class="badge bg-secondary">#{{ cert.id }}</span></td>
+          <td>
+            <strong>{{ cert.course_name }}</strong>
+            {% if cert.issue_date %}<br><small class="text-muted">{% trans "Issued:" %} {{ cert.issue_date|date:"d/m/Y" }}</small>{% endif %}
+          </td>
+          <td>
+            {% for rel in cert.issuer_relationships.all %}
+            {% if rel.issuer.issuer_profile %}{{ rel.issuer.issuer_profile.name }}{% endif %}
+            {% endfor %}
+          </td>
+          <td>
+            {% if cert.unlink_issuer %}<span class="badge bg-warning text-dark">{% trans "Issuer" %}</span>
+            {% elif cert.unlink_recipient %}<span class="badge bg-secondary">{% trans "Me" %}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td><small>{{ cert.unlinked_certificate_reason|default:"—" }}</small></td>
+          <td><small>{{ cert.unlinked_certificate_date|date:"d/m/Y"|default:"—" }}</small></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Archived relink requests -->
+{% if archived_relinks %}
+<div class="card card-outline card-light mb-4">
+  <div class="card-header">
+    <h3 class="card-title"><i class="bi bi-archive me-2"></i>{% trans "Ignored re-link requests" %}</h3>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>{% trans "Certificate" %}</th><th>{% trans "Issuer" %}</th><th>{% trans "Request date" %}</th><th>{% trans "Archived date" %}</th></tr></thead>
+      <tbody>
+        {% for req in archived_relinks %}
+        <tr>
+          <td>{{ req.certificate.course_name }} <small class="text-muted">#{{ req.certificate.id }}</small></td>
+          <td>{% if req.initiated_by.issuer_profile %}{{ req.initiated_by.issuer_profile.name }}{% else %}{{ req.initiated_by.email }}{% endif %}</td>
+          <td><small>{{ req.initiated_at|date:"d/m/Y" }}</small></td>
+          <td><small>{{ req.resolved_at|date:"d/m/Y"|default:"—" }}</small></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock content %}

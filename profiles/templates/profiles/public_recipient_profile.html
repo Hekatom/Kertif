@@ -1,5 +1,5 @@
 {% extends "base/public_base.html" %}
-{% load static %}
+{% load static i18n url_filters %}
 
 {% block content %}
 <div class="container py-5">
@@ -10,73 +10,73 @@
         <!-- Profile Picture -->
         <div class="col-md-3 text-center">
           {% if profile.profile_picture %}
-            <img src="{{ profile.profile_picture.url }}" alt="{{ profile.name }}" 
+            <img src="{{ profile.profile_picture.url }}" alt="{{ profile.name }}"
                  class="img-fluid rounded-circle shadow" style="max-width: 200px;">
           {% else %}
-            <div class="bg-success rounded-circle d-flex align-items-center justify-content-center mx-auto shadow" 
+            <div class="bg-success rounded-circle d-flex align-items-center justify-content-center mx-auto shadow"
                  style="width: 200px; height: 200px;">
               <i class="bi bi-person-fill text-white" style="font-size: 5rem;"></i>
             </div>
           {% endif %}
         </div>
-        
-        
+
+
         <div class="offset-md-6 col-md-3 pt-1 text-center">
             <button class="btn btn-outline-primary" type="button">
-                Compartir perfil receptor <i class="bi bi-share"></i>
+                {% trans "Share recipient profile" %} <i class="bi bi-share"></i>
             </button>
             <small class="text-muted d-block mt-2">
-                Comparte este perfil público con otros para que puedan ver tus certificados.
+                {% trans "Share this public profile with others so they can see your certificates." %}
             </small>
         </div>
         <!-- Profile Info -->
         <div class="col-md-9">
           <h1 class="display-4">{{ profile.name }}</h1>
           <p class="lead text-muted mb-4">
-            <i class="bi bi-award"></i> Receptor de Certificados
+            <i class="bi bi-award"></i> {% trans "Certificate Recipient" %}
           </p>
-          
-          
+
+
           <div class="row">
             <div class="col-md-6 mb-3">
               <h6 class="text-muted mb-2">
-                <i class="bi bi-envelope"></i> Email
+                <i class="bi bi-envelope"></i> {% trans "Email" %}
               </h6>
               <p>
                 <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>
               </p>
             </div>
-            
+
             {% if profile.website %}
               <div class="col-md-6 mb-3">
                 <h6 class="text-muted mb-2">
-                  <i class="bi bi-globe"></i> Sitio Web
+                  <i class="bi bi-globe"></i> {% trans "Website" %}
                 </h6>
                 <p>
-                  <a href="{{ profile.website }}" target="_blank" rel="noopener">
+                  <a href="{{ profile.website|absolute_url }}" target="_blank" rel="noopener">
                     {{ profile.website }}
                   </a>
                 </p>
               </div>
             {% endif %}
-            
+
             {% if profile.linkedin_link %}
               <div class="col-md-6 mb-3">
                 <h6 class="text-muted mb-2">
                   <i class="bi bi-linkedin"></i> LinkedIn
                 </h6>
                 <p>
-                  <a href="{{ profile.linkedin_link }}" target="_blank" rel="noopener">
-                    Ver perfil de LinkedIn
+                  <a href="{{ profile.linkedin_link|absolute_url }}" target="_blank" rel="noopener">
+                    {% trans "View LinkedIn profile" %}
                   </a>
                 </p>
               </div>
             {% endif %}
-            
+
             {% if phone_numbers %}
               <div class="col-md-6 mb-3">
                 <h6 class="text-muted mb-2">
-                  <i class="bi bi-telephone"></i> Teléfono
+                  <i class="bi bi-telephone"></i> {% trans "Phone" %}
                 </h6>
                 <p>
                   {% for phone in phone_numbers %}
@@ -85,11 +85,11 @@
                 </p>
               </div>
             {% endif %}
-            
+
             {% if languages %}
               <div class="col-12 mb-3">
                 <h6 class="text-muted mb-2">
-                  <i class="bi bi-translate"></i> Idiomas
+                  <i class="bi bi-translate"></i> {% trans "Languages" %}
                 </h6>
                 <p>
                   {% for language in languages %}
@@ -105,25 +105,25 @@
       </div>
     </div>
   </div>
-  
+
   <!-- Statistics -->
   <div class="row mb-4">
     <div class="col-md-12">
       <div class="card shadow text-center">
         <div class="card-body">
           <h2 class="display-4 text-success">{{ total_certificates }}</h2>
-          <p class="text-muted mb-0">Certificados Recibidos</p>
+          <p class="text-muted mb-0">{% trans "Certificates Received" %}</p>
         </div>
       </div>
     </div>
   </div>
-  
+
   <!-- Certificates Section -->
   {% if certificates %}
     <div class="card shadow mb-4">
       <div class="card-header bg-success text-white">
         <h4 class="mb-0">
-          <i class="bi bi-award"></i> Certificados Obtenidos
+          <i class="bi bi-award"></i> {% trans "Earned Certificates" %}
         </h4>
       </div>
       <div class="card-body">
@@ -131,9 +131,9 @@
           <table class="table table-hover">
             <thead>
               <tr>
-                <th>Curso</th>
-                <th>Fecha de Emisión</th>
-                <th class="text-center">Estado</th>
+                <th>{% trans "Course" %}</th>
+                <th>{% trans "Issue Date" %}</th>
+                <th class="text-center">{% trans "Status" %}</th>
               </tr>
             </thead>
             <tbody>
@@ -144,7 +144,7 @@
                     {% if cert.course %}
                       <br>
                       <small class="text-muted">
-                        {{ cert.course.course_type.name }} - 
+                        {{ cert.course.course_type.name }} -
                         {{ cert.course.duration }} {{ cert.course.duration_units.unit_abbreviation }}
                       </small>
                     {% endif %}
@@ -153,20 +153,20 @@
                     {% if cert.issue_date %}
                       {{ cert.issue_date|date:"d/m/Y" }}
                     {% else %}
-                      <span class="text-muted">Sin fecha</span>
+                      <span class="text-muted">{% trans "No date" %}</span>
                     {% endif %}
                   </td>
                   <td class="text-center">
                     {% if cert.status %}
                       {% if cert.status.name == "Activo" or cert.status.name == "Active" %}
-                        <span class="badge bg-success">Activo</span>
+                        <span class="badge bg-success">{% trans "Active" %}</span>
                       {% elif cert.status.name == "Revocado" or cert.status.name == "Revoked" %}
-                        <span class="badge bg-danger">Revocado</span>
+                        <span class="badge bg-danger">{% trans "Revoked" %}</span>
                       {% else %}
                         <span class="badge bg-secondary">{{ cert.status.name }}</span>
                       {% endif %}
                     {% else %}
-                      <span class="badge bg-secondary">Sin estado</span>
+                      <span class="badge bg-secondary">{% trans "No status" %}</span>
                     {% endif %}
                   </td>
                 </tr>
@@ -177,12 +177,12 @@
       </div>
     </div>
   {% endif %}
-  
+
   <!-- Member Since -->
   <div class="text-center text-muted mt-5">
     <p>
       <i class="bi bi-calendar-check"></i>
-      Miembro desde {{ profile.creation_date|date:"F Y" }}
+      {% blocktrans with date=profile.creation_date|date:"F Y" %}Member since {{ date }}{% endblocktrans %}
     </p>
   </div>
 </div>

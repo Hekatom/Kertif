@@ -1,0 +1,72 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% block title %}{% blocktrans with id=cert.id %}Digitized Cert #{{ id }}{% endblocktrans %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ cert.title }}</h1>
+    <p class="page-subtitle">{% blocktrans with email=cert.user.email date=cert.created_at|date:"d/m/Y" %}Digitized by {{ email }} · {{ date }}{% endblocktrans %}</p>
+  </div>
+  <a href="{% url 'management_digitization_list' %}" class="btn btn-outline-secondary btn-sm">← {% trans "Back" %}</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card mb-4">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3">{% trans "Certificate Details" %}</h5>
+        <dl class="row">
+          <dt class="col-sm-4">{% trans "Title" %}</dt><dd class="col-sm-8">{{ cert.title }}</dd>
+          <dt class="col-sm-4">{% trans "Issuer Name" %}</dt><dd class="col-sm-8">{{ cert.issuer_name }}</dd>
+          {% if cert.issue_date %}<dt class="col-sm-4">{% trans "Issue Date" %}</dt><dd class="col-sm-8">{{ cert.issue_date }}</dd>{% endif %}
+          {% if cert.expiration_date %}<dt class="col-sm-4">{% trans "Expiry Date" %}</dt><dd class="col-sm-8">{{ cert.expiration_date }}</dd>{% endif %}
+          <dt class="col-sm-4">{% trans "Published" %}</dt><dd class="col-sm-8">{% if cert.is_published %}✅ {% blocktrans with date=cert.published_at|date:"d/m/Y H:i" %}Yes ({{ date }}){% endblocktrans %}{% else %}❌ {% trans "No" %}{% endif %}</dd>
+          <dt class="col-sm-4">{% trans "Contact Email" %}</dt><dd class="col-sm-8"><a href="mailto:{{ cert.contact_email }}">{{ cert.contact_email }}</a></dd>
+          {% if cert.contact_phone %}<dt class="col-sm-4">{% trans "Contact Phone" %}</dt><dd class="col-sm-8">{{ cert.contact_phone }}</dd>{% endif %}
+          {% if cert.file %}<dt class="col-sm-4">{% trans "File" %}</dt><dd class="col-sm-8"><a href="{{ cert.file.url }}" target="_blank">{% trans "View file" %}</a></dd>{% endif %}
+        </dl>
+      </div>
+    </div>
+
+    <!-- Review form -->
+    <div class="card">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-3">{% trans "Update Review Status" %}</h5>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">{% trans "Review Status" %}</label>
+            <select name="review_status" class="form-select">
+              {% for val, label in review_choices %}
+              <option value="{{ val }}" {% if cert.review_status == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">{% trans "Staff Notes (internal)" %}</label>
+            <textarea name="staff_notes" class="form-control" rows="4" placeholder="{% trans 'Notes visible only to staff...' %}">{{ cert.staff_notes }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">{% trans "Save Review" %}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3">{% trans "Payment Info" %}</h6>
+        {% if cert.payment %}
+        <dl class="row mb-0">
+          <dt class="col-6">{% trans "Payment #" %}</dt><dd class="col-6">{{ cert.payment.id }}</dd>
+          <dt class="col-6">{% trans "Order Type" %}</dt><dd class="col-6">{{ cert.payment.order_type.name }}</dd>
+          <dt class="col-6">{% trans "Total" %}</dt><dd class="col-6">${{ cert.payment.total }}</dd>
+          <dt class="col-6">{% trans "Status" %}</dt><dd class="col-6">{{ cert.payment.status.name }}</dd>
+        </dl>
+        {% else %}
+        <p class="text-muted">{% trans "No payment linked." %}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

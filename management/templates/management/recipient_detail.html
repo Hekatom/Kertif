@@ -1,0 +1,74 @@
+{% extends "management/base.html" %}
+{% load i18n %}
+{% load url_filters %}
+{% block title %}{{ recipient.name }} — Kertif Management{% endblock %}
+{% block topbar_title %}{% trans "Recipient Detail" %}{% endblock %}
+{% block breadcrumb %}<i class="bi bi-chevron-right" style="font-size:10px;"></i><a href="{% url 'management_recipient_list' %}">{% trans "Recipients" %}</a><i class="bi bi-chevron-right" style="font-size:10px;"></i> {{ recipient.name }}{% endblock %}
+{% block topbar_actions %}<a href="{% url 'management_recipient_list' %}" class="btn-back"><i class="bi bi-arrow-left"></i> {% trans "Back" %}</a>{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="profile-hero">
+    {% if recipient.profile_picture %}<img src="{{ recipient.profile_picture.url }}" class="profile-avatar">
+    {% else %}<div class="profile-avatar-placeholder">{{ recipient.name|first|upper }}</div>{% endif %}
+    <div style="flex:1;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="profile-name">{{ recipient.name }} {{ recipient.last_name }}</div>
+        {% if recipient.is_completed %}<span class="badge green">{% trans "Active" %}</span>{% else %}<span class="badge gray">{% trans "Incomplete" %}</span>{% endif %}
+        {% if recipient.has_been_deactivated %}<span class="badge red">{% trans "Deactivated" %}</span>{% endif %}
+      </div>
+      <div class="profile-email">{{ recipient.email }}</div>
+      <div class="profile-meta">
+        {% for lang in languages %}<span class="badge teal">{{ lang.name }}</span>{% endfor %}
+        {% for phone in phones %}<span class="badge gray"><i class="bi bi-telephone"></i> +{{ phone.country.phone_code }} {{ phone.phone_number }}</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--border);">
+    <div style="padding:16px 20px;border-right:1px solid var(--border);">
+      <div style="font-size:22px;font-weight:700;color:var(--accent);">{{ total_certs }}</div>
+      <div style="font-size:11px;color:var(--text-muted);">{% trans "Total Certificates" %}</div>
+    </div>
+    <div style="padding:16px 20px;">
+      <div style="font-size:22px;font-weight:700;color:var(--green);">{{ active_certs }}</div>
+      <div style="font-size:11px;color:var(--text-muted);">{% trans "Active Certificates" %}</div>
+    </div>
+  </div>
+</div>
+<div class="detail-grid" style="margin-bottom:20px;">
+  <div class="card">
+    <div class="card-header"><i class="bi bi-person-vcard" style="color:var(--accent);"></i><div class="card-title">{% trans "Profile Info" %}</div></div>
+    <div class="card-body">
+      <div class="detail-row"><span class="detail-label">{% trans "Username" %}</span><span class="detail-value mono">{{ recipient.user.username }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "User ID" %}</span><span class="detail-value mono">#{{ recipient.user.id }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Email" %}</span><span class="detail-value">{{ recipient.email }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Joined" %}</span><span class="detail-value">{{ recipient.creation_date|date:"d M Y H:i" }}</span></div>
+      <div class="detail-row"><span class="detail-label">{% trans "Last login" %}</span><span class="detail-value">{{ recipient.user.last_login|date:"d M Y H:i"|default:_("Never") }}</span></div>
+      {% if recipient.website %}<div class="detail-row"><span class="detail-label">{% trans "Website" %}</span><span class="detail-value">{{ recipient.website }}</span></div>{% endif %}
+      {% if recipient.linkedin_link %}<div class="detail-row"><span class="detail-label">{% trans "LinkedIn" %}</span><span class="detail-value"><a href="{{ recipient.linkedin_link|absolute_url }}" target="_blank">{% trans "Profile" %}</a></span></div>{% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><i class="bi bi-award" style="color:var(--accent);"></i><div class="card-title">{% blocktrans with count=total_certs %}Certificates ({{ count }}){% endblocktrans %}</div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>{% trans "Course" %}</th><th>{% trans "Status" %}</th><th>{% trans "Issued" %}</th></tr></thead>
+        <tbody>
+          {% for cert in certificates %}
+          <tr onclick="window.location='{% url 'management_certificate_detail' cert.id %}'" style="cursor:pointer;">
+            <td>{{ cert.course_name|truncatechars:35 }}</td>
+            <td>
+              {% if cert.status.name == 'Active' %}<span class="badge green">{% trans "Active" %}</span>
+              {% elif cert.status.name == 'Pending Payment' %}<span class="badge amber">{% trans "Pending" %}</span>
+              {% else %}<span class="badge gray">{{ cert.status.name }}</span>{% endif %}
+            </td>
+            <td style="font-size:11px;color:var(--text-muted);">{{ cert.issue_date|date:"d M Y" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3"><div class="empty-state"><i class="bi bi-award"></i><p>{% trans "No certificates linked." %}</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

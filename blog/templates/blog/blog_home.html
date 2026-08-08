@@ -1,5 +1,5 @@
 {% extends "base/base.html" %}
-{% load static %}
+{% load static i18n %}
 
 {% block content %}
 <div class="container-fluid py-5">
@@ -8,10 +8,10 @@
         <div class="row mb-5">
             <div class="col-12 text-center">
                 <h1 class="display-4 fw-bold mb-3">
-                    <i class="bi bi-book text-primary"></i> Blog de Kertif
+                    <i class="bi bi-book text-primary"></i> {% trans "Kertif Blog" %}
                 </h1>
                 <p class="lead text-muted">
-                    Noticias, tutoriales y recursos sobre certificación digital
+                    {% trans "News, tutorials and resources on digital certification" %}
                 </p>
             </div>
         </div>
@@ -21,13 +21,13 @@
             <div class="col-lg-8 mx-auto">
                 <form method="get" action="{% url 'blog_home' %}">
                     <div class="input-group input-group-lg">
-                        <input type="text" 
-                               class="form-control" 
-                               name="q" 
-                               placeholder="Buscar artículos..." 
+                        <input type="text"
+                               class="form-control"
+                               name="q"
+                               placeholder="{% trans 'Search articles...' %}"
                                value="{{ search_query }}">
                         <button class="btn btn-primary" type="submit">
-                            <i class="bi bi-search"></i> Buscar
+                            <i class="bi bi-search"></i> {% trans "Search" %}
                         </button>
                     </div>
                 </form>
@@ -39,25 +39,27 @@
         <div class="row mb-5">
             <div class="col-12">
                 <h2 class="h3 mb-4">
-                    <i class="bi bi-star-fill text-warning"></i> Posts Destacados
+                    <i class="bi bi-star-fill text-warning"></i> {% trans "Featured Posts" %}
                 </h2>
             </div>
             {% for post in featured_posts %}
             <div class="col-lg-4 col-md-6 mb-4">
                 <div class="card h-100 border-warning shadow-sm">
                     <div class="position-relative">
-                        <img src="{{ post.featured_image.url }}" 
-                             class="card-img-top" 
+                        {% if post.featured_image %}
+                        <img src="{{ post.featured_image.url }}"
+                             class="card-img-top"
                              alt="{{ post.featured_image_alt }}"
                              style="height: 200px; object-fit: cover;">
+                        {% endif %}
                         <span class="position-absolute top-0 end-0 m-2 badge bg-warning">
-                            <i class="bi bi-star-fill"></i> Destacado
+                            <i class="bi bi-star-fill"></i> {% trans "Featured" %}
                         </span>
                     </div>
                     <div class="card-body d-flex flex-column">
                         <div class="mb-2">
                             {% if post.category %}
-                            <a href="{% url 'blog_category' post.category.slug %}" 
+                            <a href="{% url 'blog_category' post.category.slug %}"
                                class="badge bg-primary text-decoration-none">
                                 {% if post.category.icon %}
                                 <i class="bi {{ post.category.icon }}"></i>
@@ -67,7 +69,7 @@
                             {% endif %}
                         </div>
                         <h5 class="card-title">
-                            <a href="{% url 'blog_post_detail' post.slug %}" 
+                            <a href="{% url 'blog_post_detail' post.slug %}"
                                class="text-decoration-none text-dark">
                                 {{ post.title }}
                             </a>
@@ -82,9 +84,9 @@
                                     <i class="bi bi-clock"></i> {{ post.reading_time }} min
                                 </span>
                             </div>
-                            <a href="{% url 'blog_post_detail' post.slug %}" 
+                            <a href="{% url 'blog_post_detail' post.slug %}"
                                class="btn btn-outline-primary w-100">
-                                Leer más <i class="bi bi-arrow-right"></i>
+                                {% trans "Read more" %} <i class="bi bi-arrow-right"></i>
                             </a>
                         </div>
                     </div>
@@ -101,16 +103,16 @@
                 {% if search_query %}
                 <div class="alert alert-info mb-4">
                     <i class="bi bi-search"></i>
-                    Resultados para: <strong>"{{ search_query }}"</strong>
-                    ({{ posts.paginator.count }} encontrado{{ posts.paginator.count|pluralize }})
+                    {% blocktrans with query=search_query count=posts.paginator.count %}Results for: <strong>"{{ query }}"</strong>
+                    ({{ count }} found){% endblocktrans %}
                 </div>
                 {% endif %}
 
                 <h2 class="h3 mb-4">
                     {% if search_query %}
-                        Resultados de Búsqueda
+                        {% trans "Search Results" %}
                     {% else %}
-                        <i class="bi bi-newspaper"></i> Últimos Artículos
+                        <i class="bi bi-newspaper"></i> {% trans "Latest Articles" %}
                     {% endif %}
                 </h2>
 
@@ -119,14 +121,16 @@
                     {% for post in posts %}
                     <div class="col-md-6 mb-4">
                         <div class="card h-100 shadow-sm hover-shadow">
-                            <img src="{{ post.featured_image.url }}" 
-                                 class="card-img-top" 
+                            {% if post.featured_image %}
+                            <img src="{{ post.featured_image.url }}"
+                                 class="card-img-top"
                                  alt="{{ post.featured_image_alt }}"
                                  style="height: 200px; object-fit: cover;">
+                            {% endif %}
                             <div class="card-body d-flex flex-column">
                                 <div class="mb-2">
                                     {% if post.category %}
-                                    <a href="{% url 'blog_category' post.category.slug %}" 
+                                    <a href="{% url 'blog_category' post.category.slug %}"
                                        class="badge bg-primary text-decoration-none">
                                         {% if post.category.icon %}
                                         <i class="bi {{ post.category.icon }}"></i>
@@ -136,12 +140,12 @@
                                     {% endif %}
                                     {% if post.is_featured %}
                                     <span class="badge bg-warning">
-                                        <i class="bi bi-star-fill"></i> Destacado
+                                        <i class="bi bi-star-fill"></i> {% trans "Featured" %}
                                     </span>
                                     {% endif %}
                                 </div>
                                 <h5 class="card-title">
-                                    <a href="{% url 'blog_post_detail' post.slug %}" 
+                                    <a href="{% url 'blog_post_detail' post.slug %}"
                                        class="text-decoration-none text-dark">
                                         {{ post.title }}
                                     </a>
@@ -157,9 +161,9 @@
                                             <i class="bi bi-eye"></i> {{ post.views_count }}
                                         </span>
                                     </div>
-                                    <a href="{% url 'blog_post_detail' post.slug %}" 
+                                    <a href="{% url 'blog_post_detail' post.slug %}"
                                        class="btn btn-sm btn-outline-primary w-100">
-                                        Leer más <i class="bi bi-arrow-right"></i>
+                                        {% trans "Read more" %} <i class="bi bi-arrow-right"></i>
                                     </a>
                                 </div>
                             </div>
@@ -170,12 +174,12 @@
 
                 <!-- Pagination -->
                 {% if posts.has_other_pages %}
-                <nav aria-label="Navegación de posts">
+                <nav aria-label="{% trans 'Post navigation' %}">
                     <ul class="pagination justify-content-center">
                         {% if posts.has_previous %}
                         <li class="page-item">
                             <a class="page-link" href="?page={{ posts.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">
-                                <i class="bi bi-chevron-left"></i> Anterior
+                                <i class="bi bi-chevron-left"></i> {% trans "Previous" %}
                             </a>
                         </li>
                         {% endif %}
@@ -197,7 +201,7 @@
                         {% if posts.has_next %}
                         <li class="page-item">
                             <a class="page-link" href="?page={{ posts.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">
-                                Siguiente <i class="bi bi-chevron-right"></i>
+                                {% trans "Next" %} <i class="bi bi-chevron-right"></i>
                             </a>
                         </li>
                         {% endif %}
@@ -207,55 +211,23 @@
                 {% else %}
                 <div class="alert alert-warning">
                     <i class="bi bi-exclamation-triangle"></i>
-                    No se encontraron artículos.
+                    {% trans "No articles found." %}
                 </div>
                 {% endif %}
             </div>
 
             <!-- Sidebar -->
             <div class="col-lg-4">
-                <!-- Newsletter -->
-                <div class="card shadow-sm mb-4">
-                    <div class="card-body">
-                        <h5 class="card-title">
-                            <i class="bi bi-envelope-heart text-danger"></i> Newsletter
-                        </h5>
-                        <p class="card-text text-muted">
-                            Recibe los últimos artículos directamente en tu correo
-                        </p>
-                        <form id="newsletterForm">
-                            {% csrf_token %}
-                            <div class="mb-3">
-                                <input type="text" 
-                                       class="form-control" 
-                                       name="name" 
-                                       placeholder="Tu nombre (opcional)">
-                            </div>
-                            <div class="mb-3">
-                                <input type="email" 
-                                       class="form-control" 
-                                       name="email" 
-                                       placeholder="Tu email" 
-                                       required>
-                            </div>
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="bi bi-send"></i> Suscribirme
-                            </button>
-                        </form>
-                        <div id="newsletterMessage" class="mt-3"></div>
-                    </div>
-                </div>
-
                 <!-- Categories -->
                 {% if categories %}
                 <div class="card shadow-sm mb-4">
                     <div class="card-body">
                         <h5 class="card-title">
-                            <i class="bi bi-folder text-warning"></i> Categorías
+                            <i class="bi bi-folder text-warning"></i> {% trans "Categories" %}
                         </h5>
                         <div class="list-group list-group-flush">
                             {% for category in categories %}
-                            <a href="{% url 'blog_category' category.slug %}" 
+                            <a href="{% url 'blog_category' category.slug %}"
                                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
                                 <span>
                                     {% if category.icon %}
@@ -275,20 +247,54 @@
 
                 <!-- Popular Tags -->
                 {% if popular_tags %}
-                <div class="card shadow-sm">
+                <div class="card shadow-sm mb-4">
                     <div class="card-body">
                         <h5 class="card-title">
-                            <i class="bi bi-tags text-info"></i> Etiquetas Populares
+                            <i class="bi bi-tags text-info"></i> {% trans "Popular Tags" %}
                         </h5>
                         <div class="d-flex flex-wrap gap-2">
                             {% for tag in popular_tags %}
-                            <a href="{% url 'blog_tag' tag.slug %}" 
+                            <a href="{% url 'blog_tag' tag.slug %}"
                                class="badge text-decoration-none"
                                style="background-color: {{ tag.color }}; font-size: 0.9rem; padding: 0.5rem 0.75rem;">
                                 {{ tag.name }}
                             </a>
                             {% endfor %}
                         </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Active Coupons CTA -->
+                {% if active_coupons %}
+                <div class="card shadow-sm border-0" style="background:linear-gradient(135deg,#0d1b2a 0%,#1a2a4a 100%);border:1px solid rgba(79,126,248,0.3)!important;">
+                    <div class="card-body text-center py-4">
+                        <div class="mb-2">
+                            <i class="bi bi-ticket-perforated-fill fs-2 text-warning"></i>
+                        </div>
+                        <h5 class="card-title text-white mb-1">
+                            {% trans "Active Coupons" %}
+                        </h5>
+                        <p class="small text-white-50 mb-3">
+                            {% if active_coupons|length == 1 %}
+                                {% trans "There is <strong class=\"text-warning\">1 coupon</strong> active and available for you." %}
+                            {% else %}
+                                {% blocktrans with count=active_coupons|length %}There are <strong class="text-warning">{{ count }} coupons</strong> active and available.{% endblocktrans %}
+                            {% endif %}
+                        </p>
+                        {% for coupon in active_coupons %}
+                        <div class="d-flex align-items-center justify-content-between mb-2 px-1">
+                            <span class="badge bg-dark font-monospace fs-6 px-3">{{ coupon.code }}</span>
+                            {% if coupon.discount_type == 'percentage' %}
+                            <span class="badge bg-info text-dark">{{ coupon.discount_value }}% off</span>
+                            {% else %}
+                            <span class="badge bg-success">${{ coupon.discount_value }} MXN</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        <a href="{% url 'blog_active_coupons' %}" class="btn btn-warning btn-sm w-100 mt-2 fw-bold">
+                            <i class="bi bi-arrow-right-circle me-1"></i>{% trans "View all coupons" %}
+                        </a>
                     </div>
                 </div>
                 {% endif %}
@@ -308,43 +314,3 @@
 </style>
 
 {% endblock content %}
-
-{% block extra_js %}
-<script>
-document.getElementById('newsletterForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    const formData = new FormData(this);
-    const messageDiv = document.getElementById('newsletterMessage');
-    const submitBtn = this.querySelector('button[type="submit"]');
-    
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Enviando...';
-    
-    fetch('{% url "newsletter_subscribe" %}', {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'X-CSRFToken': formData.get('csrfmiddlewaretoken')
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            messageDiv.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
-            this.reset();
-        } else {
-            messageDiv.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
-        }
-    })
-    .catch(error => {
-        messageDiv.innerHTML = '<div class="alert alert-danger">Error al procesar la solicitud.</div>';
-    })
-    .finally(() => {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i class="bi bi-send"></i> Suscribirme';
-    });
-});
-</script>
-
-{% endblock extra_js %}

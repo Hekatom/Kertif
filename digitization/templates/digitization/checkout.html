@@ -1,0 +1,80 @@
+{% extends "base/recipient_base.html" %}
+{% load i18n %}
+{% block content %}
+
+<!-- Order summary -->
+<div class="card card-primary card-outline mb-4">
+  <div class="card-header">
+    <h3 class="card-title">{% trans "Order summary" %}</h3>
+  </div>
+  <div class="card-body">
+    <dl class="row mb-2">
+      <dt class="col-sm-4">{% trans "Type" %}</dt>
+      <dd class="col-sm-8">{{ order_type.name }}</dd>
+      <dt class="col-sm-4">{% trans "Certificates" %}</dt>
+      <dd class="col-sm-8">{{ certs|length }}</dd>
+    </dl>
+    <table class="table table-bordered table-sm">
+      <thead><tr><th>{% trans "Title" %}</th><th>{% trans "Institution" %}</th></tr></thead>
+      <tbody>
+        {% for cert in certs %}
+        <tr>
+          <td>{{ cert.title }}</td>
+          <td>{{ cert.issuer_name }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="table-primary fw-bold">
+          <td colspan="1">{% trans "Total" %}</td>
+          <td>${{ amount }} MXN</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- Payment -->
+<div class="card card-outline card-info mb-4">
+  <div class="card-header">
+    <h3 class="card-title"><i class="bi bi-credit-card me-2"></i>{% trans "Payment details" %}</h3>
+  </div>
+  <div class="card-body">
+    <div id="paymentBrick_container"></div>
+  </div>
+</div>
+
+{% endblock content %}
+
+{% block extra_js %}
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+<script>
+  const mp = new MercadoPago('{{ MERCADOPAGO_PUBLIC_KEY }}', { locale: 'es-MX' });
+  mp.bricks().create('payment', 'paymentBrick_container', {
+    initialization: {
+      amount: {{ amount }},
+      payer: { email: '{{ recipient.email }}' },
+    },
+    customization: { visual: { style: { theme: 'default' } } },
+    callbacks: {
+      onReady: () => {},
+      onSubmit: async ({ formData }) => {
+        formData.external_reference = '{{ payment.id }}';
+        formData.total_amount = {{ amount }};
+        try {
+          const res = await fetch('{% url "digitization_process_order" %}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData),
+          });
+          const data = await res.json();
+          if (data.redirect_url) window.location.href = data.redirect_url;
+        } catch (err) {
+          console.error(err);
+        }
+      },
+      onError: (error) => console.error(error),
+    },
+  });
+</script>
+{% endblock extra_js %}
